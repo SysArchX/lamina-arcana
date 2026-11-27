@@ -532,3 +532,60 @@ Duas limitações independentes do código:
 Portanto o deploy real precisa ser disparado por você (uma das opções acima) ou
 depois que o shell voltar a funcionar. O repositório já está 100% preparado para
 publicar sozinho no primeiro push.
+
+---
+
+## 16. ATUALIZAÇÃO — terminal voltou, projeto verificado e empacotado
+
+O `/tmp` foi liberado e o terminal voltou. Tudo abaixo foi **executado de fato**.
+
+### 16.1 Verificação
+
+```bash
+node --check js/*.js scripts/*.js electron/main.js   # 9 arquivos OK
+node scripts/smoke.js                                 # 4.705 frames, 0 erros
+PORT=8099 node scripts/servir.js                      # HTTP 200 em todos os assets
+```
+
+O `scripts/smoke.js` é um teste headless: cria DOM, canvas 2D e WebAudio falsos e
+roda o jogo em Node, exercitando `update` + `draw` de todas as telas, as 3
+classes, as 5 fases, as salas de horda, os 5 chefes, o portal, a loja, a mochila,
+o game over e a vitória. Foi ele que provou que o gameplay fecha o ciclo.
+
+### 16.2 Artefatos nativos gerados
+
+| Artefato | Comando | Tamanho | Estado |
+|---|---|---|---|
+| `dist/lamina-arcana_1.0.0_arm64.deb` | `bash scripts/build-deb.sh` | 80 MB | instalável |
+| `dist/lamina-arcana_1.0.0_win-x64_portable.zip` | `bash scripts/build-win-portable.sh` | 103 MB | contém `Lamina Arcana.exe` |
+| `android/` (projeto nativo) | `npx cap add android` | — | gerado, pronto para Gradle |
+
+Problemas de build resolvidos no caminho:
+
+1. **`.deb` pedia e-mail de mantenedor** → `author` virou objeto com `email`.
+2. **`fpm` embutido é x86 e a máquina é ARM64** (`Exec format error`) →
+   `scripts/build-deb.sh` monta o pacote com `dpkg-deb`, sem fpm.
+3. **`.exe` exige Wine** no electron-builder → `scripts/build-win-portable.sh`
+   baixa o Electron win32-x64 e monta o pacote portátil à mão.
+4. **sem `zip`** no sistema → usa o `7za` que vem no `node_modules/7zip-bin`.
+
+### 16.3 O que ainda não sai daqui
+
+| Item | Bloqueio real |
+|---|---|
+| `.apk` | sem Android SDK; `sdkmanager` oficial só existe x86_64 e a máquina é aarch64 |
+| `.ipa` | exige macOS + Xcode |
+| push / Pages | sem `gh` e sem token do GitHub nesta máquina |
+| is.gd | depende da URL pública do deploy |
+
+Nada disso é limitação do código: o workflow `builds` compila APK (e `.ipa` sem
+assinatura) em runners x86_64/macOS assim que o repositório for publicado.
+
+### 16.4 Sobre “nativo”
+
+Electron e Capacitor produzem **executáveis nativos** (sem navegador, sem
+servidor, sem runtime para baixar), mas a renderização é o canvas HTML dentro de
+Chromium/WebView. Para “100% nativo” (Kotlin/Swift/C++ desenhando de verdade)
+seria necessário reescrever o jogo em outra engine — Godot 4 é o caminho mais
+curto (exporta `.exe`, `.apk` e, via macOS, `.ipa`), mas é um port completo, não
+um ajuste de build.

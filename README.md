@@ -135,11 +135,24 @@ scripts/publicar-github.sh  só o repositório/push
 netlify.toml             deploy alternativo
 ```
 
+## Verificação e artefatos
+
+- `node --check` nos 9 arquivos JS: **OK**.
+- `node scripts/smoke.js`: **4.705 frames sem erro** (menus, 3 classes, 5 fases,
+  hordas, 5 chefes, portal, loja, mochila, game over e vitória).
+- `dist/lamina-arcana_1.0.0_arm64.deb` (80 MB) gerado com `dpkg-deb`.
+- `dist/lamina-arcana_1.0.0_win-x64_portable.zip` (103 MB) com `Lamina Arcana.exe`.
+- Projeto Android nativo gerado em `android/`.
+
 ## Limitações conhecidas
 
-- O jogo **não foi executado** no ambiente de desenvolvimento (terminal
-  inoperante). A revisão foi estática.
-- `.ipa` exige macOS e assinatura Apple.
+- **APK**: sem Android SDK nesta máquina (aarch64; as tools oficiais são x86_64).
+  Use o workflow `builds` ou uma máquina com Android Studio.
+- **IPA**: exige macOS + Xcode e assinatura Apple.
+- **Deploy**: falta `gh auth login` (não há token aqui); depois rode
+  `./scripts/deploy-site.sh`.
+- Electron/Capacitor são executáveis nativos, mas renderizam o canvas HTML
+  dentro de Chromium/WebView (não é UI nativa do sistema).
 - Áudio só inicia após a primeira interação (regra dos navegadores).
 
 ## Licença

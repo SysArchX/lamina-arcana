@@ -3,7 +3,10 @@
   "productName": "Lâmina Arcana",
   "version": "1.0.0",
   "description": "Lâmina Arcana: RPG de ação 2D com arte procedural, chefes e progressão.",
-  "author": "Lâmina Arcana",
+  "author": {
+    "name": "Lâmina Arcana",
+    "email": "dev@lamina-arcana.local"
+  },
   "license": "MIT",
   "main": "electron/main.js",
   "homepage": ".",

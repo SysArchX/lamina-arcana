@@ -1,0 +1,21 @@
+{
+  "name": "Lâmina Arcana — O Selo do Abismo",
+  "short_name": "Lâmina Arcana",
+  "description": "RPG de ação 2D com chefes, armas lendárias e progressão.",
+  "lang": "pt-BR",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#07070d",
+  "theme_color": "#07070d",
+  "categories": ["games"],
+  "icons": [
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

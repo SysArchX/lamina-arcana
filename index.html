@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#07070d">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="Lâmina Arcana — RPG de ação 2D com chefes, armas lendárias e progressão. Jogue no navegador ou instale no celular.">
+<meta name="author" content="Lâmina Arcana">
+
+<meta property="og:type" content="website">
+<meta property="og:title" content="LÂMINA ARCANA — O Selo do Abismo">
+<meta property="og:description" content="RPG de ação 2D: hordas, cinco chefes, armas lendárias e progressão. Jogue agora no navegador.">
+<meta property="og:image" content="favicon.svg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="LÂMINA ARCANA — O Selo do Abismo">
+<meta name="twitter:description" content="RPG de ação 2D com chefes, armas lendárias e progressão.">
+
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Lâmina Arcana">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="apple-touch-icon" href="favicon.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="styles.css">
+
+<title>LÂMINA ARCANA — O Selo do Abismo</title>
+</head>
+<body>
+<div id="app">
+  <canvas id="game" width="960" height="540" aria-label="Jogo Lâmina Arcana"></canvas>
+
+  <div id="touch" aria-hidden="true">
+    <div id="pad">
+      <button class="tb" data-key="left"  aria-label="Esquerda">&#9664;</button>
+      <button class="tb" data-key="right" aria-label="Direita">&#9654;</button>
+      <button class="tb" data-key="up"    aria-label="Cima">&#9650;</button>
+      <button class="tb" data-key="down"  aria-label="Baixo">&#9660;</button>
+    </div>
+    <div id="actions">
+      <button class="tb act" data-key="jump"   aria-label="Pular">PULO</button>
+      <button class="tb act" data-key="attack" aria-label="Atacar">GOLPE</button>
+      <button class="tb act" data-key="skill"  aria-label="Magia">MAGIA</button>
+      <button class="tb act small" data-key="dash" aria-label="Esquiva">DASH</button>
+      <button class="tb act small" data-key="pause" aria-label="Pausa">II</button>
+    </div>
+  </div>
+
+  <div id="boot"><span>LÂMINA ARCANA</span><small>carregando...</small></div>
+</div>
+
+<script src="js/core.js"></script>
+<script src="js/data.js"></script>
+<script src="js/art.js"></script>
+<script src="js/game.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

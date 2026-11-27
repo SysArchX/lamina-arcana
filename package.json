@@ -1,0 +1,72 @@
+{
+  "name": "lamina-arcana",
+  "productName": "Lâmina Arcana",
+  "version": "1.0.0",
+  "description": "Lâmina Arcana: RPG de ação 2D com arte procedural, chefes e progressão.",
+  "author": "Lâmina Arcana",
+  "license": "MIT",
+  "main": "electron/main.js",
+  "homepage": ".",
+  "scripts": {
+    "start": "electron .",
+    "web": "node scripts/copy-web.js",
+    "dist:win": "npm run web && electron-builder --win nsis",
+    "dist:deb": "npm run web && electron-builder --linux deb",
+    "dist:all": "npm run web && electron-builder --win nsis --linux deb",
+    "cap:add:android": "npx cap add android",
+    "cap:add:ios": "npx cap add ios",
+    "apk": "npm run web && npx cap sync android && cd android && ./gradlew assembleDebug",
+    "apk:release": "npm run web && npx cap sync android && cd android && ./gradlew assembleRelease",
+    "ios": "npm run web && npx cap sync ios"
+  },
+  "devDependencies": {
+    "electron": "^31.0.0",
+    "electron-builder": "^24.13.3"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.1.0",
+    "@capacitor/cli": "^6.1.0",
+    "@capacitor/core": "^6.1.0",
+    "@capacitor/ios": "^6.1.0"
+  },
+  "build": {
+    "appId": "com.laminaarcana.game",
+    "productName": "Lâmina Arcana",
+    "copyright": "Lâmina Arcana",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "index.html",
+      "styles.css",
+      "js/**/*",
+      "electron/**/*"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "Lâmina Arcana"
+    },
+    "linux": {
+      "target": [
+        "deb"
+      ],
+      "category": "Game",
+      "synopsis": "RPG de ação 2D",
+      "description": "Lâmina Arcana: RPG de ação side-scroller com chefes, armas e progressão."
+    }
+  }
+}

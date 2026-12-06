@@ -185,6 +185,82 @@
     { id: 'swift', name: 'Pena do Vento', desc: '+8% velocidade (permanente).', price: 130, icon: 'wind' }
   ];
 
+  /* ---------------- história (tela inicial) ---------------- */
+  G.STORY = [
+    {
+      title: 'CAPÍTULO I — O SELO',
+      lines: [
+        'Há mil anos, o reino de Vharen enterrou o Abismo sob cinco fechaduras:',
+        'um cemitério, uma catedral de gelo, uma floresta, catacumbas de osso e',
+        'uma fortaleza sem portas.',
+        '',
+        'O selo nunca foi uma parede. Era uma dívida: alguém precisava ficar do',
+        'lado de dentro para segurá-la. Cinco guardiões juraram — e os cinco',
+        'nomes foram apagados dos livros.',
+        '',
+        'Sobrou apenas o juramento, gravado na pedra da primeira capela:',
+        '"Enquanto houver uma lâmina acesa, o Abismo dorme."',
+        '',
+        'Por mil anos, houve uma lâmina acesa.'
+      ]
+    },
+    {
+      title: 'CAPÍTULO II — A QUEDA',
+      lines: [
+        'Na noite do eclipse, a chama se apagou.',
+        '',
+        'Gorgar, o Coveiro, acordou cavando. A Viúva lançou teias sobre os salões',
+        'gelados. Malakar ergueu os mortos da floresta corrompida. O Cavaleiro do',
+        'Abismo tomou as catacumbas para si.',
+        '',
+        'E o Devorador — o que restou do último guardião — começou a subir.',
+        '',
+        'Não houve exército. Não houve rei. As cidades fecharam as portas e',
+        'rezaram para que o Abismo não soubesse o caminho.',
+        '',
+        'Você é o último portador da Lâmina Arcana. A lâmina escolheu você',
+        'justamente porque você não tem mais nada a perder.'
+      ]
+    },
+    {
+      title: 'CAPÍTULO III — A JORNADA',
+      lines: [
+        'Cinco domínios separam você do selo. Em cada um, uma horda guarda a',
+        'chave e um guardião caído guarda a saída.',
+        '',
+        'Escolha sua classe: o Guerreiro (aço e fúria), o Mago (arcana proibida)',
+        'ou o Ladino (sombra e lâmina). Cada um carrega uma habilidade que',
+        'nenhum outro possui — e um jeito próprio de morrer.',
+        '',
+        'Reúna ouro, forje armas, alinhe o elemento da armadura, da arma e do',
+        'anel. A sinergia elemental é a única coisa que o Abismo nunca aprendeu',
+        'a quebrar.',
+        '',
+        'Segredos existem atrás das paredes. Baús esperam quem procura.',
+        'A nota de cada fase é dada pelos mortos, pelos segredos e pela pele intacta.'
+      ]
+    },
+    {
+      title: 'OS CINCO GUARDIÕES',
+      lines: [
+        'GORGAR, O COVEIRO — Cemitério Esquecido',
+        'Ele cava covas. E não gosta de esperar.',
+        '',
+        'VIÚVA, RAINHA DAS TEIAS — Salões de Gelo',
+        'Onde ela pisa, o chão aprende a prender.',
+        '',
+        'MALAKAR, O NECROMANTE — Floresta Corrompida',
+        'Ele não mata: ele recruta.',
+        '',
+        'CAVALEIRO DO ABISMO — Catacumbas de Osso',
+        'A armadura está vazia há séculos. Algo lá dentro não percebeu.',
+        '',
+        'O DEVORADOR — Fortaleza do Abismo',
+        'Não é um deus. É o que sobrou do último de nós.'
+      ]
+    }
+  ];
+
   G.XP_TABLE = function (level) { return Math.floor(60 * Math.pow(1.42, level - 1)); };
   G.PLAYER_WEAPON_DROP = ['espada_aco', 'machado_guerra', 'adaga_venenosa', 'cetro_gelido', 'arco_curto', 'gladius', 'arco_ossada', 'lame_gemea'];
 })();

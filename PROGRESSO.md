@@ -8,8 +8,39 @@ RPG de ação 2D side-scroller no estilo *Magic Rampage*: hordas por sala, chefe
 fim de cada fase, portal, armas, níveis, ouro, baús e loja.
 Arte e áudio 100% procedurais.
 
-**Última atualização:** 27/11/2026 — terminal voltou a funcionar; projeto
-verificado de verdade e dois artefatos nativos gerados.
+**Última atualização:** 06/12/2026 — bug de carregamento corrigido e publicado;
+APK/IPA recompilados; plano de multiplayer e port nativo definidos.
+
+## 0. Estado atual (06/12/2026)
+
+### Publicado e funcionando
+- Site: <https://sysarchx.github.io/lamina-arcana/> (Pages via Actions)
+- Link curto: <https://is.gd/laminaarcana>
+- Release `v1.0.0` com APK, IPA sem assinatura, `.deb` amd64/arm64 e `.exe`
+- Smoke test headless: `node scripts/smoke.js` (4.705 frames, 0 erros)
+
+### Corrigido nesta rodada — travava na tela "carregando..."
+- **Causa:** a tela-título desenha o cenário de `G.STAGES[0]` antes de existir
+  partida, mas `stage.groundY` só era definido em `GAME.loadStage()`. O valor
+  `undefined` ia para `ctx.createLinearGradient(0, undefined, 0, 540)`
+  (`js/art.js:1002`), lançava `TypeError` a cada frame e matava o loop antes de
+  remover o overlay de carregamento.
+- **Correção:** piso padrão definido em `js/data.js` para todas as fases;
+  `A.groundY()` e `A.prop()` validam coordenadas com `isFinite`.
+- **Teste:** o canvas falso do `scripts/smoke.js` agora recusa argumentos não
+  finitos — revertendo a correção, o smoke falha na tela-título.
+- **Impacto:** o mesmo erro existia no APK/IPA, então os dois foram recompilados
+  a partir do commit `3cf56b9`.
+
+### Pendente
+1. Playtest do APK/IPA novos no aparelho.
+2. Multiplayer cooperativo (2–4) — servidor autoritativo na VPS, desenho em
+   `COMECE-AQUI.md`/conversa; ainda não implementado.
+3. Port para Godot 4 (nativo de verdade) — não iniciado, aguarda decisão.
+4. Assinatura do `.ipa` exige conta Apple do dono do projeto.
+
+> Nota: `magic.txt` foi sobrescrito com o relatório do erro; a especificação de
+> design original foi restaurada a partir do git (commit `d985e2e`).
 
 ---
 

@@ -134,10 +134,10 @@
     txt(ctx, 'O SELO DO ABISMO', W / 2, titleY + 112, 13, 'rgba(232,226,208,.6)', 'center', true, 400);
 
     var hasSave = !!G.store.read();
-    var bw = 250, bx = W / 2 - bw / 2, by = 300;
+    var bw = 250, bx = W / 2 - bw / 2, by = 286;
     UI.button(ctx, { x: bx, y: by, w: bw, h: 54, label: 'NOVO JOGO', onClick: function () { UI.screen = 'select'; G.audio.resume(); } });
     UI.button(ctx, {
-      x: bx, y: by + 66, w: bw, h: 54, label: 'CONTINUAR', disabled: !hasSave,
+      x: bx, y: by + 64, w: bw, h: 52, label: 'CONTINUAR', disabled: !hasSave,
       sub: hasSave ? 'carregar progresso' : 'nenhum save encontrado',
       onClick: function () {
         var s = G.store.read();
@@ -146,8 +146,9 @@
         UI.screen = 'play';
       }
     });
-    UI.button(ctx, { x: bx, y: by + 132, w: bw, h: 46, label: 'COMO JOGAR', size: 15, onClick: function () { UI.screen = 'help'; } });
-    UI.button(ctx, { x: bx, y: by + 186, w: bw, h: 46, label: 'CRÉDITOS', size: 15, onClick: function () { UI.screen = 'credits'; } });
+    UI.button(ctx, { x: bx, y: by + 130, w: 120, h: 42, label: 'HISTÓRIA', size: 14, onClick: function () { UI.storyPage = 0; UI.screen = 'story'; } });
+    UI.button(ctx, { x: bx + 130, y: by + 130, w: 120, h: 42, label: 'COMO JOGAR', size: 13, onClick: function () { UI.screen = 'help'; } });
+    UI.button(ctx, { x: bx, y: by + 180, w: bw, h: 40, label: 'CRÉDITOS', size: 14, onClick: function () { UI.screen = 'credits'; } });
 
     /* áudio */
     var ax = W - 132;
@@ -234,6 +235,51 @@
 
     if (UI.button(ctx, { x: 20, y: H - 54, w: 120, h: 36, label: 'VOLTAR', size: 13, onClick: function () { UI.screen = 'title'; } })) return;
     txt(ctx, 'clique em um herói para começar', W / 2, H - 26, 12, 'rgba(232,226,208,.4)', 'center', false, 400);
+  }
+
+  /* ---------------- história ---------------- */
+  UI.storyPage = 0;
+
+  function drawStory(ctx, t) {
+    var pages = G.STORY || [];
+    if (!pages.length) { UI.screen = 'title'; return; }
+    var i = Math.max(0, Math.min(pages.length - 1, UI.storyPage));
+    var page = pages[i];
+
+    A.background(ctx, G.STAGES[i === 3 ? 4 : i], t * 6);
+    ctx.fillStyle = 'rgba(6,5,12,.86)'; ctx.fillRect(0, 0, W, H);
+    panel(ctx, 80, 44, W - 160, H - 132);
+
+    txtGlow(ctx, page.title, W / 2, 88, 22, GOLD, 'rgba(232,196,106,.5)', 'center');
+    ctx.fillStyle = 'rgba(232,196,106,.28)';
+    ctx.fillRect(W / 2 - 150, 102, 300, 1);
+
+    for (var li = 0; li < page.lines.length; li++) {
+      if (!page.lines[li]) continue;
+      txt(ctx, page.lines[li], W / 2, 132 + li * 19, 14, 'rgba(232,226,208,.86)', 'center', false, 400);
+    }
+
+    /* indicador de página */
+    var dotsW = pages.length * 16;
+    for (var d = 0; d < pages.length; d++) {
+      ctx.beginPath();
+      ctx.arc(W / 2 - dotsW / 2 + 8 + d * 16, H - 98, 3.5, 0, TAU);
+      ctx.fillStyle = d === i ? GOLD : 'rgba(232,226,208,.25)';
+      ctx.fill();
+    }
+
+    var navY = H - 66;
+    if (i > 0) {
+      UI.button(ctx, { x: 80, y: navY, w: 130, h: 40, label: '◀ ANTERIOR', size: 12, onClick: function () { UI.storyPage = i - 1; } });
+    }
+    var last = i === pages.length - 1;
+    UI.button(ctx, { x: W / 2 - 70, y: navY, w: 140, h: 40, label: 'VOLTAR', size: 13, onClick: function () { UI.screen = 'title'; } });
+    if (!last) {
+      UI.button(ctx, {
+        x: W - 210, y: navY, w: 130, h: 40, label: 'PRÓXIMO ▶', size: 12,
+        onClick: function () { UI.storyPage = i + 1; }
+      });
+    }
   }
 
   /* ---------------- como jogar / créditos ---------------- */
@@ -619,6 +665,7 @@
       case 'title': drawTitle(ctx, t); break;
       case 'select': drawSelect(ctx, t); break;
       case 'help': drawHelp(ctx, t); break;
+      case 'story': drawStory(ctx, t); break;
       case 'credits': drawCredits(ctx, t); break;
       case 'play':
         if (run) {

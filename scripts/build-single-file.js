@@ -8,7 +8,7 @@ const path = require('path');
 const root = path.join(__dirname, '..');
 const outDir = path.join(root, 'dist', 'site');
 
-const SCRIPTS = ['js/core.js', 'js/data.js', 'js/book.js', 'js/art.js', 'js/sprites.js', 'js/game.js', 'js/ui.js', 'js/main.js'];
+const SCRIPTS = ['js/core.js', 'js/i18n.js', 'js/data.js', 'js/book.js', 'js/art.js', 'js/sprites.js', 'js/game.js', 'js/ui.js', 'js/main.js'];
 
 const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
 

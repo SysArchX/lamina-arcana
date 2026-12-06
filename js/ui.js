@@ -113,11 +113,11 @@
     txt(ctx, 'LÂMINA', W / 2, titleY, 74, GOLD, 'center', true, 700);
     A.glow(ctx, W / 2, titleY + 34, 170, '#b8323c', 0.16);
     txt(ctx, 'ARCANA', W / 2, titleY + 60, 58, '#d8cbb0', 'center', true, 700);
-    txt(ctx, 'O SELO DO ABISMO', W / 2, titleY + 88, 12, 'rgba(232,226,208,.6)', 'center', true, 400);
+    txt(ctx, G.i18n.t('title_sub'), W / 2, titleY + 88, 12, 'rgba(232,226,208,.6)', 'center', true, 400);
 
     var save = UI._save;
     var hasSave = !!(save && save.player);
-    var saveLabel = 'nenhum save encontrado';
+    var saveLabel = G.i18n.t('no_save');
     if (hasSave) {
       var cls = G.CLASSES[save.player.cls] || G.CLASSES.guerreiro;
       saveLabel = G.i18n.clsName(save.player.cls || 'guerreiro') + ' · ' + G.i18n.t('level') + ' ' + (save.player.level || 1);
@@ -126,11 +126,11 @@
     var bw = 300, bx = W / 2 - bw / 2, by = 208;
 
     UI.button(ctx, {
-      x: bx, y: by, w: bw, h: 54, label: 'INICIAR', size: 21, sub: 'nova jornada',
+      x: bx, y: by, w: bw, h: 54, label: G.i18n.t('new_game'), size: 21, sub: G.i18n.t('new_game_sub'),
       onClick: function () { UI.screen = 'select'; G.audio.resume(); }
     });
     UI.button(ctx, {
-      x: bx, y: by + 60, w: bw, h: 46, label: 'CONTINUAR', size: 16, disabled: !hasSave, sub: saveLabel,
+      x: bx, y: by + 60, w: bw, h: 46, label: G.i18n.t('resume'), size: 16, disabled: !hasSave, sub: saveLabel,
       onClick: function () {
         var s = G.store.read();
         if (!s || !s.player) return;
@@ -139,8 +139,8 @@
       }
     });
     UI.button(ctx, {
-      x: bx, y: by + 112, w: bw, h: 42, label: 'INVENTÁRIO E BUILD', size: 13,
-      disabled: !hasSave, sub: 'armas, armaduras, anéis e sinergia',
+      x: bx, y: by + 112, w: bw, h: 42, label: G.i18n.t('inventory_build'), size: 13,
+      disabled: !hasSave, sub: G.i18n.t('inventory_build_sub'),
       onClick: function () {
         var s = G.store.read();
         if (!s || !s.player) return;
@@ -151,14 +151,14 @@
       }
     });
     UI.button(ctx, {
-      x: bx, y: by + 162, w: bw, h: 46, label: 'O LIVRO DO SELO', size: 14,
-      sub: '13 capítulos de páginas viráveis',
+      x: bx, y: by + 162, w: bw, h: 46, label: G.i18n.t('book'), size: 14,
+      sub: G.i18n.t('book_sub'),
       onClick: function () { UI.bookPage = 0; UI.bookIndex = false; UI.bookFlip = 0; UI.screen = 'book'; }
     });
     UI.button(ctx, {
-      x: bx, y: by + 216, w: bw, h: 38, label: 'MAPA DAS FASES', size: 12,
+      x: bx, y: by + 216, w: bw, h: 38, label: G.i18n.t('map_title'), size: 12,
       disabled: !hasSave,
-      sub: 'volte para fases já desbloqueadas',
+      sub: G.i18n.t('stage_map_sub'),
       onClick: function () {
         var s = G.store.read();
         if (!s || !s.player) return;
@@ -169,19 +169,19 @@
       }
     });
     UI.button(ctx, {
-      x: bx, y: by + 262, w: 145, h: 38, label: 'CONFIGURAÇÕES', size: 10,
+      x: bx, y: by + 262, w: 145, h: 38, label: G.i18n.t('pause_settings'), size: 10,
       onClick: function () { UI.confirmClear = false; UI.settingsMsgT = 0; UI.screen = 'settings'; }
     });
     UI.button(ctx, {
-      x: bx + 155, y: by + 262, w: 145, h: 38, label: 'COMO JOGAR', size: 11,
+      x: bx + 155, y: by + 262, w: 145, h: 38, label: G.i18n.t('how_to_play'), size: 11,
       onClick: function () { UI.screen = 'help'; }
     });
     UI.button(ctx, {
-      x: 20, y: H - 46, w: 116, h: 30, label: 'CRÉDITOS', size: 10,
+      x: 20, y: H - 46, w: 116, h: 30, label: G.i18n.t('credits'), size: 10,
       onClick: function () { UI.screen = 'credits'; }
     });
 
-    txt(ctx, 'WASD / setas · ESPAÇO pula · J arremessa · K habilidade · I inventário', W / 2, H - 20, 11,
+    txt(ctx, G.i18n.t('title_hint'), W / 2, H - 20, 11,
       'rgba(232,226,208,.4)', 'center', false, 400);
   }
 
@@ -208,8 +208,8 @@
     ctx.fillStyle = 'rgba(6,5,12,.72)';
     ctx.fillRect(0, 0, W, H);
 
-    txtGlow(ctx, 'ESCOLHA SEU HERÓI', W / 2, 78, 34, GOLD, 'rgba(143,123,255,.7)', 'center');
-    txt(ctx, 'cada um tem uma habilidade única (K)', W / 2, 102, 12, 'rgba(232,226,208,.55)', 'center');
+    txtGlow(ctx, G.i18n.t('choose_hero'), W / 2, 78, 34, GOLD, 'rgba(143,123,255,.7)', 'center');
+    txt(ctx, G.i18n.t('choose_hero_sub'), W / 2, 102, 12, 'rgba(232,226,208,.55)', 'center');
 
     var ids = ['guerreiro', 'mago', 'ladino'];
     for (var i = 0; i < ids.length; i++) {
@@ -231,7 +231,7 @@
 
       previewUnit(ctx, ids[i], cx + cw / 2, cy + 196, t);
 
-      var stats = [['VIDA', cls.hp, 160], ['MANA', cls.mp, 120], ['FORÇA', cls.str, 16], ['DESTREZA', cls.dex, 16], ['ARCANA', cls.int, 16]];
+      var stats = [[G.i18n.t('hp_label'), cls.hp, 160], [G.i18n.t('mana_label'), cls.mp, 120], [G.i18n.t('str'), cls.str, 16], [G.i18n.t('dex'), cls.dex, 16], [G.i18n.t('arc'), cls.int, 16]];
       for (var s = 0; s < stats.length; s++) {
         var sy = cy + 218 + s * 18;
         txt(ctx, stats[s][0], cx + 24, sy + 4, 10, 'rgba(232,226,208,.6)');
@@ -251,8 +251,8 @@
       }
     }
 
-    if (UI.button(ctx, { x: 20, y: H - 54, w: 120, h: 36, label: 'VOLTAR', size: 13, onClick: function () { UI.screen = 'title'; } })) return;
-    txt(ctx, 'clique em um herói para começar', W / 2, H - 26, 12, 'rgba(232,226,208,.4)', 'center', false, 400);
+    if (UI.button(ctx, { x: 20, y: H - 54, w: 120, h: 36, label: G.i18n.t('back'), size: 13, onClick: function () { UI.screen = 'title'; } })) return;
+    txt(ctx, G.i18n.t('start_hint'), W / 2, H - 26, 12, 'rgba(232,226,208,.4)', 'center', false, 400);
   }
 
   /* ---------------- O LIVRO DO SELO ---------------- */
@@ -478,7 +478,7 @@
       });
     }
     UI.button(ctx, {
-      x: 78, y: navY, w: 112, h: 32, label: 'SUMÁRIO', size: 10,
+      x: 78, y: navY, w: 112, h: 32, label: G.i18n.t('summary'), size: 10,
       onClick: function () { UI.bookIndex = true; }
     });
     UI.button(ctx, {
@@ -487,7 +487,7 @@
     });
     txt(ctx, 'FOLHA ' + (i + 1) + ' DE ' + total + '  ·  PÁGINAS ' + (i * 2 + 1) + '–' + (i * 2 + 2), W / 2, navY + 20, 11,
       'rgba(232,226,208,.62)', 'center', true, 400);
-    txt(ctx, '← → viram a página · ESC fecha o livro', W / 2, 529, 10,
+    txt(ctx, G.i18n.t('book_hint'), W / 2, 529, 10,
       'rgba(232,226,208,.3)', 'center', false, 400);
   }
 
@@ -495,8 +495,8 @@
     ctx.fillStyle = 'rgba(4,3,8,.72)';
     ctx.fillRect(0, 0, W, H);
     panel(ctx, 96, 34, W - 192, H - 96, { fill: 'rgba(18,13,10,.96)', stroke: 'rgba(232,196,106,.5)' });
-    txtGlow(ctx, 'SUMÁRIO', W / 2, 72, 24, GOLD, 'rgba(232,196,106,.4)', 'center');
-    txt(ctx, '"Crônicas de Vharen, escritas por quem ficou"', W / 2, 92, 10, 'rgba(232,226,208,.5)', 'center', true, 400);
+    txtGlow(ctx, G.i18n.t('summary'), W / 2, 72, 24, GOLD, 'rgba(232,196,106,.4)', 'center');
+    txt(ctx, G.i18n.t('book_quote'), W / 2, 92, 10, 'rgba(232,226,208,.5)', 'center', true, 400);
 
     var cols = 2, cw = 340, startX = 132;
     for (var i = 0; i < chapters.length; i++) {
@@ -517,7 +517,7 @@
       }
     }
 
-    if (UI.button(ctx, { x: W / 2 - 70, y: H - 54, w: 140, h: 32, label: 'VOLTAR', size: 11, onClick: function () { UI.bookIndex = false; } })) return;
+    if (UI.button(ctx, { x: W / 2 - 70, y: H - 54, w: 140, h: 32, label: G.i18n.t('back'), size: 11, onClick: function () { UI.bookIndex = false; } })) return;
   }
 
   function drawBook(ctx, t) {
@@ -696,34 +696,34 @@
     A.background(ctx, G.STAGES[1], t * 5);
     ctx.fillStyle = 'rgba(4,3,9,.87)'; ctx.fillRect(0, 0, W, H);
     panel(ctx, 176, 30, 608, 474);
-    txtGlow(ctx, 'CONFIGURAÇÕES', W / 2, 78, 26, GOLD, 'rgba(232,196,106,.45)', 'center');
-    txt(ctx, 'preferências salvas neste aparelho', W / 2, 98, 10, 'rgba(232,226,208,.45)', 'center', false, 400);
+    txtGlow(ctx, G.i18n.t('pause_settings'), W / 2, 78, 26, GOLD, 'rgba(232,196,106,.45)', 'center');
+    txt(ctx, G.i18n.t('settings_saved'), W / 2, 98, 10, 'rgba(232,226,208,.45)', 'center', false, 400);
 
     var lx = 212, tx = 452, tw = 176;
 
     /* música */
-    txt(ctx, 'MÚSICA', lx, 138, 13, INK, 'left', true);
+    txt(ctx, G.i18n.t('music'), lx, 138, 13, INK, 'left', true);
     volumeBar(ctx, tx, 130, tw, G.audio.musicVol, G.audio.musicOn, function (v) { G.audio.setMusicVol(v); });
     txt(ctx, Math.round(G.audio.musicVol * 100) + '%', tx + tw + 16, 138, 11, 'rgba(232,226,208,.55)', 'left', false, 400);
     UI.button(ctx, {
-      x: 668, y: 120, w: 88, h: 30, label: G.audio.musicOn ? 'LIGADA' : 'MUDO', size: 10,
+      x: 668, y: 120, w: 88, h: 30, label: G.audio.musicOn ? G.i18n.t('on') : G.i18n.t('off'), size: 10,
       onClick: function () { G.audio.setMusic(!G.audio.musicOn); G.audio.sfx('click'); }
     });
 
     /* efeitos */
-    txt(ctx, 'EFEITOS', lx, 190, 13, INK, 'left', true);
+    txt(ctx, G.i18n.t('sfx'), lx, 190, 13, INK, 'left', true);
     volumeBar(ctx, tx, 182, tw, G.audio.sfxVol, G.audio.sfxOn, function (v) { G.audio.setSfxVol(v); G.audio.sfx('coin'); });
     txt(ctx, Math.round(G.audio.sfxVol * 100) + '%', tx + tw + 16, 190, 11, 'rgba(232,226,208,.55)', 'left', false, 400);
     UI.button(ctx, {
-      x: 668, y: 172, w: 88, h: 30, label: G.audio.sfxOn ? 'LIGADOS' : 'MUDOS', size: 10,
+      x: 668, y: 172, w: 88, h: 30, label: G.audio.sfxOn ? G.i18n.t('on_m') : G.i18n.t('off_m'), size: 10,
       onClick: function () { G.audio.setSfx(!G.audio.sfxOn); G.audio.sfx('click'); }
     });
 
     /* tremor */
-    txt(ctx, 'TREMOR DE TELA', lx, 242, 13, INK, 'left', true);
-    txt(ctx, 'balanço da câmera nos impactos', lx, 258, 10, 'rgba(232,226,208,.4)', 'left', false, 400);
+    txt(ctx, G.i18n.t('screen_shake'), lx, 242, 13, INK, 'left', true);
+    txt(ctx, G.i18n.t('screen_shake_sub'), lx, 258, 10, 'rgba(232,226,208,.4)', 'left', false, 400);
     UI.button(ctx, {
-      x: 668, y: 224, w: 88, h: 30, label: G.settings.data.shake === false ? 'DESLIGADO' : 'LIGADO', size: 9,
+      x: 668, y: 224, w: 88, h: 30, label: G.settings.data.shake === false ? G.i18n.t('off_g') : G.i18n.t('on_g'), size: 9,
       onClick: function () {
         G.settings.set('shake', G.settings.data.shake === false);
         G.audio.sfx('click');
@@ -732,10 +732,10 @@
 
     /* vibração */
     var vibOk = G.haptics.supported;
-    txt(ctx, 'VIBRAÇÃO', lx, 294, 13, INK, 'left', true);
-    txt(ctx, vibOk ? 'pulsa o aparelho em golpes e dano' : 'este aparelho não expõe vibração ao jogo', lx, 310, 10, 'rgba(232,226,208,.4)', 'left', false, 400);
+    txt(ctx, G.i18n.t('vibration'), lx, 294, 13, INK, 'left', true);
+    txt(ctx, vibOk ? (G.i18n.lang==='en'?'haptic feedback on hits and damage':'pulsa o aparelho em golpes e dano') : G.i18n.t('no_vib'), lx, 310, 10, 'rgba(232,226,208,.4)', 'left', false, 400);
     UI.button(ctx, {
-      x: 668, y: 276, w: 88, h: 30, label: G.haptics.on ? 'LIGADA' : 'DESLIGADA', size: 9, disabled: !vibOk,
+      x: 668, y: 276, w: 88, h: 30, label: G.haptics.on ? G.i18n.t('on') : 'DESLIGADA', size: 9, disabled: !vibOk,
       onClick: function () {
         G.haptics.on = !G.haptics.on;
         G.settings.set('vibrate', G.haptics.on);
@@ -745,21 +745,21 @@
     });
 
     /* idioma */
-    txt(ctx, 'IDIOMA', lx, 342, 13, INK, 'left', true);
-    txt(ctx, G.i18n.lang === 'en' ? 'English' : 'Português', lx, 358, 10, 'rgba(232,226,208,.4)', 'left', false, 400);
+    txt(ctx, G.i18n.t('language'), lx, 342, 13, INK, 'left', true);
+    txt(ctx, G.i18n.lang === 'en' ? 'English' : G.i18n.t('lang_name'), lx, 358, 10, 'rgba(232,226,208,.4)', 'left', false, 400);
     UI.button(ctx, {
       x: 668, y: 328, w: 88, h: 30, label: G.i18n.lang === 'en' ? 'EN' : 'PT', size: 10,
       onClick: function () { G.i18n.setLang(G.i18n.lang === 'en' ? 'pt' : 'en'); G.audio.sfx('click'); }
     });
 
     /* apagar progresso */
-    txt(ctx, 'PROGRESSO', lx, 388, 13, INK, 'left', true);
-    txt(ctx, G.store.read() ? 'há um save neste aparelho' : 'nenhum save neste aparelho', lx, 404, 10, 'rgba(232,226,208,.4)', 'left', false, 400);
+    txt(ctx, G.i18n.t('progress'), lx, 388, 13, INK, 'left', true);
+    txt(ctx, G.store.read() ? G.i18n.t('has_save') : G.i18n.t('no_save_device'), lx, 404, 10, 'rgba(232,226,208,.4)', 'left', false, 400);
     UI.button(ctx, {
       x: 640, y: 370, w: 116, h: 30, size: 9,
-      label: UI.confirmClear ? 'CONFIRMAR?' : 'APAGAR',
+      label: UI.confirmClear ? G.i18n.t('confirm_erase') : 'APAGAR',
       onClick: function () {
-        if (!G.store.read()) { UI.settingsMsg = 'nada para apagar'; UI.settingsMsgT = 2; return; }
+        if (!G.store.read()) { UI.settingsMsg = G.i18n.t('nothing_erase'); UI.settingsMsgT = 2; return; }
         if (!UI.confirmClear) { UI.confirmClear = true; return; }
         G.store.clear();
         UI.confirmClear = false;
@@ -773,10 +773,10 @@
     }
 
     UI.button(ctx, {
-      x: W / 2 - 90, y: 440, w: 180, h: 36, label: 'VOLTAR', size: 13,
+      x: W / 2 - 90, y: 440, w: 180, h: 36, label: G.i18n.t('back'), size: 13,
       onClick: function () { UI.confirmClear = false; UI.screen = 'title'; }
     });
-    txt(ctx, 'ESC volta ao menu', W / 2, 496, 10, 'rgba(232,226,208,.3)', 'center', false, 400);
+    txt(ctx, G.i18n.t('settings_back_hint'), W / 2, 496, 10, 'rgba(232,226,208,.3)', 'center', false, 400);
   }
 
   /* ---------------- como jogar / créditos ---------------- */
@@ -784,17 +784,17 @@
     A.background(ctx, G.STAGES[3], t * 8);
     ctx.fillStyle = 'rgba(6,5,12,.82)'; ctx.fillRect(0, 0, W, H);
     panel(ctx, 110, 66, W - 220, H - 150);
-    txtGlow(ctx, 'COMO JOGAR', W / 2, 118, 30, GOLD, 'rgba(232,196,106,.6)', 'center');
+    txtGlow(ctx, G.i18n.t('how_to_play'), W / 2, 118, 30, GOLD, 'rgba(232,196,106,.6)', 'center');
 
     var lines = [
-      ['MOVER', 'A / D  ou  ← →   (no celular, deslize entre ◀ e ▶)'],
-      ['PULAR', 'ESPAÇO, W ou Z   (pulo duplo com anel)'],
+      [G.i18n.t('help_move'), G.i18n.t('move_help')],
+      [G.i18n.t('help_jump'), G.i18n.t('jump_help')],
       ['ARREMESSAR', 'J ou X   (segure para carregar o arremesso)'],
-      ['HABILIDADE', 'K ou C   (custa mana)'],
+      [G.i18n.t('skill'), 'K ou C   (custa mana)'],
       ['ESQUIVA', 'L ou SHIFT'],
-      ['POÇÕES', '1 = vida      2 = mana'],
-      ['INVENTÁRIO', 'I ou TAB'],
-      ['PAUSA', 'ESC ou P']
+      [G.i18n.t('consumables'), G.i18n.t('msg_potion')+' / '+G.i18n.t('msg_mana')+'  (1 / 2)'],
+      [G.i18n.t('inventory'), 'I ou TAB'],
+      [G.i18n.t('paused'), 'ESC ou P']
     ];
     for (var i = 0; i < lines.length; i++) {
       var y = 168 + i * 34;
@@ -802,25 +802,25 @@
       txt(ctx, lines[i][1], 330, y, 14, 'rgba(232,226,208,.78)', 'left', false, 400);
     }
 
-    txt(ctx, 'Explore andares, escadas e salas secretas atrás de paredes falsas.', W / 2, 440, 12, 'rgba(232,226,208,.6)', 'center', false, 400);
-    txt(ctx, 'Chaves abrem portas. Martelos e machados quebram caixas reforçadas.', W / 2, 460, 12, 'rgba(232,226,208,.6)', 'center', false, 400);
-    txt(ctx, 'Chefes só nas fases 5 e 10. Ao fim, as estrelas medem abates, segredos e dano.', W / 2, 480, 12, 'rgba(232,226,208,.6)', 'center', false, 400);
+    txt(ctx, G.i18n.t('help_l1'), W / 2, 440, 12, 'rgba(232,226,208,.6)', 'center', false, 400);
+    txt(ctx, G.i18n.t('help_l2'), W / 2, 460, 12, 'rgba(232,226,208,.6)', 'center', false, 400);
+    txt(ctx, G.i18n.t('help_l3'), W / 2, 480, 12, 'rgba(232,226,208,.6)', 'center', false, 400);
 
-    UI.button(ctx, { x: W / 2 - 90, y: H - 74, w: 180, h: 40, label: 'VOLTAR', size: 14, onClick: function () { UI.screen = 'title'; } });
+    UI.button(ctx, { x: W / 2 - 90, y: H - 74, w: 180, h: 40, label: G.i18n.t('back'), size: 14, onClick: function () { UI.screen = 'title'; } });
   }
 
   function drawCredits(ctx, t) {
     A.background(ctx, G.STAGES[4], t * 8);
     ctx.fillStyle = 'rgba(6,5,12,.85)'; ctx.fillRect(0, 0, W, H);
     panel(ctx, 180, 90, W - 360, H - 200);
-    txtGlow(ctx, 'CRÉDITOS', W / 2, 148, 32, GOLD, 'rgba(232,196,106,.6)', 'center');
+    txtGlow(ctx, G.i18n.t('credits'), W / 2, 148, 32, GOLD, 'rgba(232,196,106,.6)', 'center');
     txt(ctx, 'LÂMINA ARCANA', W / 2, 208, 20, INK, 'center', true);
-    txt(ctx, 'RPG de ação com arte 100% procedural', W / 2, 234, 13, 'rgba(232,226,208,.6)', 'center', false, 400);
-    txt(ctx, 'sprites pré-renderizados, cenários e áudio dinâmico procedural', W / 2, 256, 13, 'rgba(232,226,208,.6)', 'center', false, 400);
-    txt(ctx, 'trilha em camadas que muda de exploração para combate e chefe', W / 2, 278, 11, 'rgba(232,226,208,.45)', 'center', false, 400);
-    txt(ctx, 'inspirado nos clássicos beat\'em up de fantasia', W / 2, 300, 12, 'rgba(232,226,208,.42)', 'center', false, 400);
-    txt(ctx, 'feito com HTML5 Canvas + WebAudio', W / 2, 322, 12, 'rgba(232,226,208,.42)', 'center', false, 400);
-    UI.button(ctx, { x: W / 2 - 90, y: H - 92, w: 180, h: 40, label: 'VOLTAR', size: 14, onClick: function () { UI.screen = 'title'; } });
+    txt(ctx, G.i18n.t('cred_1'), W / 2, 234, 13, 'rgba(232,226,208,.6)', 'center', false, 400);
+    txt(ctx, G.i18n.t('cred_2'), W / 2, 256, 13, 'rgba(232,226,208,.6)', 'center', false, 400);
+    txt(ctx, G.i18n.t('cred_3'), W / 2, 278, 11, 'rgba(232,226,208,.45)', 'center', false, 400);
+    txt(ctx, G.i18n.t('cred_4'), W / 2, 300, 12, 'rgba(232,226,208,.42)', 'center', false, 400);
+    txt(ctx, G.i18n.t('cred_5'), W / 2, 322, 12, 'rgba(232,226,208,.42)', 'center', false, 400);
+    UI.button(ctx, { x: W / 2 - 90, y: H - 92, w: 180, h: 40, label: G.i18n.t('back'), size: 14, onClick: function () { UI.screen = 'title'; } });
   }
 
   /* ---------------- HUD ---------------- */
@@ -899,7 +899,7 @@
 
     /* ouro / fase / estrelas */
     panel(ctx, W - 246, 12, 234, 104, { r: 10, fill: 'rgba(8,6,14,.68)' });
-    txt(ctx, 'OURO', W - 230, 32, 9, 'rgba(232,226,208,.5)');
+    txt(ctx, G.i18n.t('result_gold'), W - 230, 32, 9, 'rgba(232,226,208,.5)');
     txt(ctx, '' + p.gold, W - 230, 52, 20, GOLD, 'left', true);
     txt(ctx, 'ABATES ' + run.kills, W - 32, 32, 9, 'rgba(232,226,208,.5)', 'right');
     txt(ctx, 'SEGREDOS ' + run.secretsFound + '/' + run.totalSecrets, W - 32, 48, 9, 'rgba(232,226,208,.5)', 'right');
@@ -908,7 +908,7 @@
     for (var s = 0; s < 3; s++) {
       starShape(ctx, W - 200 + s * 22, 84, 9, s < got ? GOLD : 'rgba(255,255,255,.10)', 'rgba(232,196,106,.35)');
     }
-    txt(ctx, 'ESTRELAS', W - 32, 88, 8, 'rgba(232,226,208,.4)', 'right');
+    txt(ctx, G.i18n.t('stars'), W - 32, 88, 8, 'rgba(232,226,208,.4)', 'right');
 
     /* arma / build / poções */
     var bx = W / 2 - 232, by = H - 66;
@@ -927,7 +927,7 @@
       A.rr(ctx, cx, by - 12, cw, 7, 3); ctx.fill();
       ctx.fillStyle = p.charge >= 0.55 ? '#ffd75e' : '#8f7bff';
       A.rr(ctx, cx, by - 12, cw * G.clamp(p.charge / 1.25, 0, 1), 7, 3); ctx.fill();
-      if (p.charge >= 0.55) txt(ctx, 'CARREGADO', cx + cw, by - 18, 8, GOLD, 'right', false, 700);
+      if (p.charge >= 0.55) txt(ctx, G.i18n.t('charged'), cx + cw, by - 18, 8, GOLD, 'right', false, 700);
     }
 
     /* chefe */
@@ -957,19 +957,19 @@
     panel(ctx, W / 2 - 190, H / 2 - 190, 380, 370);
     txtGlow(ctx, 'PAUSADO', W / 2, H / 2 - 140, 34, GOLD, 'rgba(232,196,106,.5)', 'center');
     UI.button(ctx, {
-      x: W / 2 - 120, y: H / 2 - 100, w: 240, h: 44, label: 'CONTINUAR', size: 16,
+      x: W / 2 - 120, y: H / 2 - 100, w: 240, h: 44, label: G.i18n.t('resume'), size: 16,
       onClick: function () { G.game.paused = false; }
     });
     UI.button(ctx, {
-      x: W / 2 - 120, y: H / 2 - 48, w: 240, h: 44, label: 'INVENTÁRIO E BUILD', size: 13,
+      x: W / 2 - 120, y: H / 2 - 48, w: 240, h: 44, label: G.i18n.t('inventory_build'), size: 13,
       onClick: function () { UI.invFrom = 'play'; UI.bagTab = 'weapon'; UI.bagPage = 0; UI.screen = 'inventory'; G.game.paused = false; }
     });
     UI.button(ctx, {
-      x: W / 2 - 120, y: H / 2 + 4, w: 240, h: 44, label: 'MAPA DAS FASES', size: 13,
+      x: W / 2 - 120, y: H / 2 + 4, w: 240, h: 44, label: G.i18n.t('map_title'), size: 13,
       onClick: function () { UI._mapFrom = 'pause'; G.game.paused = false; UI.screen = 'map'; }
     });
     UI.button(ctx, {
-      x: W / 2 - 120, y: H / 2 + 56, w: 240, h: 44, label: G.audio.musicOn ? 'MÚSICA: ON' : 'MÚSICA: OFF', size: 13,
+      x: W / 2 - 120, y: H / 2 + 56, w: 240, h: 44, label: G.audio.musicOn ? G.i18n.t('music_on') : G.i18n.t('music_off'), size: 13,
       onClick: function () { G.audio.setMusic(!G.audio.musicOn); }
     });
     UI.button(ctx, {
@@ -993,7 +993,7 @@
     A.rr(ctx, x, y, w, h, 8); ctx.fill(); ctx.stroke();
     txt(ctx, label, x + 12, y + 18, 9, 'rgba(232,226,208,.45)', 'left', false, 400);
     if (!def) {
-      txt(ctx, '— VAZIO —', x + 12, y + 42, 13, 'rgba(232,226,208,.3)', 'left', false, 700);
+      txt(ctx, G.i18n.t('empty'), x + 12, y + 42, 13, 'rgba(232,226,208,.3)', 'left', false, 700);
       return;
     }
     txt(ctx, def.name, x + 12, y + 38, 12, itemRarity(def), 'left', false, 700);
@@ -1014,8 +1014,8 @@
     var p = run.player, st = p.stats;
     ctx.fillStyle = 'rgba(4,3,8,.82)'; ctx.fillRect(0, 0, W, H);
     panel(ctx, 28, 22, W - 56, H - 44);
-    txtGlow(ctx, 'INVENTÁRIO E BUILD', W / 2, 58, 26, GOLD, 'rgba(232,196,106,.5)', 'center');
-    txt(ctx, 'tudo que você acha vai para a mochila. Equipe clicando nos itens.', W / 2, 78, 11, 'rgba(232,226,208,.55)', 'center');
+    txtGlow(ctx, G.i18n.t('inventory_build'), W / 2, 58, 26, GOLD, 'rgba(232,196,106,.5)', 'center');
+    txt(ctx, G.i18n.t('inventory_hint'), W / 2, 78, 11, 'rgba(232,226,208,.55)', 'center');
     txt(ctx, 'OURO ' + p.gold, W - 52, 58, 13, GOLD, 'right', false, 700);
 
     /* retrato e atributos */
@@ -1025,11 +1025,11 @@
     ctx.strokeStyle = 'rgba(232,196,106,.2)'; ctx.lineWidth = 1; A.rr(ctx, lx, ly, lw, 196, 10); ctx.stroke();
     S.drawPortrait(ctx, S.playerSheet(p), lx + 18, ly + 8, 96, 180, 'idle', G.time || 0);
     txt(ctx, G.CLASSES[p.cls].name, lx + 124, ly + 30, 14, GOLD, 'left', true);
-    txt(ctx, 'NÍVEL ' + p.level, lx + 124, ly + 48, 10, 'rgba(232,226,208,.6)');
+    txt(ctx, G.i18n.t('level') + ' ' + p.level, lx + 124, ly + 48, 10, 'rgba(232,226,208,.6)');
     txt(ctx, 'XP ' + p.xp + '/' + p.xpNext, lx + 124, ly + 62, 9, 'rgba(232,226,208,.45)');
-    txt(ctx, 'VIDA ' + Math.ceil(p.hp) + '/' + p.maxHp, lx + 124, ly + 84, 10, '#ff8a9a');
+    txt(ctx, G.i18n.t('hp_label') + ' ' + Math.ceil(p.hp) + '/' + p.maxHp, lx + 124, ly + 84, 10, '#ff8a9a');
     txt(ctx, 'MANA ' + Math.ceil(p.mp) + '/' + p.maxMp, lx + 124, ly + 100, 10, '#7fb8ff');
-    txt(ctx, 'HABILIDADE', lx + 124, ly + 126, 9, 'rgba(232,226,208,.45)');
+    txt(ctx, G.i18n.t('skill'), lx + 124, ly + 126, 9, 'rgba(232,226,208,.45)');
     txt(ctx, G.CLASSES[p.cls].skillName, lx + 124, ly + 142, 11, G.CLASSES[p.cls].palette.glow, 'left', false, 700);
 
     var sy = ly + 216;
@@ -1037,7 +1037,7 @@
     statLine(ctx, lx, sy + 18, 'DEFESA', '' + Math.round(st.def), '#7fd0ff');
     statLine(ctx, lx, sy + 36, 'VELOCIDADE', '' + Math.round(st.speed), '#9acb62');
     statLine(ctx, lx, sy + 54, 'PULO', '' + Math.round(st.jump / 7), '#d8d0ff');
-    statLine(ctx, lx, sy + 72, 'CRÍTICO', Math.round(st.crit * 100) + '%', '#ff9a5a');
+    statLine(ctx, lx, sy + 72, G.i18n.t('crit'), Math.round(st.crit * 100) + '%', '#ff9a5a');
     statLine(ctx, lx, sy + 90, 'PULO DUPLO', st.doubleJump ? 'SIM' : '—', st.doubleJump ? '#7fe08a' : 'rgba(232,226,208,.35)');
     if (st.regenHp) statLine(ctx, lx, sy + 108, 'REGEN. VIDA', '+' + st.regenHp + '/s', '#7fe08a');
 
@@ -1048,31 +1048,31 @@
     ctx.strokeStyle = sc; ctx.lineWidth = st.synergy ? 2 : 1;
     A.rr(ctx, sgx, sgy, sgw, sgh, 8); ctx.fill(); ctx.stroke();
     if (st.synergy) {
-      txt(ctx, 'SINERGIA COMPLETA', sgx + 12, sgy + 22, 12, G.elementColor(st.synergyEl), 'left', false, 700);
+      txt(ctx, G.i18n.t('synergy_full'), sgx + 12, sgy + 22, 12, G.elementColor(st.synergyEl), 'left', false, 700);
       txt(ctx, G.elementLabel(st.synergyEl).toUpperCase() + ' · +75% DANO E DEFESA', sgx + 12, sgy + 40, 9, INK);
       txt(ctx, st.immune ? 'IMUNE A ' + st.immune.toUpperCase() : 'AURA ELEMENTAL ATIVA', sgx + 12, sgy + 56, 9, 'rgba(232,226,208,.6)');
-      txt(ctx, 'Armadura + arma + anel do mesmo elemento.', sgx + 12, sgy + 72, 8, 'rgba(232,226,208,.45)');
+      txt(ctx, G.i18n.t('synergy_hint'), sgx + 12, sgy + 72, 8, 'rgba(232,226,208,.45)');
     } else {
       txt(ctx, st.mixed ? 'ELEMENTOS MISTURADOS' : 'MONTE UMA SINERGIA', sgx + 12, sgy + 22, 12, st.mixed ? '#ff9a5a' : GOLD, 'left', false, 700);
-      txt(ctx, st.mixed ? '-6% de eficiência elemental' : 'Use armadura, arma e anel do MESMO elemento', sgx + 12, sgy + 40, 9, 'rgba(232,226,208,.55)');
-      txt(ctx, '+75% de dano e defesa + imunidade à armadilha do elemento', sgx + 12, sgy + 58, 8, 'rgba(232,226,208,.4)');
+      txt(ctx, st.mixed ? G.i18n.t('mixed_penalty') : G.i18n.t('synergy_use'), sgx + 12, sgy + 40, 9, 'rgba(232,226,208,.55)');
+      txt(ctx, G.i18n.t('synergy_bonus'), sgx + 12, sgy + 58, 8, 'rgba(232,226,208,.4)');
     }
 
     /* slots equipados */
     var sx = 336, sw = 274;
-    txt(ctx, 'EQUIPADO', sx, 96, 10, 'rgba(232,226,208,.5)');
+    txt(ctx, G.i18n.t('equipped'), sx, 96, 10, 'rgba(232,226,208,.5)');
     slotCard(ctx, sx, 104, sw, 74, 'ARMADURA / CAPA', G.ARMORS[p.armorId], 'armor');
-    slotCard(ctx, sx, 186, sw, 74, 'ARMA ARREMESSÁVEL', G.WEAPONS[p.weaponId], 'weapon');
-    slotCard(ctx, sx, 268, sw, 74, 'ANEL / ACESSÓRIO', p.ringId ? G.RINGS[p.ringId] : null, 'ring');
+    slotCard(ctx, sx, 186, sw, 74, G.i18n.t('weapon_slot'), G.WEAPONS[p.weaponId], 'weapon');
+    slotCard(ctx, sx, 268, sw, 74, G.i18n.t('ring_slot'), p.ringId ? G.RINGS[p.ringId] : null, 'ring');
     if (p.ringId && UI.button(ctx, { x: sx, y: 348, w: sw, h: 28, label: 'REMOVER ANEL', size: 9, onClick: function () { G.game.equipRing(null); } })) { }
 
     txt(ctx, 'ARMA: ' + G.WEAPONS[p.weaponId].name, sx, 396, 9, 'rgba(232,226,208,.5)');
-    txt(ctx, 'estilo ' + G.WEAPONS[p.weaponId].style + ' · ' + (G.WEAPONS[p.weaponId].heavy ? 'quebra reforçados' : 'não quebra reforçados'), sx, 412, 9, 'rgba(232,226,208,.38)');
+    txt(ctx, 'estilo ' + G.WEAPONS[p.weaponId].style + ' · ' + (G.WEAPONS[p.weaponId].heavy ? G.i18n.t('breaks') : G.i18n.t('no_breaks')), sx, 412, 9, 'rgba(232,226,208,.38)');
     elChip(ctx, sx, 430, G.WEAPONS[p.weaponId].element);
 
     /* mochila */
     var rx = 632, rw = 276;
-    var tabs = [['weapon', 'ARMAS'], ['armor', 'ARMADURAS'], ['ring', 'ANÉIS']];
+    var tabs = [['weapon', G.i18n.t('weapons')], ['armor', G.i18n.t('armors')], ['ring', G.i18n.t('rings')]];
     for (var i = 0; i < tabs.length; i++) {
       var tr = { x: rx + i * 92, y: 92, w: 88, h: 26 };
       var on = UI.bagTab === tabs[i][0];
@@ -1106,14 +1106,14 @@
       txt(ctx, def.name, card.x + 8, card.y + 18, 9, itemRarity(def), 'left', false, 700);
       var sub2 = UI.bagTab === 'weapon' ? 'DANO ' + def.dmg : (UI.bagTab === 'armor' ? 'DEF ' + (def.def || 0) : (def.desc || ''));
       txt(ctx, sub2, card.x + 8, card.y + 32, 8, 'rgba(232,226,208,.5)');
-      txt(ctx, eq ? 'EQUIPADO' : (def.element ? G.elementLabel(def.element).toUpperCase() : ''), card.x + 8, card.y + 46, 8, eq ? GOLD : G.elementColor(def.element || 'neutro'));
+      txt(ctx, eq ? G.i18n.t('equipped') : (def.element ? G.elementLabel(def.element).toUpperCase() : ''), card.x + 8, card.y + 46, 8, eq ? GOLD : G.elementColor(def.element || 'neutro'));
       if (hot && clicked(card)) {
         if (UI.bagTab === 'weapon') G.game.equipWeapon(id);
         else if (UI.bagTab === 'armor') G.game.equipArmor(id);
         else G.game.equipRing(id);
       }
     }
-    if (!bag.length) txt(ctx, 'nada aqui ainda — explore baús e salas secretas', rx + rw / 2, 200, 10, 'rgba(232,226,208,.4)', 'center');
+    if (!bag.length) txt(ctx, G.i18n.t('nothing_here'), rx + rw / 2, 200, 10, 'rgba(232,226,208,.4)', 'center');
 
     if (pages > 1) {
       if (UI.button(ctx, { x: rx, y: 386, w: 60, h: 24, label: '◀', size: 11, onClick: function () { UI.bagPage = Math.max(0, UI.bagPage - 1); } })) { }
@@ -1122,7 +1122,7 @@
     }
 
     UI.button(ctx, {
-      x: W / 2 - 100, y: H - 62, w: 200, h: 38, label: 'VOLTAR', size: 13,
+      x: W / 2 - 100, y: H - 62, w: 200, h: 38, label: G.i18n.t('back'), size: 13,
       onClick: function () {
         G.game.saveProgress();
         if (UI.invFrom === 'title') { UI.screen = 'title'; G.game.paused = false; G.audio.music('menu'); }
@@ -1138,7 +1138,7 @@
     panel(ctx, 40, 28, W - 80, H - 56);
     txtGlow(ctx, 'MERCADOR SOMBRIO', W / 2, 72, 28, GOLD, 'rgba(232,196,106,.5)', 'center');
     txt(ctx, 'OURO: ' + p.gold, W / 2, 96, 13, GOLD, 'center', false, 700);
-    txt(ctx, 'comprar equipamento já equipa na hora', W / 2, 112, 9, 'rgba(232,226,208,.45)', 'center');
+    txt(ctx, G.i18n.t('shop_hint'), W / 2, 112, 9, 'rgba(232,226,208,.45)', 'center');
 
     var items = G.shopForStage(run.stageIndex);
     var perPage = 8, pages = Math.max(1, Math.ceil(items.length / perPage));
@@ -1160,7 +1160,7 @@
       ctx.lineWidth = hot ? 2 : 1.2;
       A.rr(ctx, card.x, card.y, card.w, card.h, 8); ctx.fill(); ctx.stroke();
       txt(ctx, def.name, card.x + 10, card.y + 22, 11, colr, 'left', false, 700);
-      var desc = it.kind === 'consumable' ? (it.id === 'potion' ? 'cura 45% da vida' : 'restaura 50% da mana')
+      var desc = it.kind === 'consumable' ? (it.id === 'potion' ? G.i18n.t('heal_desc') : G.i18n.t('mana_desc'))
         : (it.kind === 'weapon' ? 'DANO ' + def.dmg + ' · ' + def.type : (it.kind === 'armor' ? 'DEF ' + (def.def || 0) : (def.desc || '')));
       txt(ctx, desc, card.x + 10, card.y + 40, 8, 'rgba(232,226,208,.5)');
       if (it.kind !== 'consumable') elChip(ctx, card.x + 10, card.y + 54, def.element);
@@ -1169,7 +1169,7 @@
         txt(ctx, 'tem ' + (it.id === 'potion' ? p.potions : p.manaPotions), card.x + card.w - 10, card.y + 80, 9, 'rgba(232,226,208,.5)', 'right');
       }
       if (hot && clicked(card)) {
-        if (!can) { UI.msg = 'OURO INSUFICIENTE'; UI.msgT = 1.8; G.audio.sfx('click'); }
+        if (!can) { UI.msg = G.i18n.t('no_gold'); UI.msgT = 1.8; G.audio.sfx('click'); }
         else {
           p.gold -= it.price;
           if (it.kind === 'consumable') {
@@ -1211,7 +1211,7 @@
     if (!res) return;
     ctx.fillStyle = 'rgba(4,3,8,.78)'; ctx.fillRect(0, 0, W, H);
     panel(ctx, W / 2 - 280, 66, 560, 408);
-    txtGlow(ctx, 'FASE CONCLUÍDA', W / 2, 116, 30, GOLD, 'rgba(232,196,106,.6)', 'center');
+    txtGlow(ctx, G.i18n.t('stage_clear'), W / 2, 116, 30, GOLD, 'rgba(232,196,106,.6)', 'center');
     txt(ctx, res.stageId + '. ' + res.stageName, W / 2, 138, 11, 'rgba(232,226,208,.6)', 'center');
 
     for (var i = 0; i < 3; i++) {
@@ -1220,8 +1220,8 @@
 
     var checks = [
       ['INIMIGOS', res.kills + ' / ' + res.totalKills, res.kills >= res.totalKills * 0.8],
-      ['SEGREDOS', res.secrets + ' / ' + res.totalSecrets, res.totalSecrets === 0 || res.secrets >= res.totalSecrets],
-      ['SEM DANO', res.noDamage ? 'SIM' : 'NÃO', res.noDamage]
+      [G.i18n.t('secrets'), res.secrets + ' / ' + res.totalSecrets, res.totalSecrets === 0 || res.secrets >= res.totalSecrets],
+      [G.i18n.t('no_damage'), res.noDamage ? (G.i18n.lang==='en'?'YES':'SIM') : G.i18n.t('no_word'), res.noDamage]
     ];
     for (var k = 0; k < checks.length; k++) {
       var y = 252 + k * 26;
@@ -1237,7 +1237,7 @@
 
     var last = run.stageIndex >= G.STAGES.length - 1;
     UI.button(ctx, {
-      x: W / 2 - 140, y: 390, w: 280, h: 44, label: last ? 'FINALIZAR CAMPANHA' : 'PRÓXIMA FASE', size: 15,
+      x: W / 2 - 140, y: 390, w: 280, h: 44, label: last ? G.i18n.t('final_campaign') : G.i18n.t('next_stage'), size: 15,
       onClick: function () {
         var st = run.stageIndex;
         G.game.nextStage();
@@ -1258,24 +1258,24 @@
   /* ---------------- fim / vitória ---------------- */
   function drawGameOver(ctx, run) {
     ctx.fillStyle = 'rgba(20,4,6,.76)'; ctx.fillRect(0, 0, W, H);
-    txtGlow(ctx, 'VOCÊ CAIU', W / 2, 190, 56, '#ff6a6a', 'rgba(184,50,60,.7)', 'center');
+    txtGlow(ctx, G.i18n.t('game_over'), W / 2, 190, 56, '#ff6a6a', 'rgba(184,50,60,.7)', 'center');
     txt(ctx, 'O abismo reivindica mais uma alma...', W / 2, 226, 14, 'rgba(232,226,208,.6)', 'center');
-    txt(ctx, 'Nível ' + run.player.level + '   Ouro ' + run.player.gold + '   Abates ' + (run.player.kills || 0), W / 2, 270, 13, INK, 'center');
+    txt(ctx, G.i18n.t('level') + ' ' + run.player.level + '   ' + G.i18n.t('gold') + ' ' + run.player.gold + '   ' + G.i18n.t('kills') + ' ' + (run.player.kills || 0), W / 2, 270, 13, INK, 'center');
     UI.button(ctx, {
-      x: W / 2 - 120, y: 320, w: 240, h: 48, label: 'TENTAR DE NOVO',
+      x: W / 2 - 120, y: 320, w: 240, h: 48, label: G.i18n.t('retry'),
       onClick: function () { G.game.newRun(run.player.cls, G.store.read()); UI.screen = 'play'; G.game.paused = false; }
     });
     UI.button(ctx, {
-      x: W / 2 - 120, y: 380, w: 240, h: 44, label: 'MENU', size: 15,
+      x: W / 2 - 120, y: 380, w: 240, h: 44, label: G.i18n.t('to_menu'), size: 15,
       onClick: function () { UI.screen = 'title'; G.audio.music('menu'); }
     });
   }
 
   function drawWin(ctx, run) {
     ctx.fillStyle = 'rgba(8,6,20,.78)'; ctx.fillRect(0, 0, W, H);
-    txtGlow(ctx, 'VITÓRIA', W / 2, 160, 64, GOLD, 'rgba(232,196,106,.8)', 'center');
+    txtGlow(ctx, G.i18n.t('victory'), W / 2, 160, 64, GOLD, 'rgba(232,196,106,.8)', 'center');
     txt(ctx, 'O Devorador foi selado. Lâmina Arcana silencia... por enquanto.', W / 2, 204, 14, 'rgba(232,226,208,.72)', 'center');
-    txt(ctx, 'Herói: ' + G.CLASSES[run.player.cls].name + '   Nível ' + run.player.level, W / 2, 244, 14, INK, 'center');
+    txt(ctx, G.i18n.t('hero') + ': ' + G.i18n.clsName(run.player.cls) + '   ' + G.i18n.t('level') + ' ' + run.player.level, W / 2, 244, 14, INK, 'center');
     txt(ctx, 'Ouro ' + run.player.gold + '   Abates ' + (run.player.kills || 0), W / 2, 268, 13, GOLD, 'center');
     var total = 0;
     for (var s in run.starsMap) total += run.starsMap[s];
@@ -1284,11 +1284,11 @@
     }
     txt(ctx, 'ESTRELAS ' + total + ' / 30', W / 2, 344, 12, INK, 'center', false, 700);
     UI.button(ctx, {
-      x: W / 2 - 120, y: 380, w: 240, h: 48, label: 'JOGAR DE NOVO',
+      x: W / 2 - 120, y: 380, w: 240, h: 48, label: G.i18n.t('play_again'),
       onClick: function () { G.store.clear(); G.game.newRun(run.player.cls, null); UI.screen = 'play'; G.game.paused = false; }
     });
     UI.button(ctx, {
-      x: W / 2 - 120, y: 436, w: 240, h: 38, label: 'MENU', size: 13,
+      x: W / 2 - 120, y: 436, w: 240, h: 38, label: G.i18n.t('to_menu'), size: 13,
       onClick: function () { UI.screen = 'title'; G.audio.music('menu'); }
     });
   }
@@ -1297,8 +1297,8 @@
   function drawMap(ctx, run) {
     ctx.fillStyle = 'rgba(0,0,0,.62)'; ctx.fillRect(0, 0, W, H);
     panel(ctx, 60, 44, W - 120, H - 88);
-    txtGlow(ctx, 'MAPA DAS FASES', W / 2, 92, 30, GOLD, 'rgba(232,196,106,.45)', 'center');
-    txt(ctx, 'Escolha uma fase desbloqueada para viajar. O progresso e o inventário são mantidos.', W / 2, 118, 12, 'rgba(232,226,208,.62)', 'center');
+    txtGlow(ctx, G.i18n.t('map_title'), W / 2, 92, 30, GOLD, 'rgba(232,196,106,.45)', 'center');
+    txt(ctx, G.i18n.t('map_hint2'), W / 2, 118, 12, 'rgba(232,226,208,.62)', 'center');
 
     var unlocked = (run && run.unlocked) || 1;
     var starsMap = (run && run.starsMap) || {};
@@ -1332,8 +1332,8 @@
       txt(ctx, 'FASE ' + st.id, x + cellW / 2, y + 24, 11, open ? GOLD : '#8a8490', 'center', true, 700);
       txt(ctx, st.name, x + cellW / 2, y + 46, 9, open ? INK : '#8a8490', 'center', false, 700);
 
-      if (st.isBoss) txt(ctx, 'CHEFE', x + cellW / 2, y + 64, 9, open ? '#ff8a8a' : '#7a6a70', 'center', false, 700);
-      else txt(ctx, open ? 'Exploração' : 'Bloqueada', x + cellW / 2, y + 64, 9, open ? 'rgba(232,226,208,.55)' : '#7a6a70', 'center');
+      if (st.isBoss) txt(ctx, G.i18n.t('boss'), x + cellW / 2, y + 64, 9, open ? '#ff8a8a' : '#7a6a70', 'center', false, 700);
+      else txt(ctx, open ? G.i18n.t('exploration') : G.i18n.t('locked'), x + cellW / 2, y + 64, 9, open ? 'rgba(232,226,208,.55)' : '#7a6a70', 'center');
 
       /* estrelas */
       var sx = x + cellW / 2 - 24;
@@ -1349,7 +1349,7 @@
         ctx.closePath(); ctx.fill();
       }
 
-      if (current) txt(ctx, 'ATUAL', x + cellW / 2, y + 108, 8, '#cdb8ff', 'center', false, 700);
+      if (current) txt(ctx, G.i18n.t('current'), x + cellW / 2, y + 108, 8, '#cdb8ff', 'center', false, 700);
 
       if (open) {
         _btnRect.x = x; _btnRect.y = y; _btnRect.w = cellW; _btnRect.h = cellH;
@@ -1364,7 +1364,7 @@
     }
 
     UI.button(ctx, {
-      x: W / 2 - 110, y: H - 78, w: 220, h: 40, label: 'VOLTAR', size: 14,
+      x: W / 2 - 110, y: H - 78, w: 220, h: 40, label: G.i18n.t('back'), size: 14,
       onClick: function () {
         /* se veio da pausa, volta ao jogo pausado; se veio do título, volta ao título */
         if (G.game.run && UI._mapFrom === 'pause') { UI.screen = 'play'; G.game.paused = true; }

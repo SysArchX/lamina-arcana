@@ -77,6 +77,10 @@
       language: 'IDIOMA', lang_name: 'Português',
       hp_label: 'VIDA', mana_label: 'MANA',
       stage_word: 'FASE',
+      level_up: 'NÍVEL', hp_full: 'VIDA CHEIA', trap_spikes: 'ESPINHOS',
+      wall_hollow: 'PAREDE OCA...', potions_2: '+2 POÇÕES', need_hammer: 'PRECISA DE MARTELO',
+      potion_1: '+1 POÇÃO', final_campaign: 'FINALIZAR CAMPANHA', next_stage: 'PRÓXIMA FASE',
+      play_again: 'JOGAR DE NOVO', hp_float: 'VIDA',
     },
     en: {
       title_sub: 'THE SEAL OF THE ABYSS',
@@ -150,6 +154,10 @@
       language: 'LANGUAGE', lang_name: 'English',
       hp_label: 'HP', mana_label: 'MANA',
       stage_word: 'STAGE',
+      level_up: 'LEVEL', hp_full: 'HP FULL', trap_spikes: 'SPIKES',
+      wall_hollow: 'HOLLOW WALL...', potions_2: '+2 POTIONS', need_hammer: 'NEEDS HAMMER',
+      potion_1: '+1 POTION', final_campaign: 'FINISH CAMPAIGN', next_stage: 'NEXT STAGE',
+      play_again: 'PLAY AGAIN', hp_float: 'HP',
     }
   };
 

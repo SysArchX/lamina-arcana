@@ -523,7 +523,7 @@
       p.hp = p.maxHp; p.mp = p.maxMp;
       GAME.computeStats(p);
       G.audio.sfx('levelup');
-      GAME.float(G.cx(p), p.y - 20, 'NÍVEL ' + p.level, '#ffd75e', 24);
+      GAME.float(G.cx(p), p.y - 20, G.i18n.t('level') + ' ' + p.level, '#ffd75e', 24);
       GAME.burst(G.cx(p), G.cy(p), 26, '#ffd75e', { up: 60, life: 1 });
       GAME.ring(G.cx(p), G.cy(p), '#ffd75e', 70);
     }
@@ -643,7 +643,7 @@
     var cls = G.CLASSES[p.cls];
     if (p.skillCd > 0 || p.dead) return;
     if (p.mp < cls.skillCost) {
-      GAME.float(G.cx(p), p.y - 8, 'SEM MANA', '#5fa8ff', 14);
+      GAME.float(G.cx(p), p.y - 8, G.i18n.t('msg_no_mana'), '#5fa8ff', 14);
       G.audio.sfx('click');
       return;
     }
@@ -692,8 +692,8 @@
     var p = GAME.run.player;
     if (p.dead) return;
     if (kind === 'hp') {
-      if (p.potions <= 0) { GAME.float(G.cx(p), p.y - 8, 'SEM POÇÃO', '#ff6a8a', 14); G.audio.sfx('click'); return; }
-      if (p.hp >= p.maxHp) { GAME.float(G.cx(p), p.y - 8, 'VIDA CHEIA', '#ff6a8a', 14); return; }
+      if (p.potions <= 0) { GAME.float(G.cx(p), p.y - 8, G.i18n.t('msg_no_mana_pot'), '#ff6a8a', 14); G.audio.sfx('click'); return; }
+      if (p.hp >= p.maxHp) { GAME.float(G.cx(p), p.y - 8, G.i18n.t('hp_full'), '#ff6a8a', 14); return; }
       p.potions--;
       var heal = Math.round(p.maxHp * 0.45);
       p.hp = Math.min(p.maxHp, p.hp + heal);
@@ -701,11 +701,11 @@
       GAME.burst(G.cx(p), G.cy(p), 12, '#7fe08a', { up: 40 });
       G.audio.sfx('potion');
     } else {
-      if (p.manaPotions <= 0) { GAME.float(G.cx(p), p.y - 8, 'SEM POÇÃO', '#5fa8ff', 14); G.audio.sfx('click'); return; }
+      if (p.manaPotions <= 0) { GAME.float(G.cx(p), p.y - 8, G.i18n.t('msg_no_mana_pot'), '#5fa8ff', 14); G.audio.sfx('click'); return; }
       if (p.mp >= p.maxMp) return;
       p.manaPotions--;
       p.mp = Math.min(p.maxMp, p.mp + Math.round(p.maxMp * 0.5));
-      GAME.float(G.cx(p), p.y - 10, 'MANA', '#5fa8ff', 18);
+      GAME.float(G.cx(p), p.y - 10, G.i18n.t('mana_label'), '#5fa8ff', 18);
       G.audio.sfx('potion');
     }
   };
@@ -860,7 +860,7 @@
       GAME.hitPlayer(trapDmg, pit.x + pit.w / 2);
       p.x = p.lastSafe.x; p.y = p.lastSafe.y; p.vx = 0; p.vy = 0;
       p.iframe = Math.max(p.iframe, 1.1);
-      GAME.toast('ARMADILHA — ' + (pit.type === 'lava' ? 'LAVA' : 'ESPINHOS'), 1.4);
+      GAME.toast(G.i18n.t('msg_trap') + ' — ' + (pit.type === 'lava' ? 'LAVA' : G.i18n.t('trap_spikes')), 1.4);
       GAME.burst(G.cx(p), p.y + p.h, 12, pit.type === 'lava' ? '#ff7a3d' : '#cfd6e8', { up: 80 });
       break;
     }
@@ -903,13 +903,13 @@
       if (p.keysHeld[d.keyId]) {
         p.keysHeld[d.keyId]--;
         d.open = true;
-        GAME.toast('PORTA ABERTA', 1.6);
+        GAME.toast(G.i18n.t('msg_door_open'), 1.6);
         G.audio.sfx('door');
         GAME.burst(d.x + d.w / 2, d.y + d.h / 2, 20, '#ffd75e', { up: 40 });
       } else {
         if ((d.hintT || 0) <= 0) {
           d.hintT = 2.5;
-          GAME.toast('TRANCADA — PROCURE A CHAVE', 1.6);
+          GAME.toast(G.i18n.t('msg_door_locked'), 1.6);
           G.audio.sfx('click');
         }
       }
@@ -921,7 +921,7 @@
       if (s.hintT > 0) s.hintT -= dt;
       if (Math.abs(G.cx(p) - (s.x + s.w / 2)) < 60 && Math.abs(G.cy(p) - (s.y + s.h / 2)) < 110 && s.hintT <= 0) {
         s.hintT = 4;
-        GAME.float(s.x + s.w / 2, s.y + 20, 'PAREDE OCA...', '#d8d0ff', 13);
+        GAME.float(s.x + s.w / 2, s.y + 20, G.i18n.t('wall_hollow'), '#d8d0ff', 13);
       }
     }
     GAME.touchPortal(dt);
@@ -931,7 +931,7 @@
     var run = GAME.run, p = run.player;
     if (c.reward === 'potion') {
       p.potions += 2;
-      GAME.float(G.cx(c), c.y - 12, '+2 POÇÕES', '#ff6a8a', 16);
+      GAME.float(G.cx(c), c.y - 12, G.i18n.t('potions_2'), '#ff6a8a', 16);
     } else if (c.reward === 'mana') {
       p.manaPotions += 2;
       GAME.float(G.cx(c), c.y - 12, '+2 MANA', '#5fa8ff', 16);
@@ -943,7 +943,7 @@
       GAME.dropEquipment(G.cx(c), c.y - 10, 'ring');
     } else if (c.reward === 'key') {
       p.keysHeld.chave = 1;
-      GAME.float(G.cx(c), c.y - 12, 'CHAVE', '#ffd75e', 16);
+      GAME.float(G.cx(c), c.y - 12, G.i18n.t('msg_key'), '#ffd75e', 16);
     } else {
       var g = G.rndInt(35, 70);
       p.gold += g; run.goldRun += g;
@@ -958,7 +958,7 @@
     var run = GAME.run;
     opt = opt || {};
     if (b.type === 'reinforced' && !opt.heavy) {
-      GAME.float(G.cx(b), b.y - 6, 'PRECISA DE MARTELO', '#ffb347', 12);
+      GAME.float(G.cx(b), b.y - 6, G.i18n.t('need_hammer'), '#ffb347', 12);
       G.audio.sfx('hit');
       return false;
     }
@@ -1430,7 +1430,7 @@
       G.audio.sfx('coin');
     } else if (it.kind === 'potion') {
       p.potions++;
-      GAME.float(G.cx(p), p.y - 4, '+1 POÇÃO', '#ff6a8a', 15);
+      GAME.float(G.cx(p), p.y - 4, G.i18n.t('potion_1'), '#ff6a8a', 15);
       G.audio.sfx('coin');
     } else if (it.kind === 'mana') {
       p.manaPotions++;

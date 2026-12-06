@@ -255,3 +255,41 @@ Windows: descompactar o zip e executar `Lamina Arcana.exe`.
 - `node --check js/*.js scripts/smoke.js`: OK.
 - `node scripts/smoke.js`: 2139 frames, 0 erros (10 rodadas consecutivas).
 - Verificação manual do mapa com viagem: OK.
+
+---
+
+## Rodada atual (06/12/2026) — i18n PT/EN, ícone padronizado, builds v1.0.3
+
+### Publicado
+- Site: deploy Pages concluído com sucesso (commit `ac90ae0`).
+- Builds nativos: `v1.0.3` concluídos com sucesso — APK, IPA (sem assinatura),
+  `.deb` amd64/arm64, `.exe`/portable (GitHub Actions, run `47613214675`).
+- Repositório: `main` em `ac90ae0` (tags `v1.0.2` e `v1.0.3`).
+
+### Adicionado
+- **i18n (PT/EN)**: `js/i18n.js` com dicionários PT/EN, mapas de nomes por id
+  (classes, elementos, raridades, armas, armaduras, anéis, consumíveis, inimigos,
+  chefes, fases) e helpers `G.i18n.*`. Seletor de idioma nas Configurações
+  persistido em `settings.data.lang`. Strings da UI e floats do jogo convertidas
+  para `G.i18n.t(...)` com fallback PT. `build-single-file.js` passou a incluir
+  `js/i18n.js`.
+- **Ícone padronizado**: `favicon.svg` (lâmina sobre fundo escuro) como fonte
+  canônica; PNGs gerados em `assets/icons/` para web (192/512), Android
+  (mipmaps mdpi..xxxhdpi + foreground/round), iOS (`AppIcon-512@2x.png`) e
+  Electron (`assets/icons/icon.png`). Fundo Android `#07060d`. Workflow de build
+  aplica os ícones nos projetos nativos; `.gitignore` corrigido para não
+  ignorar `assets/icons/android` e `assets/icons/ios`.
+- **README.md** reescrito em inglês refletindo as 10 fases e 19 armas.
+
+### Verificado
+- `node --check js/*.js scripts/smoke.js` OK.
+- `node scripts/smoke.js`: 2139 frames, 0 erros.
+- `node scripts/build-single-file.js`: bundle único gerado (300 KB).
+- Chromium real (Playwright): boot/menu→jogo, deslizamento e arremesso OK,
+  0 erros de console.
+
+### Pendente
+- Tradução completa do livro (`js/book.js`) para inglês.
+- Strings restantes em PT em pontos menores da UI (fallback).
+- Port Godot 100% nativo (Electron/Capacitor ainda embrulham o canvas).
+- IPA instalável em iPhone exige conta Apple (certificado/provisioning).

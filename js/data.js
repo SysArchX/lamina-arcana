@@ -1,55 +1,54 @@
-/* LÂMINA ARCANA — dados: classes, armas, inimigos, chefes, fases */
+/* LÂMINA ARCANA — dados: classes, elementos, equipamentos, inimigos, chefes, fases */
 (function () {
   'use strict';
   var G = window.G;
 
+  /* ---------------- elementos ---------------- */
+  /* Cada peça de equipamento tem um elemento. Três peças iguais = sinergia. */
+  G.ELEMENTS = {
+    neutro: { label: 'Neutro', color: '#cfc7b2', trap: null },
+    fogo: { label: 'Fogo', color: '#ff7a3d', trap: 'lava' },
+    gelo: { label: 'Gelo', color: '#7fd0ff', trap: 'frost' },
+    agua: { label: 'Água', color: '#4aa8ff', trap: 'poison' },
+    terra: { label: 'Terra', color: '#9acb62', trap: 'spikes' },
+    luz: { label: 'Luz', color: '#ffe9a8', trap: 'light' },
+    trevas: { label: 'Trevas', color: '#c06bff', trap: 'dark' }
+  };
+  G.elementColor = function (el) { return (G.ELEMENTS[el] || G.ELEMENTS.neutro).color; };
+  G.elementLabel = function (el) { return (G.ELEMENTS[el] || G.ELEMENTS.neutro).label; };
+
   /* ---------------- classes ---------------- */
   G.CLASSES = {
     guerreiro: {
-      id: 'guerreiro',       name: 'GUERREIRO', tag: 'Kaldrin Vell · aço e fúria',
+      id: 'guerreiro', name: 'GUERREIRO', tag: 'Kaldrin Vell · aço e fúria',
       hp: 150, mp: 45, str: 13, dex: 6, int: 3, speed: 218,
-      weapon: 'espada_ferro', skill: 'slam', skillName: 'Impacto Sísmico', skillCost: 12,
-      desc: 'Resistente, golpes amplos. Ideal para quem quer atravessar a horda.',
+      weapon: 'espada_ferro', armor: 'armadura_aprendiz', ring: null,
+      skill: 'slam', skillName: 'Impacto Sísmico', skillCost: 12, skillCd: 3.2,
+      desc: 'Encorpado e teimoso. +20% de dano com espadas e machados.',
+      bonus: { sword: 0.2, axe: 0.2 },
       palette: { skin: '#d8a674', cloth: '#8c2f39', cloth2: '#5c1c24', armor: '#9aa3b2', armor2: '#5d6675', hair: '#3a2a20', glow: '#ffb347' }
     },
     mago: {
-      id: 'mago',       name: 'MAGO', tag: 'Seraphine Aldra · arcana proibida',
-      hp: 95, mp: 110, str: 4, dex: 5, int: 15, speed: 196,
-      weapon: 'cajado_carvalho', skill: 'fireball', skillName: 'Orbe Ígneo', skillCost: 14,
-      desc: 'Frágil, mas destrói à distância. Cada magia consome mana.',
+      id: 'mago', name: 'MAGA', tag: 'Seraphine Aldra · arcana proibida',
+      hp: 95, mp: 120, str: 4, dex: 5, int: 16, speed: 196,
+      weapon: 'cajado_carvalho', armor: 'manto_fogo', ring: null,
+      skill: 'fireball', skillName: 'Orbe Ígneo', skillCost: 14, skillCd: 2.6,
+      desc: 'Frágil, mas destrói à distância. +30% de dano com cajados.',
+      bonus: { staff: 0.3 },
       palette: { skin: '#e0b48c', cloth: '#3a2f7a', cloth2: '#241d52', armor: '#7f6bd8', armor2: '#4a3d9e', hair: '#cfd6e8', glow: '#8f7bff' }
     },
     ladino: {
-      id: 'ladino',       name: 'LADINO', tag: 'Vesper · sombra e lâmina',
-      hp: 115, mp: 60, str: 8, dex: 13, int: 5, speed: 262,
-      weapon: 'adaga_sombria', skill: 'knives', skillName: 'Chuva de Facas', skillCost: 10,
-      desc: 'Rápido e letal. Esquiva veloz e golpes em sequência.',
+      id: 'ladino', name: 'LADINO', tag: 'Vesper · sombra e lâmina',
+      hp: 115, mp: 60, str: 8, dex: 14, int: 5, speed: 262,
+      weapon: 'adaga_sombria', armor: 'manto_bruma', ring: null,
+      skill: 'knives', skillName: 'Chuva de Facas', skillCost: 10, skillCd: 2.2,
+      desc: 'Rápido e letal. +30% de dano com adagas e +12% de esquiva.',
+      bonus: { dagger: 0.3 },
       palette: { skin: '#c99770', cloth: '#20402f', cloth2: '#122a1e', armor: '#3f6b52', armor2: '#24402f', hair: '#191410', glow: '#6ef2b0' }
     }
   };
 
-  /* ---------------- armas ---------------- */
-  var W = G.WEAPONS = {
-    espada_ferro: { name: 'Espada Enferrujada', type: 'sword', dmg: 11, cd: 0.42, reach: 58, rarity: 'comum', price: 0, color: '#b9b2a2' },
-    espada_aco: { name: 'Lâmina de Aço', type: 'sword', dmg: 17, cd: 0.40, reach: 62, rarity: 'comum', price: 90, color: '#d7dde8' },
-    gladius: { name: 'Gladius da Guarda', type: 'sword', dmg: 24, cd: 0.36, reach: 66, rarity: 'raro', price: 210, color: '#cfa964' },
-    espada_crepusculo: { name: 'Espada do Crepúsculo', type: 'sword', dmg: 33, cd: 0.34, reach: 72, rarity: 'epico', price: 520, color: '#a98bff', element: 'shadow' },
-
-    machado_guerra: { name: 'Machado de Guerra', type: 'axe', dmg: 26, cd: 0.62, reach: 70, rarity: 'comum', price: 160, color: '#9aa3b2' },
-    machado_carniceiro: { name: 'Machado do Carniceiro', type: 'axe', dmg: 40, cd: 0.66, reach: 78, rarity: 'epico', price: 610, color: '#d05a4a', element: 'fire' },
-
-    adaga_sombria: { name: 'Adaga Sombria', type: 'dagger', dmg: 8, cd: 0.24, reach: 44, rarity: 'comum', price: 0, color: '#8e9bb0' },
-    adaga_venenosa: { name: 'Estilete Peçonhento', type: 'dagger', dmg: 15, cd: 0.22, reach: 46, rarity: 'raro', price: 240, color: '#7fd86a', element: 'poison' },
-    lame_gemea: { name: 'Lâmina Gêmea', type: 'dagger', dmg: 22, cd: 0.19, reach: 50, rarity: 'epico', price: 580, color: '#6ef2b0', element: 'poison' },
-
-    cajado_carvalho: { name: 'Cajado de Carvalho', type: 'staff', dmg: 13, cd: 0.55, reach: 300, rarity: 'comum', price: 0, color: '#8b6a45', proj: 'orb' },
-    cetro_gelido: { name: 'Cetro Gélido', type: 'staff', dmg: 22, cd: 0.5, reach: 320, rarity: 'raro', price: 280, color: '#7fd0ff', element: 'ice', proj: 'ice' },
-    cajado_abismo: { name: 'Cajado do Abismo', type: 'staff', dmg: 34, cd: 0.48, reach: 340, rarity: 'lendario', price: 900, color: '#c06bff', element: 'shadow', proj: 'shadow' },
-
-    arco_curto: { name: 'Arco Curto', type: 'bow', dmg: 14, cd: 0.46, reach: 340, rarity: 'comum', price: 130, color: '#b08a5a', proj: 'arrow' },
-    arco_ossada: { name: 'Arco de Ossada', type: 'bow', dmg: 27, cd: 0.42, reach: 360, rarity: 'epico', price: 640, color: '#e6e0cc', proj: 'arrow', element: 'shadow' }
-  };
-
+  /* ---------------- raridade ---------------- */
   G.RARITY = {
     comum: { label: 'Comum', color: '#b9b2a2', mul: 0 },
     raro: { label: 'Raro', color: '#5fa8ff', mul: 1 },
@@ -57,298 +56,411 @@
     lendario: { label: 'Lendário', color: '#ffb347', mul: 3 }
   };
 
-  /* ---------------- inimigos ---------------- */
-  G.ENEMIES = {
-    goblin: { name: 'Goblin', art: 'goblin', hp: 58, dmg: 9, speed: 118, w: 34, h: 48, xp: 11, gold: 4, ai: 'melee', reach: 48, atkCd: 1.05, windup: 0.32, mass: 1 },
-    bat: { name: 'Morcego', art: 'bat', hp: 34, dmg: 7, speed: 158, w: 38, h: 28, xp: 9, gold: 3, ai: 'flyer', reach: 40, atkCd: 0.9, windup: 0.22, mass: 0.6 },
-    skeleton: { name: 'Esqueleto', art: 'skeleton', hp: 78, dmg: 12, speed: 108, w: 34, h: 58, xp: 15, gold: 5, ai: 'melee', reach: 54, atkCd: 1.2, windup: 0.38, mass: 1 },
-    slime: { name: 'Gosma', art: 'slime', hp: 66, dmg: 10, speed: 74, w: 44, h: 36, xp: 11, gold: 4, ai: 'hopper', reach: 42, atkCd: 1.3, windup: 0.3, mass: 0.9 },
-    zombie: { name: 'Carniçal', art: 'zombie', hp: 118, dmg: 15, speed: 66, w: 38, h: 60, xp: 19, gold: 6, ai: 'melee', reach: 50, atkCd: 1.4, windup: 0.46, mass: 1.3 },
-    imp: { name: 'Diabrete', art: 'imp', hp: 58, dmg: 11, speed: 132, w: 32, h: 36, xp: 17, gold: 7, ai: 'ranged', reach: 300, atkCd: 1.6, windup: 0.42, mass: 0.7, proj: 'fire' },
-    armored: { name: 'Guarda Negro', art: 'armored', hp: 195, dmg: 20, speed: 86, w: 44, h: 64, xp: 32, gold: 14, ai: 'melee', reach: 62, atkCd: 1.5, windup: 0.5, mass: 2.2 },
-    wraith: { name: 'Espectro', art: 'wraith', hp: 96, dmg: 14, speed: 118, w: 40, h: 58, xp: 24, gold: 9, ai: 'ranged', reach: 280, atkCd: 1.7, windup: 0.5, mass: 0.5, proj: 'shadow', fly: true },
-    spider: { name: 'Aranha', art: 'spider', hp: 48, dmg: 9, speed: 178, w: 40, h: 28, xp: 11, gold: 4, ai: 'melee', reach: 44, atkCd: 0.8, windup: 0.2, mass: 0.7 }
+  /* ---------------- armas (todas arremessadas) ----------------
+     style: straight (giram em linha reta) | arc (gravidade, quebram reforçados)
+            orb (esfera mágica que explode em área)
+     heavy: quebra caixas reforçadas e paredes rachadas. */
+  var W = G.WEAPONS = {
+    adaga_sombria:     { name: 'Adaga Sombria', type: 'dagger', style: 'straight', dmg: 9,  cd: 0.30, element: 'trevas', rarity: 'comum', price: 0,   size: 0.9, color: '#9aa7c0' },
+    adaga_venenosa:    { name: 'Estilete Peçonhento', type: 'dagger', style: 'straight', dmg: 16, cd: 0.27, element: 'agua', rarity: 'raro', price: 240, size: 1, color: '#7fd86a' },
+    lame_gemea:        { name: 'Lâmina Gêmea', type: 'dagger', style: 'straight', dmg: 24, cd: 0.23, element: 'trevas', rarity: 'epico', price: 580, size: 1, color: '#6ef2b0' },
+
+    espada_ferro:      { name: 'Espada Enferrujada', type: 'sword', style: 'straight', dmg: 12, cd: 0.44, element: 'neutro', rarity: 'comum', price: 0, size: 1, color: '#b9b2a2' },
+    espada_aco:        { name: 'Lâmina de Aço', type: 'sword', style: 'straight', dmg: 19, cd: 0.42, element: 'terra', rarity: 'comum', price: 90, size: 1, color: '#d7dde8' },
+    gladius:           { name: 'Gladius da Guarda', type: 'sword', style: 'straight', dmg: 26, cd: 0.38, element: 'luz', rarity: 'raro', price: 210, size: 1, color: '#cfa964' },
+    espada_crepusculo: { name: 'Espada do Crepúsculo', type: 'sword', style: 'straight', dmg: 35, cd: 0.36, element: 'trevas', rarity: 'epico', price: 520, size: 1.1, color: '#a98bff' },
+    lamina_fogo:       { name: 'Lâmina Incandescente', type: 'sword', style: 'straight', dmg: 31, cd: 0.37, element: 'fogo', rarity: 'epico', price: 500, size: 1, color: '#ff9a5a' },
+
+    machado_guerra:    { name: 'Machado de Guerra', type: 'axe', style: 'arc', dmg: 29, cd: 0.66, element: 'terra', rarity: 'comum', price: 160, size: 1, heavy: true, color: '#9aa3b2' },
+    machado_carniceiro:{ name: 'Machado do Carniceiro', type: 'axe', style: 'arc', dmg: 44, cd: 0.70, element: 'fogo', rarity: 'epico', price: 610, size: 1.1, heavy: true, color: '#d05a4a' },
+
+    martelo_pedra:     { name: 'Martelo de Pedra', type: 'hammer', style: 'arc', dmg: 37, cd: 0.82, element: 'terra', rarity: 'raro', price: 320, size: 1, heavy: true, color: '#a29a86' },
+    martelo_trovao:    { name: 'Martelo do Trovão', type: 'hammer', style: 'arc', dmg: 54, cd: 0.86, element: 'luz', rarity: 'epico', price: 700, size: 1.1, heavy: true, color: '#ffe9a8' },
+    martelo_tita:      { name: 'Martelo do Titã', type: 'hammer', style: 'arc', dmg: 66, cd: 0.94, element: 'terra', rarity: 'lendario', price: 1100, size: 1.2, heavy: true, color: '#d8b06a' },
+
+    cajado_carvalho:   { name: 'Cajado de Carvalho', type: 'staff', style: 'orb', dmg: 14, cd: 0.58, element: 'neutro', rarity: 'comum', price: 0, size: 1, color: '#8b6a45' },
+    cetro_gelido:      { name: 'Cetro Gélido', type: 'staff', style: 'orb', dmg: 24, cd: 0.54, element: 'gelo', rarity: 'raro', price: 280, size: 1, color: '#7fd0ff' },
+    cajado_agua:       { name: 'Cajado das Marés', type: 'staff', style: 'orb', dmg: 27, cd: 0.53, element: 'agua', rarity: 'raro', price: 300, size: 1, color: '#4aa8ff' },
+    cajado_abismo:     { name: 'Cajado do Abismo', type: 'staff', style: 'orb', dmg: 37, cd: 0.52, element: 'trevas', rarity: 'lendario', price: 900, size: 1, color: '#c06bff' },
+
+    lanca_guarda:      { name: 'Lança da Guarda', type: 'spear', style: 'straight', dmg: 21, cd: 0.48, element: 'neutro', rarity: 'raro', price: 190, size: 1.15, color: '#cfc7b2' },
+    lanca_raios:       { name: 'Lança de Raios', type: 'spear', style: 'straight', dmg: 33, cd: 0.46, element: 'luz', rarity: 'epico', price: 540, size: 1.2, color: '#ffe9a8' }
   };
 
-  /* ---------------- chefes ---------------- */
+  /* ---------------- armaduras e capas (slot 1) ----------------
+     Alteram defesa, velocidade, altura do pulo, dano por tipo de arma e visual. */
+  G.ARMORS = {
+    armadura_aprendiz: {
+      name: 'Armadura do Aprendiz', def: 5, element: 'neutro', rarity: 'comum', price: 0,
+      desc: 'Couro batido e placas soltas.',
+      colors: { cloth: '#6b5a4a', cloth2: '#3e332a', armor: '#9a8f7c', armor2: '#5d5548', cape: '#5c1c24' }
+    },
+    capa_cacador: {
+      name: 'Capa do Caçador', def: 3, speedMul: 1.20, jumpMul: 1.04, element: 'terra',
+      bonus: { dagger: 0.35 }, rarity: 'raro', price: 260,
+      desc: '+20% velocidade · +35% dano de adagas.',
+      colors: { cloth: '#2f4a33', cloth2: '#1b2e20', armor: '#7a5f3a', armor2: '#4a3a24', cape: '#3d6b45' }
+    },
+    manto_fogo: {
+      name: 'Manto do Inquisidor', def: 6, element: 'fogo', bonus: { staff: 0.15 },
+      rarity: 'raro', price: 240,
+      desc: 'Imunidade a lava com build de Fogo.',
+      colors: { cloth: '#5a1f28', cloth2: '#33101a', armor: '#c05a3a', armor2: '#7a2f20', cape: '#b8323c' }
+    },
+    manto_gelo: {
+      name: 'Manto de Geada', def: 8, element: 'gelo', bonus: { staff: 0.25 },
+      rarity: 'raro', price: 300,
+      desc: 'Imunidade a geada com build de Gelo.',
+      colors: { cloth: '#24455a', cloth2: '#122838', armor: '#7fd0ff', armor2: '#3d7a9e', cape: '#4a88b0' }
+    },
+    manto_bruma: {
+      name: 'Manto de Bruma', def: 6, speedMul: 1.10, element: 'agua', bonus: { dagger: 0.25 },
+      rarity: 'raro', price: 280,
+      desc: '+10% velocidade · +25% dano de adagas.',
+      colors: { cloth: '#1f3a4a', cloth2: '#122530', armor: '#4aa8ff', armor2: '#265f8f', cape: '#2a5f7a' }
+    },
+    couraca_luz: {
+      name: 'Couraça da Aurora', def: 13, element: 'luz', bonus: { sword: 0.25 },
+      rarity: 'epico', price: 480,
+      desc: 'Placas douradas · +25% dano de espadas.',
+      colors: { cloth: '#5a4a22', cloth2: '#332a12', armor: '#ffe9a8', armor2: '#b08a3a', cape: '#e8c46a' }
+    },
+    armadura_abismo: {
+      name: 'Armadura do Abismo', def: 15, element: 'trevas', bonus: { axe: 0.30 },
+      rarity: 'epico', price: 560,
+      desc: 'Escamas negras · +30% dano de machados.',
+      colors: { cloth: '#2a1220', cloth2: '#160810', armor: '#7a2a3a', armor2: '#3d1220', cape: '#8c1f2c' }
+    },
+    armadura_tita: {
+      name: 'Armadura do Titã', def: 20, speedMul: 0.92, jumpMul: 0.96, element: 'terra',
+      bonus: { hammer: 0.40 }, rarity: 'epico', price: 620,
+      desc: 'Alta defesa, -8% velocidade · +40% dano de martelos.',
+      colors: { cloth: '#4a4436', cloth2: '#2b271f', armor: '#b0a88f', armor2: '#6b6450', cape: '#7a3a2a' }
+    },
+    bruma_estelar: {
+      name: 'Bruma Estelar', def: 17, jumpMul: 1.08, element: 'luz', bonus: { spear: 0.25, dagger: 0.15 },
+      rarity: 'lendario', price: 980,
+      desc: 'Achado em sala secreta. +8% pulo e dano com lanças.',
+      colors: { cloth: '#3a3560', cloth2: '#221e3d', armor: '#d8d0ff', armor2: '#7f6bd8', cape: '#6b5ac0' }
+    }
+  };
+
+  /* ---------------- anéis / acessórios (slot 3) ---------------- */
+  G.RINGS = {
+    anel_ferro:     { name: 'Anel de Ferro', def: 4, element: 'neutro', rarity: 'comum', price: 90, desc: '+4 defesa.' },
+    anel_velocidade:{ name: 'Anel do Vento', speedMul: 1.10, element: 'terra', rarity: 'raro', price: 140, desc: '+10% velocidade.' },
+    anel_pulo:      { name: 'Anel Saltador', doubleJump: true, jumpMul: 1.05, element: 'luz', rarity: 'raro', price: 180, desc: 'Pulo duplo.' },
+    anel_critico:   { name: 'Anel do Carrasco', crit: 0.14, dmgMul: 1.08, element: 'trevas', rarity: 'epico', price: 340, desc: '+14% crítico · +8% dano.' },
+    anel_chamas:    { name: 'Anel das Chamas', element: 'fogo', dmgMul: 1.10, regenMp: 1.2, rarity: 'raro', price: 260, desc: '+10% dano · mana regenera.' },
+    anel_gelo:      { name: 'Anel de Cristal', element: 'gelo', def: 6, dmgMul: 1.08, rarity: 'raro', price: 260, desc: '+6 defesa · +8% dano.' },
+    anel_regen:     { name: 'Anel da Vida', regenHp: 1.6, element: 'agua', rarity: 'epico', price: 380, desc: 'Regenera 1,6 de vida/s.' },
+    anel_abismo:    {
+      name: 'Anel do Abismo', doubleJump: true, dmgMul: 1.35, element: 'trevas', rarity: 'lendario',
+      price: 0, secret: true, desc: 'SECRETO · pulo duplo e +35% de dano. Escondido atrás de uma parede falsa.',
+      colors: { gem: '#c06bff' }
+    }
+  };
+
+  /* ---------------- consumíveis ---------------- */
+  G.CONSUMABLES = {
+    potion: { name: 'Poção de Vida', price: 45, heals: 'hp', amount: 0.45, color: '#ff4a6a' },
+    mana:   { name: 'Poção de Mana', price: 35, heals: 'mp', amount: 0.5, color: '#5fa8ff' }
+  };
+
+  /* ---------------- inimigos ---------------- */
+  G.ENEMIES = {
+    goblin:     { name: 'Goblin',        art: 'goblin', hp: 58,  dmg: 9,  speed: 118, w: 36, h: 50, xp: 11, gold: 4, ai: 'melee', reach: 48, atkCd: 1.05, windup: 0.32, mass: 1 },
+    bat:        { name: 'Morcego',       art: 'bat', hp: 34,  dmg: 7,  speed: 158, w: 38, h: 28, xp: 9,  gold: 3, ai: 'flyer', reach: 40, atkCd: 0.9,  windup: 0.22, mass: 0.6 },
+    skeleton:   { name: 'Esqueleto',     art: 'skeleton', hp: 82, dmg: 12, speed: 108, w: 36, h: 58, xp: 15, gold: 5, ai: 'melee', reach: 54, atkCd: 1.2, windup: 0.38, mass: 1 },
+    slime:      { name: 'Gosma',         art: 'slime', hp: 70,  dmg: 10, speed: 74,  w: 46, h: 38, xp: 11, gold: 4, ai: 'hopper', reach: 44, atkCd: 1.3, windup: 0.3, mass: 0.9 },
+    zombie:     { name: 'Carniçal',      art: 'zombie', hp: 128, dmg: 15, speed: 66,  w: 40, h: 60, xp: 19, gold: 6, ai: 'melee', reach: 50, atkCd: 1.4, windup: 0.46, mass: 1.3 },
+    imp:        { name: 'Diabrete',      art: 'imp', hp: 58,  dmg: 11, speed: 132, w: 34, h: 38, xp: 17, gold: 7, ai: 'ranged', reach: 300, atkCd: 1.6, windup: 0.42, mass: 0.7, proj: 'fire' },
+    armored:    { name: 'Guarda Negro',  art: 'armored', hp: 205, dmg: 20, speed: 86, w: 46, h: 64, xp: 32, gold: 14, ai: 'melee', reach: 62, atkCd: 1.5, windup: 0.5, mass: 2.2 },
+    wraith:     { name: 'Espectro',      art: 'wraith', hp: 100, dmg: 14, speed: 118, w: 42, h: 58, xp: 24, gold: 9, ai: 'ranged', reach: 280, atkCd: 1.7, windup: 0.5, mass: 0.5, proj: 'shadow', fly: true },
+    spider:     { name: 'Aranha',        art: 'spider', hp: 50,  dmg: 9,  speed: 178, w: 42, h: 30, xp: 11, gold: 4, ai: 'melee', reach: 44, atkCd: 0.8, windup: 0.2, mass: 0.7 },
+    bonecaller: { name: 'Conjurador',    art: 'bonecaller', hp: 96, dmg: 12, speed: 92, w: 38, h: 60, xp: 26, gold: 10, ai: 'ranged', reach: 320, atkCd: 2.1, windup: 0.6, mass: 1, proj: 'skull' },
+    abyssguard: { name: 'Guarda do Abismo', art: 'abyssguard', hp: 250, dmg: 24, speed: 104, w: 48, h: 68, xp: 44, gold: 18, ai: 'melee', reach: 66, atkCd: 1.3, windup: 0.42, mass: 2.4 }
+  };
+
+  /* ---------------- chefes (somente fases de chefe) ---------------- */
   G.BOSSES = {
     gorgar: {
-      id: 'gorgar', name: 'GORGAR, O COVEIRO', art: 'gorgar', hp: 780, w: 88, h: 118,
-      speed: 84, dmg: 18, xp: 260, gold: 140, music: 'boss',
-      title: 'Ele cava covas. E não gosta de esperar.',
+      id: 'gorgar', name: 'GORGAR, O COVEIRO', art: 'gorgar', hp: 1200, w: 92, h: 118,
+      speed: 88, dmg: 18, xp: 420, gold: 260, title: 'Ele cava covas. E não gosta de esperar.',
       palette: { skin: '#7f9a6a', cloth: '#4a3b52', cloth2: '#302539', armor: '#8a7a5c', armor2: '#5c5039', glow: '#ff8a3d' }
     },
+    abismo: {
+      id: 'abismo', name: 'CAVALEIRO DO ABISMO', art: 'abismo', hp: 1600, w: 84, h: 118,
+      speed: 128, dmg: 25, xp: 520, gold: 320, title: 'Sua armadura é feita de promessas quebradas.',
+      palette: { skin: '#5a5568', cloth: '#241f2e', cloth2: '#141019', armor: '#6f6a80', armor2: '#3a3546', glow: '#ff4a4a' }
+    },
     viuva: {
-      id: 'viuva', name: 'VIÚVA, RAINHA DAS TEIAS', art: 'viuva', hp: 900, w: 104, h: 84,
-      speed: 110, dmg: 17, xp: 330, gold: 180, music: 'boss',
-      title: 'Cada fio é um aviso que ninguém escutou.',
+      id: 'viuva', name: 'VIÚVA, RAINHA DAS TEIAS', art: 'viuva', hp: 1000, w: 106, h: 86,
+      speed: 110, dmg: 17, xp: 380, gold: 220, title: 'Cada fio é um aviso que ninguém escutou.',
       palette: { skin: '#2a2233', cloth: '#191322', cloth2: '#0e0a16', armor: '#b8486b', armor2: '#7a2a45', glow: '#ff5f9e' }
     },
     malakar: {
-      id: 'malakar', name: 'MALAKAR, O NECROMANTE', art: 'malakar', hp: 1060, w: 74, h: 106,
-      speed: 96, dmg: 21, xp: 420, gold: 230, music: 'boss',
-      title: 'A morte é só o começo do contrato.',
+      id: 'malakar', name: 'MALAKAR, O NECROMANTE', art: 'malakar', hp: 1350, w: 76, h: 108,
+      speed: 96, dmg: 21, xp: 460, gold: 260, title: 'A morte é só o começo do contrato.',
       palette: { skin: '#cbbdae', cloth: '#2b2440', cloth2: '#171227', armor: '#7f6bd8', armor2: '#453a7a', glow: '#8f7bff' }
     },
-    abismo: {
-      id: 'abismo', name: 'CAVALEIRO DO ABISMO', art: 'abismo', hp: 1260, w: 82, h: 116,
-      speed: 126, dmg: 25, xp: 520, gold: 300, music: 'boss',
-      title: 'Sua armadura é feita de promessas quebradas.',
-      palette: { skin: '#5a5568', cloth: '#241f2e', cloth2: '#141019', armor: '#6f6a80', armor2: '#3a3546', glow: '#ff4a4a' }
-    },
     devorador: {
-      id: 'devorador', name: 'O DEVORADOR', art: 'devorador', hp: 1750, w: 122, h: 148,
-      speed: 74, dmg: 30, xp: 900, gold: 600, music: 'boss',
-      title: 'Não é um deus. É o que sobrou do último.',
+      id: 'devorador', name: 'O DEVORADOR', art: 'devorador', hp: 2400, w: 126, h: 150,
+      speed: 78, dmg: 30, xp: 1200, gold: 800, title: 'Não é um deus. É o que sobrou do último.',
       palette: { skin: '#4a2f52', cloth: '#22122b', cloth2: '#12080f', armor: '#8c3b52', armor2: '#4d1d2c', glow: '#ff3d6e' }
     }
   };
 
-  /* ---------------- fases ---------------- */
-  /* cada fase: 3 salas de horda + arena do chefe */
-  G.STAGES = [
-    {
-      id: 1, name: 'CEMITÉRIO ESQUECIDO', music: 'crypt', width: 3300, boss: 'gorgar',
-      palette: { sky1: '#1a1b2e', sky2: '#0b0b16', fog: '#5a4a7a', ground: '#2a2530', ground2: '#1a1720', glow: '#8f7bff', accent: '#6f6378' },
-      props: 'tombstone',
-      platforms: [{ x: 520, y: 372, w: 190 }, { x: 900, y: 316, w: 160 }, { x: 1380, y: 360, w: 210 }, { x: 1900, y: 330, w: 170 }, { x: 2380, y: 372, w: 200 }],
-      waves: [
-        ['goblin', 'goblin', 'bat'],
-        ['skeleton', 'skeleton', 'goblin', 'bat'],
-        ['slime', 'slime', 'bonecaller', 'skeleton']
-      ]
-    },
-    {
-      id: 2, name: 'SALÕES DE GELO', music: 'crypt', width: 3400, boss: 'viuva',
-      palette: { sky1: '#12222e', sky2: '#070f16', fog: '#4a7a9a', ground: '#1e2a33', ground2: '#121b22', glow: '#7fd0ff', accent: '#4f6b7c' },
-      props: 'pillar',
-      platforms: [{ x: 460, y: 356, w: 170 }, { x: 860, y: 300, w: 150 }, { x: 1250, y: 356, w: 190 }, { x: 1700, y: 300, w: 150 }, { x: 2050, y: 356, w: 200 }, { x: 2500, y: 330, w: 170 }],
-      waves: [
-        ['skeleton', 'bat', 'bat', 'skeleton'],
-        ['spider', 'spider', 'spider', 'imp'],
-        ['armored', 'skeleton', 'skeleton']
-      ]
-    },
-    {
-      id: 3, name: 'FLORESTA CORROMPIDA', music: 'forest', width: 3600, boss: 'malakar',
-      palette: { sky1: '#14251c', sky2: '#070d0a', fog: '#4a8a5a', ground: '#202c22', ground2: '#131c15', glow: '#6ef2b0', accent: '#3d5c42' },
-      props: 'tree',
-      platforms: [{ x: 400, y: 340, w: 180 }, { x: 820, y: 286, w: 150 }, { x: 1200, y: 352, w: 200 }, { x: 1650, y: 300, w: 160 }, { x: 2100, y: 350, w: 190 }, { x: 2600, y: 290, w: 150 }, { x: 3000, y: 350, w: 180 }],
-      waves: [
-        ['wraith', 'goblin', 'goblin', 'bat'],
-        ['zombie', 'zombie', 'imp', 'bat'],
-        ['wraith', 'wraith', 'armored', 'slime']
-      ]
-    },
-    {
-      id: 4, name: 'CATACUMBAS DE OSSO', music: 'crypt', width: 3700, boss: 'abismo',
-      palette: { sky1: '#221a20', sky2: '#0b0709', fog: '#8a6a5a', ground: '#2a2024', ground2: '#1a1216', glow: '#ff8a5a', accent: '#6a4a4a' },
-      props: 'skull',
-      platforms: [{ x: 380, y: 348, w: 160 }, { x: 780, y: 292, w: 140 }, { x: 1150, y: 348, w: 180 }, { x: 1600, y: 292, w: 160 }, { x: 2000, y: 348, w: 190 }, { x: 2450, y: 300, w: 150 }, { x: 2900, y: 348, w: 170 }],
-      waves: [
-        ['skeleton', 'skeleton', 'skeleton', 'bat'],
-        ['armored', 'armored', 'imp'],
-        ['zombie', 'zombie', 'wraith', 'spider', 'spider'],
-        ['bonecaller', 'bonecaller', 'armored']
-      ]
-    },
-    {
-      id: 5, name: 'FORTALEZA DO ABISMO', music: 'abyss', width: 3800, boss: 'devorador',
-      palette: { sky1: '#2a1020', sky2: '#0d0509', fog: '#a03a5a', ground: '#2c1a24', ground2: '#1a0e15', glow: '#ff3d6e', accent: '#7a3048' },
-      props: 'banner',
-      platforms: [{ x: 420, y: 340, w: 170 }, { x: 860, y: 284, w: 150 }, { x: 1280, y: 340, w: 190 }, { x: 1740, y: 284, w: 160 }, { x: 2180, y: 340, w: 200 }, { x: 2650, y: 292, w: 150 }, { x: 3100, y: 340, w: 180 }],
-      waves: [
-        ['armored', 'skeleton', 'imp', 'imp'],
-        ['wraith', 'wraith', 'zombie', 'zombie'],
-        ['armored', 'armored', 'bonecaller', 'bat', 'bat'],
-        ['abyssguard', 'abyssguard', 'imp', 'wraith']
-      ]
-    }
-  ];
+  /* ---------------- arquitetura de fases ----------------
+     Constrói sólidos, fossos, escadas, plataformas e conteúdo a partir de
+     uma especificação compacta. O chão é quebrado em segmentos pelos fossos —
+     nenhum tile some e toda a colisão é AABB real. */
+  var GROUND = 468;
+  var FLOOR_H = 190; /* espessura visual do chão */
 
-  /* piso padrão de todas as fases: a tela-título desenha o cenário antes de
-     qualquer partida existir, então groundY não pode depender de loadStage() */
-  for (var _si = 0; _si < G.STAGES.length; _si++) {
-    if (!isFinite(G.STAGES[_si].groundY)) G.STAGES[_si].groundY = 468;
+  function plat(x, y, w, oneWay) {
+    return { x: x, y: y, w: w, h: 18, oneWay: oneWay !== false, tag: 'ledge' };
   }
 
-  /* inimigos especiais de horda */
-  G.ENEMIES.bonecaller = { name: 'Conjurador', art: 'bonecaller', hp: 92, dmg: 12, speed: 92, w: 38, h: 60, xp: 26, gold: 10, ai: 'ranged', reach: 320, atkCd: 2.1, windup: 0.6, mass: 1, proj: 'skull' };
-  G.ENEMIES.abyssguard = { name: 'Guarda do Abismo', art: 'abyssguard', hp: 240, dmg: 24, speed: 104, w: 46, h: 66, xp: 44, gold: 18, ai: 'melee', reach: 66, atkCd: 1.3, windup: 0.42, mass: 2.4 };
+  function stage(o) {
+    var s = {
+      id: o.id, name: o.name, music: o.music || 'crypt', palette: o.palette,
+      props: o.props || 'tombstone', width: o.width, groundY: GROUND,
+      boss: o.boss || null, isBoss: !!o.boss,
+      solids: [], pits: [], ladders: [], platforms: [],
+      spawns: o.spawns || [], crates: o.crates || [], barrels: o.barrels || [],
+      chests: o.chests || [], keys: o.keys || [], doors: o.doors || [],
+      secrets: o.secrets || [], torches: [], stars: o.stars || null
+    };
 
-  /* ---------------- loja ---------------- */
-  G.SHOP = [
-    { id: 'potion', name: 'Poção de Vida', desc: 'Cura 60 de vida na hora.', price: 45, icon: 'potion' },
-    { id: 'mana', name: 'Poção de Mana', desc: 'Restaura 50 de mana.', price: 35, icon: 'mana' },
-    { id: 'vitality', name: 'Coração de Pedra', desc: '+18 vida máxima (permanente).', price: 120, icon: 'heart' },
-    { id: 'might', name: 'Brasa de Força', desc: '+2 de força (permanente).', price: 140, icon: 'fist' },
-    { id: 'swift', name: 'Pena do Vento', desc: '+8% velocidade (permanente).', price: 130, icon: 'wind' }
-  ];
-
-  /* ---------------- O LIVRO DO SELO (tela inicial) ---------------- */
-  /* Cada capítulo é uma dobra dupla: página esquerda e página direita.
-     `art` escolhe a iluminura desenhada na página direita (js/ui.js). */
-  G.BOOK = {
-    title: 'O LIVRO DO SELO',
-    subtitle: 'Crônicas de Vharen, escritas por quem ficou',
-    chapters: [
-      {
-        part: 'PRÓLOGO', title: 'O REINO QUE ENTERROU O ABISMO', art: 'seal',
-        left: [
-          'Vharen nunca foi um reino rico. Era um reino teimoso. Quando o Abismo se abriu sob suas cidades, os reis não enviaram exércitos: enviaram pedreiros. Durante quarenta anos eles levantaram cinco fechaduras — um cemitério, uma catedral de gelo, uma floresta, catacumbas de osso e uma fortaleza sem portas.',
-          'Nenhuma delas era uma parede. Eram dívidas. Cada fechadura precisava de uma vida do lado de dentro, e vida não se compra com ouro. Compra-se com juramento.'
-        ],
-        right: [
-          'Cinco pessoas aceitaram ficar. Os cinco nomes foram apagados dos livros no mesmo dia, para que o Abismo não aprendesse a chamá-las de volta.',
-          'Sobrou o juramento gravado na pedra da primeira capela: "Enquanto houver uma lâmina acesa, o Abismo dorme."',
-          'Por mil anos, houve uma lâmina acesa.'
-        ]
-      },
-      {
-        part: 'CAPÍTULO I', title: 'O JURAMENTO DOS CINCO', art: 'oath',
-        left: [
-          'O primeiro foi Gorgar, o coveiro do cemitério velho. Conhecia cada nome enterrado ali e recusava-se a deixar um só sem lápide. Jurou para que ninguém fosse esquecido.',
-          'A segunda foi a tecelã dos Salões de Gelo. Ela bordou o véu que mantinha o frio dentro da catedral e jurou para que o inverno não escapasse.',
-          'O terceiro foi Malakar, que ouvia os mortos da floresta para que não ficassem sozinhos. Jurou para que a mata continuasse calada.'
-        ],
-        right: [
-          'O quarto foi o carcereiro das catacumbas. Não tinha família, nem rosto que alguém lembrasse. Jurou porque era o único trabalho que sabia fazer: ficar.',
-          'O quinto escreveu o juramento. Era escriba e tinha o hábito de não assinar nada. Deixou o próprio nome em branco na última linha, como quem deixa uma porta entreaberta.',
-          'Os quatro primeiros assinaram. O quinto só desenhou um traço. Ninguém achou estranho. Foi o primeiro erro de Vharen.'
-        ]
-      },
-      {
-        part: 'CAPÍTULO II', title: 'A NOITE DO ECLIPSE', art: 'eclipse',
-        left: [
-          'O selo funcionava como todo acordo antigo: exigia que alguém se lembrasse dele. A cada geração, um novo portador acendia a lâmina na capela e repetia o juramento em voz alta. O Abismo ouvia e voltava a dormir.',
-          'Mas o ritual tinha uma cláusula cruel. Quem segurava o selo não podia ser lembrado. Sem nome, não se tem herdeiro. Sem herdeiro, não se tem quem repita o juramento.'
-        ],
-        right: [
-          'Na noite do eclipse, a última chama morreu de velhice na capela, sem ninguém para recebê-la.',
-          'As cinco fechaduras se abriram de dentro para fora. Gorgar acordou cavando. A tecelã acordou com fome. Malakar acordou com uma plateia de mortos. O carcereiro acordou sem lembrar de quem estava preso.',
-          'E o quinto guardião — o do nome em branco — começou a subir.'
-        ]
-      },
-      {
-        part: 'CAPÍTULO III', title: 'O ÚLTIMO PORTADOR', art: 'blade',
-        left: [
-          'A Lâmina Arcana não escolhe o mais forte. Escolhe quem não tem mais nada a perder — porque essa pessoa não vai hesitar em ficar do lado de dentro.',
-          'Ela estava escondida sob o altar da capela, ainda quente. Quando você a tocou, falou uma única vez, com a sua própria voz, e fez uma pergunta: "Por que você ainda está de pé?"'
-        ],
-        right: [
-          'Existem três respostas honestas, e cada uma vira uma cicatriz diferente na lâmina.',
-          '"Porque alguém precisa ficar." — o aço responde, e nasce o Guerreiro.',
-          '"Porque quero ver o que há do outro lado." — a runa responde, e nasce o Mago.',
-          '"Porque ninguém mais vai, então eu vou." — a sombra responde, e nasce o Ladino.',
-          'A lâmina guarda a sua resposta. Ela vai cobrar isso no fim.'
-        ]
-      },
-      {
-        part: 'CAPÍTULO IV', title: 'KALDRIN, O GUERREIRO', art: 'guerreiro',
-        left: [
-          'Kaldrin Vell era guarda da ponte de Frial, um posto sem importância que ninguém quis defender quando os desertores vieram. Ele ficou. Três dias, sozinho, com uma espada enferrujada e a teimosia de quem não sabe recuar.',
-          'Quando o Abismo subiu, Kaldrin já não tinha ponte, guarnição nem nome nos registros. Tinha o hábito de continuar de pé.'
-        ],
-        right: [
-          'A lâmina respondeu ao seu "alguém precisa ficar" com o peso de uma bigorna. Ele a chama de "a teimosa".',
-          'Seu talento, o Impacto Sísmico, nasceu de um erro: Kaldrin bateu o punho no chão para não cair e o selo respondeu com um trovão. Desde então ele aprendeu a bater de propósito.',
-          'Seu defeito é simples e perigoso: acha que todo problema é uma porta e que toda porta se arromba.'
-        ]
-      },
-      {
-        part: 'CAPÍTULO V', title: 'SERAPHINE, A MAGA', art: 'mago',
-        left: [
-          'Seraphine Aldra copiava livros proibidos na torre de Vharen por tédio. Foi ela quem descobriu, num índice rasgado, que os cinco guardiões tinham nomes — e que alguém os havia riscado com tinta fresca.',
-          'Quando os inquisidores vieram buscá-la, ela fez a única coisa que sabia: riscou o próprio nome do registro da torre e saiu pela porta da frente, como se fosse outra pessoa.'
-        ],
-        right: [
-          'A lâmina gostou disso. Ao "quero ver o que há do outro lado", respondeu com uma linguagem, não com um fio.',
-          'O Orbe Ígneo é uma palavra roubada da gramática do selo. Seraphine a pronuncia errado de propósito: fogo não deveria ter opinião.',
-          'Ela sabe que a curiosidade vai matá-la. Só não sabe ainda que vai valer a pena.'
-        ]
-      },
-      {
-        part: 'CAPÍTULO VI', title: 'VESPER, O LADINO', art: 'ladino',
-        left: [
-          'Vesper foi contratado, aos doze anos, para roubar a quinta chave das catacumbas. Falhou. O carcereiro o viu, mas não o denunciou: apenas disse "leva, e nunca mais volta".',
-          'A chave não abria nada. Ele a carregou por vinte anos, de cidade em cidade, sempre com a impressão de que algo o seguia no escuro.'
-        ],
-        right: [
-          'Quando a Lâmina perguntou por que ele ainda estava de pé, Vesper mentiu. Disse "porque ninguém mais vai". A lâmina aceitou a mentira e cobrou o preço: partiu-se em duas.',
-          'A Chuva de Facas é isso — uma lâmina que se recusa a ser uma só. Vesper luta rápido porque nunca aprendeu a ficar.',
-          'Ele conhece as catacumbas melhor que qualquer vivo. Só não contou a ninguém o que viu lá dentro.'
-        ]
-      },
-      {
-        part: 'CAPÍTULO VII', title: 'GORGAR, O COVEIRO', art: 'gorgar',
-        left: [
-          'Gorgar nunca quis ser guardião. Queria apenas que ninguém fosse enterrado sem nome. Passou a vida cavando covas fundas o bastante para que a terra não devolvesse ninguém.',
-          'O selo lhe deu o cemitério inteiro. O Abismo lhe deu fome. A diferença entre as duas coisas levou mil anos para desaparecer.'
-        ],
-        right: [
-          'Hoje ele cava sem parar. Cada cova que abre está vazia, e isso o enfurece. Ele não sabe mais se está procurando um corpo ou enterrando a lembrança de que já teve um nome.',
-          'Ainda usa o machado de carniceiro com que abria sepulturas. Ainda pede desculpas antes de golpear. É a única parte do juramento que restou.'
-        ]
-      },
-      {
-        part: 'CAPÍTULO VIII', title: 'A VIÚVA, RAINHA DAS TEIAS', art: 'viuva',
-        left: [
-          'Ela teceu o véu dos Salões de Gelo: fios tão finos que o inverno não conseguia atravessá-los. Dizem que cada fio era a memória de alguém que morreu de frio na catedral, e que ela conhecia todas pelo nome.',
-          'Quando o selo quebrou, as memórias começaram a puxar de volta. A tecelã virou a coisa que espera no meio da teia.'
-        ],
-        right: [
-          'Ela não mata depressa. Enrola. Quem entra nos salões dela sai mais leve, e não é uma bênção: é porque deixou pedaços de si presos nos fios.',
-          'O veneno da Viúva não é veneno. É saudade. Ela mostra a você a pessoa que você mais queria ver e pergunta, com muita educação, se você não preferia ficar.'
-        ]
-      },
-      {
-        part: 'CAPÍTULO IX', title: 'MALAKAR, O NECROMANTE', art: 'malakar',
-        left: [
-          'Malakar era o único na floresta que conversava com os mortos. Não para servi-los: para que não ficassem sozinhos. Passava noites inteiras contando notícias a covas rasas, e os mortos, em troca, ficavam quietos.',
-          'O Abismo ouviu essa conversa e ofereceu a Malakar uma plateia que nunca vai embora.'
-        ],
-        right: [
-          'Ele não mata ninguém: ele recruta. Cada inimigo que cai na Floresta Corrompida se levanta de novo, com o mesmo rosto e nenhuma pergunta.',
-          'Malakar ainda acredita que está sendo gentil. É isso que torna seus ossos tão difíceis de encarar: ele não está furioso. Está fazendo companhia.'
-        ]
-      },
-      {
-        part: 'CAPÍTULO X', title: 'O CAVALEIRO VAZIO', art: 'abismo',
-        left: [
-          'O quarto guardião não tinha nome que valesse a pena apagar. Era carcereiro: ficava, trancava, contava os dias. Recebeu as catacumbas e a ordem de não sair até que o selo fosse seguro.',
-          'O selo nunca ficou seguro. Ele nunca saiu.'
-        ],
-        right: [
-          'Quando a quarta fechadura abriu, não havia mais nada para guardar. Ele continuou guardando mesmo assim, porque era a única coisa que sabia fazer. A armadura está vazia há séculos; algo lá dentro ainda não percebeu.',
-          'Ele luta como um dever que sobreviveu ao motivo. Se você ouvir com atenção durante o combate, ele conta os dias em voz baixa. Nunca chega ao fim.'
-        ]
-      },
-      {
-        part: 'CAPÍTULO XI', title: 'O DEVORADOR', art: 'devorador',
-        left: [
-          'O quinto guardião deixou o nome em branco. O branco precisava ser preenchido por alguma coisa, e o Abismo foi rápido: entrou pela linha vazia como água por uma rachadura.',
-          'Ele segurou o selo por dentro durante mil anos, sem nome, sem rosto, sem ninguém para lembrar dele. Ninguém segura o Abismo por tanto tempo sem aprender a comê-lo.'
-        ],
-        right: [
-          'O Devorador não é um deus. É o que restou do último de nós: um escriba que ficou tempo demais do lado de dentro.',
-          'Ele sobe porque o selo está dentro dele agora, e o selo tem fome. Não há discurso que o convença, nem ouro que o compre. Só existe uma maneira de fazê-lo parar: alguém precisa ocupar de novo a linha em branco.'
-        ]
-      },
-      {
-        part: 'EPÍLOGO', title: 'DEPOIS DO SELO', art: 'chain',
-        left: [
-          'O selo se fecha por dentro. Sempre foi assim. Não há fechadura do lado de fora, e é por isso que os reis enviaram pedreiros e depois escribas, e depois ninguém.',
-          'A lâmina volta para o altar, ainda quente, e o livro acrescenta uma página: a sua.'
-        ],
-        right: [
-          'Os nomes dos cinco voltam às pedras. As cidades reabrem as portas. Alguém, em algum lugar, encontra um índice rasgado e começa a copiar o que não devia.',
-          'Porque todo juramento antigo exige que alguém se lembre dele. E toda linha em branco espera ser preenchida.',
-          'Enquanto houver uma lâmina acesa, o Abismo dorme. A pergunta é só quanto tempo uma lâmina consegue ficar acesa.'
-        ]
+    /* chão em segmentos: cada fosso abre um vão de verdade */
+    var pits = (o.pits || []).slice().sort(function (a, b) { return a.x - b.x; });
+    var cur = 0;
+    for (var i = 0; i < pits.length; i++) {
+      var pit = pits[i];
+      if (pit.x > cur) {
+        s.solids.push({ x: cur, y: GROUND, w: pit.x - cur, h: FLOOR_H, tag: 'ground' });
       }
-    ]
+      s.pits.push({ x: pit.x, y: GROUND - 8, w: pit.w, h: 96, type: pit.type || 'spikes' });
+      cur = pit.x + pit.w;
+    }
+    if (cur < s.width) s.solids.push({ x: cur, y: GROUND, w: s.width - cur, h: FLOOR_H, tag: 'ground' });
+
+    /* andares superiores e plataformas */
+    var ledges = o.ledges || [];
+    for (var L = 0; L < ledges.length; L++) {
+      var l = ledges[L];
+      var pf = plat(l[0], l[1], l[2], l[3]);
+      s.platforms.push(pf);
+      s.solids.push(pf);
+    }
+
+    /* escadas: ligam o chão ao andar */
+    var ladders = o.ladders || [];
+    for (var K = 0; K < ladders.length; K++) {
+      var lad = ladders[K];
+      s.ladders.push({ x: lad[0], y: lad[1], w: 30, h: lad[2] - lad[1] });
+    }
+
+    /* tochas a cada 300 px */
+    for (var tx = 180; tx < s.width - 120; tx += 300) s.torches.push({ x: tx, seed: tx });
+
+    /* normaliza conteúdo */
+    s.crates = s.crates.map(function (c) { return { x: c[0], y: GROUND - 36, w: 42, h: 36, type: c[1] || 'crate', hp: (c[1] === 'reinforced' ? 4 : 2), broken: false }; });
+    s.barrels = s.barrels.map(function (c) { return { x: c[0], y: GROUND - 42, w: 34, h: 42, type: 'barrel', hp: 2, broken: false }; });
+    s.chests = s.chests.map(function (c) { return { x: c[0], y: GROUND - 38, w: 54, h: 38, reward: c[1] || 'gold', opened: false }; });
+    s.keys = s.keys.map(function (k) { return { x: k[0], y: GROUND - 54, w: 24, h: 24, keyId: k[1] || 'chave', taken: false }; });
+    s.doors = s.doors.map(function (d) { return { x: d[0], y: GROUND - 122, w: 28, h: 122, keyId: d[1] || 'chave', open: false }; });
+    s.secrets = s.secrets.map(function (w) {
+      return { x: w[0], y: GROUND - 128, w: 26, h: 128, hp: 4, broken: false, opened: false, reward: w[1] || 'ring' };
+    });
+    return s;
+  }
+
+  var PAL = {
+    crypt:   { sky1: '#1a1b2e', sky2: '#0b0b16', fog: '#5a4a7a', ground: '#2a2530', ground2: '#1a1720', glow: '#8f7bff', accent: '#6f6378', block: '#332c3e', block2: '#211b29' },
+    ice:     { sky1: '#12222e', sky2: '#070f16', fog: '#4a7a9a', ground: '#1e2a33', ground2: '#121b22', glow: '#7fd0ff', accent: '#4f6b7c', block: '#284251', block2: '#182a34' },
+    forest:  { sky1: '#14251c', sky2: '#070d0a', fog: '#4a8a5a', ground: '#202c22', ground2: '#131c15', glow: '#6ef2b0', accent: '#3d5c42', block: '#2a3f2d', block2: '#19261b' },
+    bone:    { sky1: '#221a20', sky2: '#0b0709', fog: '#8a6a5a', ground: '#2a2024', ground2: '#1a1216', glow: '#ff8a5a', accent: '#6a4a4a', block: '#3a2b2f', block2: '#241a1d' },
+    abyss:   { sky1: '#2a1020', sky2: '#0d0509', fog: '#a03a5a', ground: '#2c1a24', ground2: '#1a0e15', glow: '#ff3d6e', accent: '#7a3048', block: '#40202e', block2: '#28131c' }
   };
 
+  /* 10 fases. Fases 5 e 10 têm chefe; as outras terminam em portal com estrelas.
+     Cada fase tem pelo menos um fosso, andares altos e um caminho alternativo. */
+  G.STAGES = [
+    stage({
+      id: 1, name: 'CEMITÉRIO ESQUECIDO', music: 'crypt', props: 'tombstone', palette: PAL.crypt, width: 3300,
+      pits: [{ x: 760, w: 86, type: 'spikes' }, { x: 1780, w: 96, type: 'spikes' }, { x: 2760, w: 84, type: 'spikes' }],
+      ledges: [[420, 336, 190], [1180, 300, 210], [1560, 360, 150], [2140, 320, 200], [2460, 380, 150]],
+      ladders: [[600, 336, 468], [1320, 300, 468], [2230, 320, 468]],
+      spawns: [['goblin', 560], ['goblin', 900], ['bat', 1120], ['skeleton', 1380], ['slime', 1620], ['goblin', 1960], ['skeleton', 2320], ['bat', 2520], ['goblin', 2880]],
+      crates: [[340, 'crate'], [1010, 'crate'], [1250, 'reinforced'], [1960, 'crate'], [2600, 'crate']],
+      barrels: [[700, 'barrel'], [2400, 'barrel']],
+      chests: [[1500, 'potion'], [2300, 'gold']],
+      keys: [[3000, 'chave_1']],
+      doors: [[3100, 'chave_1']]
+    }),
+    stage({
+      id: 2, name: 'SALÕES DE GELO', music: 'crypt', props: 'pillar', palette: PAL.ice, width: 3400,
+      pits: [{ x: 900, w: 92, type: 'frost' }, { x: 1880, w: 110, type: 'frost' }],
+      ledges: [[380, 344, 200], [900, 290, 160], [1420, 330, 210], [1900, 270, 150], [2350, 340, 200]],
+      ladders: [[500, 344, 468], [1500, 330, 468], [2440, 340, 468]],
+      spawns: [['skeleton', 620], ['bat', 820], ['spider', 1180], ['imp', 1360], ['skeleton', 1700], ['armored', 2100], ['spider', 2500], ['wraith', 2700], ['skeleton', 2920]],
+      crates: [[290, 'crate'], [1150, 'crate'], [1700, 'reinforced'], [2600, 'crate']],
+      barrels: [[1300, 'barrel'], [2240, 'barrel']],
+      chests: [[1580, 'mana'], [2660, 'gold']],
+      secrets: [[3060, 'ring']],
+      keys: [[2860, 'chave_2']],
+      doors: [[2980, 'chave_2']]
+    }),
+    stage({
+      id: 3, name: 'FLORESTA CORROMPIDA', music: 'forest', props: 'tree', palette: PAL.forest, width: 3600,
+      pits: [{ x: 620, w: 88, type: 'poison' }, { x: 1560, w: 120, type: 'poison' }, { x: 2500, w: 100, type: 'spikes' }],
+      ledges: [[440, 330, 180], [980, 280, 190], [1380, 360, 160], [2060, 300, 200], [2700, 340, 190], [3050, 280, 160]],
+      ladders: [[540, 330, 468], [1060, 280, 468], [2150, 300, 468], [3080, 280, 468]],
+      spawns: [['goblin', 520], ['wraith', 760], ['zombie', 1000], ['bat', 1250], ['imp', 1420], ['zombie', 1800], ['goblin', 2020], ['wraith', 2300], ['spider', 2680], ['zombie', 3000], ['bat', 3180]],
+      crates: [[360, 'crate'], [1100, 'reinforced'], [1900, 'crate'], [2840, 'crate'], [3200, 'crate']],
+      barrels: [[820, 'barrel'], [2220, 'barrel']],
+      chests: [[1440, 'potion'], [2860, 'gold']],
+      keys: [[3360, 'chave_3']],
+      doors: [[3440, 'chave_3']]
+    }),
+    stage({
+      id: 4, name: 'CATACUMBAS DE OSSO', music: 'crypt', props: 'skull', palette: PAL.bone, width: 3700,
+      pits: [{ x: 720, w: 100, type: 'spikes' }, { x: 1740, w: 118, type: 'lava' }, { x: 2700, w: 96, type: 'spikes' }],
+      ledges: [[400, 340, 170], [960, 286, 160], [1420, 340, 190], [2080, 296, 170], [2560, 350, 180], [3060, 300, 170]],
+      ladders: [[520, 340, 468], [1000, 286, 468], [1480, 340, 468], [2140, 296, 468], [3110, 300, 468]],
+      spawns: [['skeleton', 540], ['skeleton', 880], ['bat', 1120], ['armored', 1340], ['imp', 1620], ['zombie', 2020], ['bonecaller', 2260], ['skeleton', 2520], ['spider', 2880], ['armored', 3160], ['wraith', 3380]],
+      crates: [[300, 'crate'], [1180, 'reinforced'], [2080, 'crate'], [2960, 'reinforced']],
+      barrels: [[980, 'barrel'], [2640, 'barrel']],
+      chests: [[1540, 'potion'], [2600, 'gold'], [3200, 'mana']],
+      keys: [[3380, 'chave_4']],
+      doors: [[3470, 'chave_4']]
+    }),
+    stage({
+      id: 5, name: 'CRIPTA DO COVEIRO', music: 'abyss', props: 'tombstone', palette: PAL.bone, width: 3000, boss: 'gorgar',
+      pits: [{ x: 640, w: 90, type: 'spikes' }, { x: 1500, w: 100, type: 'lava' }],
+      ledges: [[380, 340, 180], [1060, 300, 200], [1360, 380, 140], [1960, 320, 180]],
+      ladders: [[470, 340, 468], [1130, 300, 468], [2010, 320, 468]],
+      spawns: [['skeleton', 520], ['armored', 860], ['bat', 1120], ['zombie', 1260], ['abyssguard', 1750], ['wraith', 1920]],
+      crates: [[320, 'reinforced'], [1200, 'crate'], [1860, 'crate']],
+      barrels: [[900, 'barrel']],
+      chests: [[1420, 'potion'], [1900, 'gold']],
+      keys: [[2000, 'chave_5']],
+      doors: [[2100, 'chave_5']],
+      stars: null
+    }),
+    stage({
+      id: 6, name: 'PONTES DE OSSO', music: 'crypt', props: 'skull', palette: PAL.bone, width: 3500,
+      pits: [{ x: 560, w: 120, type: 'spikes' }, { x: 1460, w: 150, type: 'lava' }, { x: 2480, w: 140, type: 'spikes' }],
+      ledges: [[500, 320, 190], [1180, 280, 160], [1700, 340, 210], [2240, 300, 180], [2860, 340, 200]],
+      ladders: [[590, 320, 468], [1240, 280, 468], [1800, 340, 468], [2900, 340, 468]],
+      spawns: [['skeleton', 420], ['imp', 780], ['armored', 1040], ['bat', 1320], ['zombie', 1640], ['bonecaller', 1940], ['skeleton', 2200], ['spider', 2380], ['armored', 2700], ['wraith', 3020]],
+      crates: [[300, 'crate'], [1300, 'reinforced'], [2060, 'crate'], [3000, 'reinforced']],
+      barrels: [[880, 'barrel'], [2600, 'barrel']],
+      chests: [[1560, 'mana'], [2740, 'gold']],
+      keys: [[3260, 'chave_6']],
+      doors: [[3360, 'chave_6']]
+    }),
+    stage({
+      id: 7, name: 'JARDINS SUBMERSOS', music: 'forest', props: 'tree', palette: PAL.forest, width: 3600,
+      pits: [{ x: 680, w: 130, type: 'poison' }, { x: 1640, w: 140, type: 'poison' }, { x: 2660, w: 130, type: 'lava' }],
+      ledges: [[420, 330, 180], [1120, 280, 190], [1520, 360, 150], [2180, 296, 190], [2900, 330, 200]],
+      ladders: [[520, 330, 468], [1180, 280, 468], [2250, 296, 468], [2960, 330, 468]],
+      spawns: [['goblin', 480], ['spider', 840], ['zombie', 1100], ['wraith', 1380], ['imp', 1560], ['spider', 1900], ['armored', 2120], ['zombie', 2440], ['bat', 2620], ['wraith', 2880], ['abyssguard', 3160]],
+      crates: [[320, 'crate'], [1240, 'reinforced'], [2000, 'crate'], [3080, 'reinforced']],
+      barrels: [[900, 'barrel'], [2350, 'barrel']],
+      chests: [[1500, 'potion'], [2800, 'gold']],
+      secrets: [[3300, 'armor']],
+      keys: [[3380, 'chave_7']],
+      doors: [[3450, 'chave_7']]
+    }),
+    stage({
+      id: 8, name: 'SALA DOS ESPELHOS', music: 'crypt', props: 'pillar', palette: PAL.ice, width: 3700,
+      pits: [{ x: 820, w: 110, type: 'frost' }, { x: 1780, w: 120, type: 'frost' }, { x: 2760, w: 110, type: 'spikes' }],
+      ledges: [[400, 340, 190], [1000, 286, 170], [1480, 340, 200], [2160, 290, 180], [2640, 350, 170], [3160, 300, 180]],
+      ladders: [[520, 340, 468], [1060, 286, 468], [1540, 340, 468], [2220, 290, 468], [2700, 350, 468], [3220, 300, 468]],
+      spawns: [['skeleton', 500], ['imp', 760], ['wraith', 980], ['armored', 1260], ['bat', 1440], ['spider', 1700], ['bonecaller', 1980], ['abyssguard', 2280], ['wraith', 2560], ['armored', 2900], ['imp', 3200], ['skeleton', 3420]],
+      crates: [[300, 'crate'], [1140, 'reinforced'], [2100, 'crate'], [3000, 'reinforced']],
+      barrels: [[900, 'barrel'], [2500, 'barrel']],
+      chests: [[1600, 'mana'], [2840, 'gold'], [3300, 'potion']],
+      keys: [[3380, 'chave_8']],
+      doors: [[3470, 'chave_8']]
+    }),
+    stage({
+      id: 9, name: 'CORREDOR DAS ALMAS', music: 'abyss', props: 'banner', palette: PAL.abyss, width: 3800,
+      pits: [{ x: 740, w: 120, type: 'lava' }, { x: 1700, w: 130, type: 'dark' }, { x: 2700, w: 120, type: 'lava' }],
+      ledges: [[420, 330, 190], [1080, 280, 180], [1520, 360, 150], [2120, 300, 190], [2560, 350, 170], [3160, 296, 190]],
+      ladders: [[530, 330, 468], [1150, 280, 468], [2180, 300, 468], [3210, 296, 468]],
+      spawns: [['abyssguard', 520], ['wraith', 860], ['imp', 1080], ['zombie', 1320], ['armored', 1560], ['skeleton', 1880], ['abyssguard', 2200], ['bat', 2420], ['wraith', 2660], ['armored', 2900], ['bonecaller', 3120], ['abyssguard', 3420]],
+      crates: [[320, 'crate'], [1240, 'reinforced'], [2080, 'crate'], [3060, 'reinforced']],
+      barrels: [[940, 'barrel'], [2600, 'barrel']],
+      chests: [[1620, 'potion'], [2540, 'gold'], [3340, 'mana']],
+      keys: [[3540, 'chave_9']],
+      doors: [[3640, 'chave_9']]
+    }),
+    stage({
+      id: 10, name: 'TRONO DO ABISMO', music: 'abyss', props: 'banner', palette: PAL.abyss, width: 3200, boss: 'devorador',
+      pits: [{ x: 700, w: 110, type: 'lava' }, { x: 1560, w: 120, type: 'dark' }],
+      ledges: [[400, 336, 180], [1100, 290, 190], [1420, 380, 140], [2040, 320, 190]],
+      ladders: [[490, 336, 468], [1170, 290, 468], [2090, 320, 468]],
+      spawns: [['abyssguard', 560], ['wraith', 900], ['armored', 1120], ['imp', 1340], ['abyssguard', 1760], ['bonecaller', 1980], ['wraith', 2180]],
+      crates: [[320, 'reinforced'], [1260, 'crate'], [1960, 'crate']],
+      barrels: [[860, 'barrel']],
+      chests: [[1480, 'potion'], [2060, 'gold']],
+      keys: [[2180, 'chave_10']],
+      doors: [[2280, 'chave_10']]
+    })
+  ];
+
+  /* fases de chefe ganham arena e portão; as demais, portal de saída */
+  for (var si = 0; si < G.STAGES.length; si++) {
+    var st = G.STAGES[si];
+    if (st.isBoss) {
+      st.bossArenaX = st.width - 780;
+      st.bossX = st.width - 420;
+      st.exitX = null;
+    } else {
+      st.exitX = st.width - 120;
+    }
+    st.solidMap = null;
+  }
+
+  /* ---------------- loja ---------------- */
+  /* sortimento por fase (os itens secretos nunca aparecem aqui) */
+  G.SHOP = [
+    { kind: 'consumable', id: 'potion', price: 45 },
+    { kind: 'consumable', id: 'mana', price: 35 },
+    { kind: 'weapon', id: 'espada_aco', price: 90 },
+    { kind: 'weapon', id: 'adaga_venenosa', price: 240 },
+    { kind: 'weapon', id: 'cetro_gelido', price: 280 },
+    { kind: 'weapon', id: 'machado_guerra', price: 160 },
+    { kind: 'weapon', id: 'martelo_pedra', price: 320 },
+    { kind: 'weapon', id: 'lanca_guarda', price: 190 },
+    { kind: 'armor', id: 'capa_cacador', price: 260 },
+    { kind: 'armor', id: 'manto_gelo', price: 300 },
+    { kind: 'armor', id: 'couraca_luz', price: 480 },
+    { kind: 'ring', id: 'anel_ferro', price: 90 },
+    { kind: 'ring', id: 'anel_velocidade', price: 140 },
+    { kind: 'ring', id: 'anel_pulo', price: 180 }
+  ];
+
+  /* ---------------- progressão ---------------- */
   G.XP_TABLE = function (level) { return Math.floor(60 * Math.pow(1.42, level - 1)); };
-  G.PLAYER_WEAPON_DROP = ['espada_aco', 'machado_guerra', 'adaga_venenosa', 'cetro_gelido', 'arco_curto', 'gladius', 'arco_ossada', 'lame_gemea'];
+  G.STAR_REWARD = [0, 60, 120, 220];
+
+  /* helper de sortimento rotativo (as fases liberam mais itens) */
+  G.shopForStage = function (stageIndex) {
+    var extra = [];
+    if (stageIndex >= 2) extra.push({ kind: 'weapon', id: 'espada_crepusculo', price: 520 });
+    if (stageIndex >= 3) extra.push({ kind: 'armor', id: 'armadura_tita', price: 620 });
+    if (stageIndex >= 4) extra.push({ kind: 'ring', id: 'anel_critico', price: 340 });
+    if (stageIndex >= 5) extra.push({ kind: 'weapon', id: 'martelo_trovao', price: 700 });
+    if (stageIndex >= 6) extra.push({ kind: 'armor', id: 'armadura_abismo', price: 560 });
+    if (stageIndex >= 7) extra.push({ kind: 'ring', id: 'anel_regen', price: 380 });
+    if (stageIndex >= 8) extra.push({ kind: 'weapon', id: 'cajado_abismo', price: 900 });
+    if (stageIndex >= 8) extra.push({ kind: 'armor', id: 'bruma_estelar', price: 980 });
+    if (stageIndex >= 9) extra.push({ kind: 'weapon', id: 'martelo_tita', price: 1100 });
+    return G.SHOP.concat(extra);
+  };
 })();

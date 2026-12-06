@@ -14,14 +14,31 @@
 
   A.rr = function (ctx, x, y, w, h, r) { G.roundRect(ctx, x, y, w, h, r === undefined ? 4 : r); };
 
+  /* Brilho em sprite cacheado: um gradiente radial por cor, nunca por frame. */
+  A._glows = {};
+  A._glowSprite = function (col) {
+    var c = A._glows[col];
+    if (c) return c;
+    c = document.createElement('canvas');
+    c.width = 128; c.height = 128;
+    var g = c.getContext('2d');
+    var rg = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+    rg.addColorStop(0, A.rgba(col, 1));
+    rg.addColorStop(0.55, A.rgba(col, 0.35));
+    rg.addColorStop(1, A.rgba(col, 0));
+    g.fillStyle = rg;
+    g.fillRect(0, 0, 128, 128);
+    A._glows[col] = c;
+    return c;
+  };
   A.glow = function (ctx, x, y, r, col, a) {
     if (a === undefined) a = 0.55;
-    var g = ctx.createRadialGradient(x, y, 0, x, y, Math.max(2, r));
-    g.addColorStop(0, A.rgba(col, a));
-    g.addColorStop(0.55, A.rgba(col, a * 0.35));
-    g.addColorStop(1, A.rgba(col, 0));
-    ctx.fillStyle = g;
-    ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
+    if (!isFinite(x) || !isFinite(y) || !isFinite(r) || r <= 0) return;
+    var s = A._glowSprite(col || '#ffffff');
+    ctx.save();
+    ctx.globalAlpha *= a;
+    ctx.drawImage(s, x - r, y - r, r * 2, r * 2);
+    ctx.restore();
   };
 
   A.shadow = function (ctx, x, y, w, a) {
@@ -68,7 +85,12 @@
     var p = { legA: 0.12, legB: -0.12, armA: 0.3, armB: -0.15, lean: 0.02, bob: 0, wpn: 0.55 };
     var st = e.anim || 'idle';
 
-    if (st === 'run') {
+    if (st === 'climb') {
+      var c = Math.sin(t * 9);
+      p.legA = c * 0.45 - 0.15; p.legB = -c * 0.45 - 0.15;
+      p.armA = -1.9 + c * 0.35; p.armB = -1.9 - c * 0.35;
+      p.lean = 0.12; p.wpn = -0.1; p.bob = 0;
+    } else if (st === 'run') {
       var s = Math.sin(t * 14);
       p.legA = s * 0.85; p.legB = -s * 0.85;
       p.armA = -s * 0.55 + 0.1; p.armB = s * 0.55 - 0.1;
@@ -239,9 +261,6 @@
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
 
-    if (w.rarity === 'epico' || w.rarity === 'lendario') {
-      ctx.shadowColor = col; ctx.shadowBlur = 12;
-    }
 
     if (w.type === 'staff') {
       ctx.strokeStyle = '#5a4030'; ctx.lineWidth = 4;
@@ -311,79 +330,132 @@
     ctx.restore();
   };
 
-  /* corpo humanoide genérico (jogador e maioria dos inimigos) */
+  /* corpo humanoide genérico (jogador e maioria dos inimigos) — encorpado,
+     com ombreiras, cinto, tabardo e capa que balança. Nada de palito. */
   A.humanoid = function (ctx, e, o) {
     var h = o.h || 58;
     var pal = o.pal || {};
     var p = o.pose || A.pose(e);
-    var hipY = -h * 0.42, shY = -h * 0.745;
+    var hipY = -h * 0.42, shY = -h * 0.755;
     var legLen = h * 0.42;
-    var wBone = h * 0.095;
+    var wBone = h * 0.125 * (o.bulky ? 1.12 : 1);
     var t = G.time || 0;
 
     ctx.save();
     ctx.translate(G.cx(e), e.y + e.h);
-    if (o.shadow !== false) A.shadow(ctx, 0, 0, h * 0.6, 0.4);
+    if (o.shadow !== false) A.shadow(ctx, 0, 0, h * 0.68, 0.42);
     ctx.scale(e.facing < 0 ? -1 : 1, 1);
     ctx.translate(0, -(p.bob || 0) * (h / 58));
 
+    /* capa comprida, atrás de tudo */
     if (o.cape) {
-      var wave = Math.sin(t * 3.5 + (e.seed || 0)) * h * 0.07;
+      var wave = Math.sin(t * 3.5 + (e.seed || 0)) * h * 0.09;
       ctx.fillStyle = o.capeColor || pal.cloth2 || '#1a1526';
-      ctx.strokeStyle = A.OUT; ctx.lineWidth = 2;
+      ctx.strokeStyle = A.OUT; ctx.lineWidth = 2.2;
       ctx.beginPath();
-      ctx.moveTo(-h * 0.15, shY);
-      ctx.quadraticCurveTo(-h * 0.36 - wave, hipY + h * 0.2, -h * 0.22 - wave * 1.5, hipY + h * 0.34);
-      ctx.lineTo(h * 0.08, hipY + h * 0.3);
-      ctx.quadraticCurveTo(h * 0.12, shY + h * 0.12, -h * 0.15, shY);
+      ctx.moveTo(-h * 0.16, shY - h * 0.02);
+      ctx.quadraticCurveTo(-h * 0.42 - wave, hipY + h * 0.18, -h * 0.3 - wave * 1.4, hipY + h * 0.42);
+      ctx.quadraticCurveTo(-h * 0.02, hipY + h * 0.34, h * 0.2, hipY + h * 0.44);
+      ctx.quadraticCurveTo(h * 0.16, hipY + h * 0.1, h * 0.02, shY + h * 0.02);
       ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = A.rgba('#000000', 0.18);
+      ctx.beginPath();
+      ctx.moveTo(-h * 0.05, shY + h * 0.08);
+      ctx.quadraticCurveTo(-h * 0.2 - wave, hipY + h * 0.24, -h * 0.16 - wave, hipY + h * 0.36);
+      ctx.lineTo(-h * 0.02, hipY + h * 0.34);
+      ctx.closePath(); ctx.fill();
     }
 
     A.leg(ctx, hipY, p.legB, legLen * 0.5, legLen * 0.5, wBone * 0.92, pal.cloth2 || '#2a2233', pal.armor2);
     A.leg(ctx, hipY, p.legA, legLen * 0.5, legLen * 0.5, wBone, pal.cloth || '#444', pal.armor2);
+    /* joelheiras */
+    ctx.fillStyle = pal.armor2 || '#3a3546';
+    ctx.strokeStyle = A.OUT; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.arc(Math.sin(p.legA) * legLen * 0.5, hipY + Math.cos(p.legA) * legLen * 0.5, wBone * 0.42, 0, TAU); ctx.fill();
 
     ctx.save();
     ctx.translate(0, hipY);
     ctx.rotate(p.lean);
     ctx.translate(0, -hipY);
 
-    A.arm(ctx, shY, p.armB, h * 0.3, wBone * 0.88, pal.cloth2 || '#2a2233');
+    A.arm(ctx, shY, p.armB, h * 0.31, wBone * 0.85, pal.cloth2 || '#2a2233');
 
-    var tw = h * 0.155 * (o.bulky ? 1.32 : 1);
+    /* tronco largo */
+    var tw = h * 0.185 * (o.bulky ? 1.3 : 1);
     ctx.fillStyle = pal.cloth || '#444';
-    ctx.strokeStyle = A.OUT; ctx.lineWidth = 2.4;
+    ctx.strokeStyle = A.OUT; ctx.lineWidth = 2.6;
     ctx.beginPath();
-    ctx.moveTo(-tw, shY + h * 0.02);
-    ctx.quadraticCurveTo(0, shY - h * 0.06, tw, shY + h * 0.02);
-    ctx.lineTo(tw * 0.86, hipY + h * 0.05);
-    ctx.lineTo(-tw * 0.86, hipY + h * 0.05);
+    ctx.moveTo(-tw, shY + h * 0.03);
+    ctx.quadraticCurveTo(-tw * 1.06, shY - h * 0.04, -tw * 0.55, shY - h * 0.07);
+    ctx.quadraticCurveTo(0, shY - h * 0.1, tw * 0.55, shY - h * 0.07);
+    ctx.quadraticCurveTo(tw * 1.06, shY - h * 0.04, tw, shY + h * 0.03);
+    ctx.lineTo(tw * 0.82, hipY - h * 0.01);
+    ctx.lineTo(-tw * 0.82, hipY - h * 0.01);
     ctx.closePath(); ctx.fill(); ctx.stroke();
 
+    /* peitoral */
     if (pal.armor) {
       ctx.fillStyle = pal.armor;
       ctx.beginPath();
-      ctx.moveTo(-tw * 0.82, shY + h * 0.06);
-      ctx.quadraticCurveTo(0, shY + h * 0.02, tw * 0.82, shY + h * 0.06);
-      ctx.lineTo(tw * 0.6, hipY + h * 0.12);
-      ctx.lineTo(-tw * 0.6, hipY + h * 0.12);
+      ctx.moveTo(-tw * 0.86, shY + h * 0.05);
+      ctx.quadraticCurveTo(0, shY + h * 0.005, tw * 0.86, shY + h * 0.05);
+      ctx.lineTo(tw * 0.6, hipY - h * 0.04);
+      ctx.lineTo(-tw * 0.6, hipY - h * 0.04);
       ctx.closePath(); ctx.fill(); ctx.stroke();
-      ctx.strokeStyle = A.rgba(pal.armor2 || '#333', 0.9); ctx.lineWidth = 1.6;
-      ctx.beginPath(); ctx.moveTo(-tw * 0.55, shY + h * 0.12); ctx.lineTo(tw * 0.55, shY + h * 0.12); ctx.stroke();
+      /* sulcos do peitoral */
+      ctx.strokeStyle = A.rgba(pal.armor2 || '#333', 0.95); ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(-tw * 0.5, shY + h * 0.09);
+      ctx.quadraticCurveTo(0, shY + h * 0.14, tw * 0.5, shY + h * 0.09);
+      ctx.moveTo(-tw * 0.42, shY + h * 0.2);
+      ctx.quadraticCurveTo(0, shY + h * 0.24, tw * 0.42, shY + h * 0.2);
+      ctx.stroke();
     }
 
+    /* ombreiras */
+    if (pal.armor) {
+      ctx.fillStyle = pal.armor2 || pal.armor;
+      ctx.strokeStyle = A.OUT; ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.ellipse(-tw * 0.98, shY + h * 0.035, wBone * 0.95, wBone * 0.72, -0.25, 0, TAU);
+      ctx.fill(); ctx.stroke();
+      ctx.beginPath();
+      ctx.ellipse(tw * 0.98, shY + h * 0.035, wBone * 0.95, wBone * 0.72, 0.25, 0, TAU);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = A.rgba(pal.armor, 0.75);
+      ctx.beginPath();
+      ctx.ellipse(-tw * 0.98, shY + h * 0.02, wBone * 0.5, wBone * 0.32, -0.25, 0, TAU); ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(tw * 0.98, shY + h * 0.02, wBone * 0.5, wBone * 0.32, 0.25, 0, TAU); ctx.fill();
+    }
+
+    /* cinto e fivela */
+    ctx.fillStyle = pal.cloth2 || '#222';
+    ctx.fillRect(-tw * 0.84, hipY - h * 0.075, tw * 1.68, h * 0.075);
+    ctx.strokeStyle = A.OUT; ctx.lineWidth = 1.4;
+    ctx.strokeRect(-tw * 0.84, hipY - h * 0.075, tw * 1.68, h * 0.075);
+    ctx.fillStyle = '#e8c46a';
+    ctx.fillRect(-h * 0.035, hipY - h * 0.07, h * 0.07, h * 0.065);
+
+    /* tabardo até o joelho */
     if (pal.cloth2) {
       ctx.fillStyle = pal.cloth2;
       ctx.beginPath();
-      ctx.moveTo(-tw * 0.9, hipY + h * 0.02);
-      ctx.lineTo(tw * 0.9, hipY + h * 0.02);
-      ctx.lineTo(tw * 0.75, hipY + h * 0.14);
-      ctx.lineTo(-tw * 0.75, hipY + h * 0.14);
+      ctx.moveTo(-tw * 0.6, hipY - h * 0.03);
+      ctx.lineTo(tw * 0.6, hipY - h * 0.03);
+      ctx.lineTo(tw * 0.46, hipY + h * 0.18);
+      ctx.lineTo(0, hipY + h * 0.13);
+      ctx.lineTo(-tw * 0.46, hipY + h * 0.18);
       ctx.closePath(); ctx.fill();
     }
 
-    A.head(ctx, shY - h * 0.145, h * 0.152, pal, o.head, t);
+    A.head(ctx, shY - h * 0.125, h * 0.16, pal, o.head, t);
 
-    var hand = A.arm(ctx, shY, p.armA, h * 0.3, wBone, pal.cloth || '#444');
+    var hand = A.arm(ctx, shY, p.armA, h * 0.31, wBone, pal.cloth || '#444');
+    /* manopla */
+    ctx.fillStyle = pal.armor2 || pal.armor || pal.cloth2 || '#333';
+    ctx.strokeStyle = A.OUT; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.arc(hand[0], hand[1], wBone * 0.42, 0, TAU); ctx.fill(); ctx.stroke();
     if (o.weapon) A.weapon(ctx, o.weapon, hand[0], hand[1], p.wpn, (h / 58) * (o.weaponScale || 0.95));
 
     ctx.restore();
@@ -391,25 +463,44 @@
   };
 
   /* ---------------- jogador ---------------- */
+  /* paleta visual montada a partir da armadura/capa equipada */
+  A.playerPalette = function (clsId, armorId) {
+    var cls = G.CLASSES[clsId] || G.CLASSES.guerreiro;
+    var ar = G.ARMORS[armorId] || null;
+    var base = cls.palette;
+    var c = (ar && ar.colors) || {};
+    return {
+      skin: base.skin,
+      hair: base.hair,
+      glow: base.glow,
+      cloth: c.cloth || base.cloth,
+      cloth2: c.cloth2 || base.cloth2,
+      armor: c.armor || base.armor,
+      armor2: c.armor2 || base.armor2,
+      cape: c.cape || base.cloth2
+    };
+  };
+
   A.player = function (ctx, e) {
     var cls = G.CLASSES[e.cls] || G.CLASSES.guerreiro;
-    var pal = cls.palette;
-    var head = e.cls === 'guerreiro' ? 'helmet' : (e.cls === 'mago' ? 'wizard' : 'hood');
+    var pal = e.pal || A.playerPalette(e.cls, e.armorId);
+    var head = e.headKind || (e.cls === 'guerreiro' ? 'helmet' : (e.cls === 'mago' ? 'wizard' : 'hood'));
 
     if (e.invuln > 0 && Math.floor(e.invuln * 20) % 2 === 0) ctx.globalAlpha = 0.55;
-    if (e.state === 'skill') A.glow(ctx, G.cx(e), G.cy(e), 46, pal.glow, 0.35);
+    if (e.state === 'skill') A.glow(ctx, G.cx(e), G.cy(e), 52, pal.glow, 0.35);
 
     A.humanoid(ctx, e, {
-      h: 62,
+      h: 66,
       pal: pal,
       weapon: e.weapon,
       head: head,
-      cape: e.cls !== 'guerreiro',
-      capeColor: pal.cloth2
+      cape: true,
+      capeColor: pal.cape,
+      bulky: e.cls === 'guerreiro'
     });
 
-    if (e.cls === 'mago' && e.weapon && e.weapon.type === 'staff') {
-      A.glow(ctx, G.cx(e), G.cy(e) - 34, 22, e.weapon.color || '#8f7bff', 0.3);
+    if (e.weapon && e.weapon.style === 'orb') {
+      A.glow(ctx, G.cx(e), G.cy(e) - 36, 24, e.weapon.color || '#8f7bff', 0.3);
     }
     ctx.globalAlpha = 1;
   };
@@ -552,10 +643,8 @@
     ctx.fillStyle = 'rgba(4,2,10,.85)';
     ctx.beginPath(); ctx.ellipse(0, -hh * 0.72, w * 0.6, hh * 0.2, 0, 0, TAU); ctx.fill();
     ctx.fillStyle = P.glow;
-    ctx.shadowColor = P.glow; ctx.shadowBlur = 10;
     ctx.beginPath(); ctx.arc(-w * 0.24, -hh * 0.72, 3, 0, TAU); ctx.fill();
     ctx.beginPath(); ctx.arc(w * 0.24, -hh * 0.72, 3, 0, TAU); ctx.fill();
-    ctx.shadowBlur = 0;
     /* mãos */
     ctx.strokeStyle = '#cfd6e8'; ctx.lineWidth = 3; ctx.lineCap = 'round';
     ctx.beginPath(); ctx.moveTo(w * 0.6, -hh * 0.45); ctx.lineTo(w * 1.25, -hh * 0.5); ctx.stroke();
@@ -590,10 +679,8 @@
     ctx.beginPath(); ctx.moveTo(-5, -38); ctx.lineTo(-9, -49); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(7, -38); ctx.lineTo(11, -49); ctx.stroke();
     ctx.fillStyle = P.glow;
-    ctx.shadowColor = P.glow; ctx.shadowBlur = 8;
     ctx.beginPath(); ctx.arc(-2, -33, 2.4, 0, TAU); ctx.fill();
     ctx.beginPath(); ctx.arc(6, -33, 2.4, 0, TAU); ctx.fill();
-    ctx.shadowBlur = 0;
     ctx.strokeStyle = P.skin; ctx.lineWidth = 3;
     ctx.beginPath(); ctx.moveTo(-8, -10); ctx.lineTo(-14, 0); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(8, -10); ctx.lineTo(14, 0); ctx.stroke();
@@ -713,10 +800,8 @@
     ctx.fillStyle = '#08060f';
     ctx.beginPath(); ctx.ellipse(-w * 0.06, -hh * 0.78, w * 0.36, hh * 0.13, 0, 0, TAU); ctx.fill();
     ctx.fillStyle = e.pal.glow;
-    ctx.shadowColor = e.pal.glow; ctx.shadowBlur = 12;
     ctx.beginPath(); ctx.arc(-w * 0.2, -hh * 0.79, 3, 0, TAU); ctx.fill();
     ctx.beginPath(); ctx.arc(w * 0.12, -hh * 0.79, 3, 0, TAU); ctx.fill();
-    ctx.shadowBlur = 0;
     A.weapon(ctx, G.WEAPONS.cajado_abismo, w * 0.9, -hh * 0.5, -0.25, 1.5);
     for (var i = 0; i < 3; i++) {
       var a = t * 1.1 + i * 2.1;
@@ -741,7 +826,6 @@
     ctx.translate(G.cx(e), e.y + e.h);
     ctx.scale(e.facing < 0 ? -1 : 1, 1);
     ctx.fillStyle = '#ff4a4a';
-    ctx.shadowColor = '#ff4a4a'; ctx.shadowBlur = 10;
     ctx.fillRect(-e.w * 0.18, -e.h * 0.79, e.w * 0.36, 3);
     ctx.restore();
   };
@@ -830,13 +914,11 @@
       } else {
         ctx.globalAlpha = 0.9;
         ctx.fillStyle = c;
-        ctx.shadowColor = c; ctx.shadowBlur = 18;
         ctx.beginPath();
         ctx.moveTo(34, 0); ctx.quadraticCurveTo(0, -16, -26, 0);
         ctx.quadraticCurveTo(0, 16, 34, 0);
         ctx.closePath(); ctx.fill();
-        ctx.shadowBlur = 0;
-      }
+          }
     } else if (p.kind === 'skull') {
       ctx.fillStyle = '#e0dac4'; ctx.strokeStyle = A.OUT; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.arc(0, 0, 9, 0, TAU); ctx.fill(); ctx.stroke();
@@ -962,12 +1044,18 @@
     ctx.restore();
   };
 
+  A._grads = {};
   A.background = function (ctx, stage, camX) {
     var W = G.cfg.W, H = G.cfg.H, pal = stage.palette;
-    var g = ctx.createLinearGradient(0, 0, 0, H);
-    g.addColorStop(0, pal.sky1);
-    g.addColorStop(0.62, pal.sky2);
-    g.addColorStop(1, pal.sky2);
+    var key = 'bg' + stage.id;
+    var g = A._grads[key];
+    if (!g) {
+      g = ctx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, pal.sky1);
+      g.addColorStop(0.62, pal.sky2);
+      g.addColorStop(1, pal.sky2);
+      A._grads[key] = g;
+    }
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, W, H);
 
@@ -999,9 +1087,14 @@
   A.ground = function (ctx, stage, camX) {
     var W = G.cfg.W, H = G.cfg.H, pal = stage.palette;
     var gy = A.groundY(stage);
-    var g = ctx.createLinearGradient(0, gy, 0, H);
-    g.addColorStop(0, pal.ground);
-    g.addColorStop(1, pal.ground2);
+    var key = 'gd' + stage.id;
+    var g = A._grads[key];
+    if (!g) {
+      g = ctx.createLinearGradient(0, gy, 0, H);
+      g.addColorStop(0, pal.ground);
+      g.addColorStop(1, pal.ground2);
+      A._grads[key] = g;
+    }
     ctx.fillStyle = g;
     ctx.fillRect(0, gy, W, H - gy);
     ctx.fillStyle = A.rgba(pal.glow, 0.35);
@@ -1207,4 +1300,23 @@
     }
     ctx.restore();
   };
+
+  /* Pré-aquece TODOS os brilhos usados em jogo no carregamento, para que
+     nenhum canvas/gradiente seja criado durante o requestAnimationFrame. */
+  A.warmGlows = function () {
+    var cols = ['#ffffff', '#e8e2d0', '#e8c46a', '#ffd75e', '#ffb347', '#ff8a3d',
+      '#ff4a4a', '#ff4a6a', '#ff6a6a', '#ff5a5a', '#7fe08a', '#6ef2b0', '#7fd0ff', '#5fa8ff',
+      '#4aa8ff', '#8f7bff', '#c06bff', '#9acb62', '#d8d0ff', '#cfc7b2', '#b9b2a2',
+      '#ff7a3d', '#cfd6e8', '#ff3d6e', '#ff5f9e', '#b8323c',
+      'rgba(143,123,255,.6)', 'rgba(232,196,106,.5)', 'rgba(232,196,106,.6)',
+      'rgba(232,196,106,.8)', 'rgba(184,50,60,.7)'];
+    var i, k;
+    for (k in G.ELEMENTS) if (G.ELEMENTS[k] && G.ELEMENTS[k].color) cols.push(G.ELEMENTS[k].color);
+    for (k in G.WEAPONS) if (G.WEAPONS[k].color) cols.push(G.WEAPONS[k].color);
+    for (k in G.RARITY) if (G.RARITY[k].color) cols.push(G.RARITY[k].color);
+    for (k in G.BOSSES) if (G.BOSSES[k].palette && G.BOSSES[k].palette.glow) cols.push(G.BOSSES[k].palette.glow);
+    for (k in A.PAL) if (A.PAL[k].glow) cols.push(A.PAL[k].glow);
+    for (i = 0; i < cols.length; i++) A._glowSprite(cols[i]);
+  };
+  A.warmGlows();
 })();

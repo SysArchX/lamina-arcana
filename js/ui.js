@@ -1,7 +1,7 @@
 /* LÂMINA ARCANA — interface (menus, HUD, loja) */
 (function () {
   'use strict';
-  var G = window.G, A = G.art;
+  var G = window.G, A = G.art, S = G.sprites;
   var W = 960, H = 540;
   var UI = G.ui = {};
   var TAU = Math.PI * 2;
@@ -31,11 +31,9 @@
   }
 
   function txtGlow(ctx, s, x, y, size, color, glow, align) {
-    ctx.save();
-    ctx.shadowColor = glow || color;
-    ctx.shadowBlur = 18;
+    /* sem shadowBlur: o brilho é um sprite cacheado */
+    A.glow(ctx, x, y - size * 0.32, size * 1.5, glow || color, 0.22);
     txt(ctx, s, x, y, size, color, align, true, 700);
-    ctx.restore();
   }
 
   function panel(ctx, x, y, w, h, opt) {
@@ -73,15 +71,13 @@
     return false;
   }
 
+  var _btnRect = { x: 0, y: 0, w: 0, h: 0 };
   UI.button = function (ctx, o) {
-    var r = { x: o.x, y: o.y, w: o.w, h: o.h };
-    var hot = over(r) && !o.disabled;
+    _btnRect.x = o.x; _btnRect.y = o.y; _btnRect.w = o.w; _btnRect.h = o.h;
+    var hot = over(_btnRect) && !o.disabled;
     ctx.save();
     ctx.globalAlpha = o.disabled ? 0.4 : 1;
-    var g = ctx.createLinearGradient(o.x, o.y, o.x, o.y + o.h);
-    if (hot) { g.addColorStop(0, 'rgba(232,196,106,.30)'); g.addColorStop(1, 'rgba(232,196,106,.10)'); }
-    else { g.addColorStop(0, 'rgba(28,22,42,.92)'); g.addColorStop(1, 'rgba(14,10,24,.92)'); }
-    ctx.fillStyle = g;
+    ctx.fillStyle = hot ? 'rgba(232,196,106,.22)' : 'rgba(20,16,32,.92)';
     ctx.strokeStyle = hot ? 'rgba(232,196,106,.95)' : 'rgba(232,196,106,.4)';
     ctx.lineWidth = hot ? 2.4 : 1.6;
     A.rr(ctx, o.x, o.y, o.w, o.h, 8);
@@ -92,16 +88,13 @@
     if (o.sub) txt(ctx, o.sub, o.x + o.w / 2, o.y + o.h * 0.76, 11, 'rgba(232,226,208,.55)', 'center', false, 400);
     ctx.restore();
 
-    if (hot && clicked(r) && !o.disabled) { if (o.onClick) o.onClick(); return true; }
+    if (hot && clicked(_btnRect) && !o.disabled) { if (o.onClick) o.onClick(); return true; }
     return false;
   };
 
   function closeScreen(ctx) {
     /* vinheta */
-    var v = ctx.createRadialGradient(W / 2, H / 2, H * 0.25, W / 2, H / 2, H * 0.85);
-    v.addColorStop(0, 'rgba(0,0,0,0)');
-    v.addColorStop(1, 'rgba(0,0,0,.75)');
-    ctx.fillStyle = v;
+    ctx.fillStyle = 'rgba(0,0,0,.55)';
     ctx.fillRect(0, 0, W, H);
   }
 
@@ -113,26 +106,16 @@
     for (var x = 0; x < W + 200; x += 210) {
       A.prop(ctx, x + 60 - ((t * 16) % 210), st.groundY, 'tombstone', x);
     }
-    var v = ctx.createLinearGradient(0, 0, 0, H);
-    v.addColorStop(0, 'rgba(6,5,12,.72)');
-    v.addColorStop(0.5, 'rgba(6,5,12,.34)');
-    v.addColorStop(1, 'rgba(6,5,12,.9)');
-    ctx.fillStyle = v; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = 'rgba(6,5,12,.62)'; ctx.fillRect(0, 0, W, H);
 
     var titleY = 112 + Math.sin(t * 1.4) * 3;
-    ctx.save();
-    ctx.shadowColor = 'rgba(143,123,255,.85)';
-    ctx.shadowBlur = 40;
+    A.glow(ctx, W / 2, titleY - 22, 220, '#8f7bff', 0.20);
     txt(ctx, 'LÂMINA', W / 2, titleY, 74, GOLD, 'center', true, 700);
-    ctx.restore();
-    ctx.save();
-    ctx.shadowColor = 'rgba(184,50,60,.8)';
-    ctx.shadowBlur = 30;
+    A.glow(ctx, W / 2, titleY + 34, 170, '#b8323c', 0.16);
     txt(ctx, 'ARCANA', W / 2, titleY + 60, 58, '#d8cbb0', 'center', true, 700);
-    ctx.restore();
     txt(ctx, 'O SELO DO ABISMO', W / 2, titleY + 88, 12, 'rgba(232,226,208,.6)', 'center', true, 400);
 
-    var save = G.store.read();
+    var save = UI._save;
     var hasSave = !!(save && save.player);
     var saveLabel = 'nenhum save encontrado';
     if (hasSave) {
@@ -140,14 +123,14 @@
       saveLabel = cls.name + ' · nível ' + (save.player.level || 1);
     }
 
-    var bw = 300, bx = W / 2 - bw / 2, by = 226;
+    var bw = 300, bx = W / 2 - bw / 2, by = 208;
 
     UI.button(ctx, {
-      x: bx, y: by, w: bw, h: 56, label: 'INICIAR', size: 21, sub: 'nova jornada',
+      x: bx, y: by, w: bw, h: 54, label: 'INICIAR', size: 21, sub: 'nova jornada',
       onClick: function () { UI.screen = 'select'; G.audio.resume(); }
     });
     UI.button(ctx, {
-      x: bx, y: by + 64, w: bw, h: 48, label: 'CONTINUAR', size: 16, disabled: !hasSave, sub: saveLabel,
+      x: bx, y: by + 60, w: bw, h: 46, label: 'CONTINUAR', size: 16, disabled: !hasSave, sub: saveLabel,
       onClick: function () {
         var s = G.store.read();
         if (!s || !s.player) return;
@@ -156,16 +139,41 @@
       }
     });
     UI.button(ctx, {
-      x: bx, y: by + 120, w: bw, h: 50, label: 'O LIVRO DO SELO', size: 15,
-      sub: 'a história completa · 13 capítulos de páginas viráveis',
+      x: bx, y: by + 112, w: bw, h: 42, label: 'INVENTÁRIO E BUILD', size: 13,
+      disabled: !hasSave, sub: 'armas, armaduras, anéis e sinergia',
+      onClick: function () {
+        var s = G.store.read();
+        if (!s || !s.player) return;
+        G.game.newRun(s.player.cls || 'guerreiro', s);
+        G.game.paused = true;
+        UI.invFrom = 'title'; UI.bagTab = 'weapon'; UI.bagPage = 0;
+        UI.screen = 'inventory';
+      }
+    });
+    UI.button(ctx, {
+      x: bx, y: by + 162, w: bw, h: 46, label: 'O LIVRO DO SELO', size: 14,
+      sub: '13 capítulos de páginas viráveis',
       onClick: function () { UI.bookPage = 0; UI.bookIndex = false; UI.bookFlip = 0; UI.screen = 'book'; }
     });
     UI.button(ctx, {
-      x: bx, y: by + 180, w: 145, h: 38, label: 'CONFIGURAÇÕES', size: 10,
+      x: bx, y: by + 216, w: bw, h: 38, label: 'MAPA DAS FASES', size: 12,
+      disabled: !hasSave,
+      sub: 'volte para fases já desbloqueadas',
+      onClick: function () {
+        var s = G.store.read();
+        if (!s || !s.player) return;
+        G.game.newRun(s.player.cls || 'guerreiro', s);
+        G.game.paused = true;
+        UI._mapFrom = 'title';
+        UI.screen = 'map';
+      }
+    });
+    UI.button(ctx, {
+      x: bx, y: by + 262, w: 145, h: 38, label: 'CONFIGURAÇÕES', size: 10,
       onClick: function () { UI.confirmClear = false; UI.settingsMsgT = 0; UI.screen = 'settings'; }
     });
     UI.button(ctx, {
-      x: bx + 155, y: by + 180, w: 145, h: 38, label: 'COMO JOGAR', size: 11,
+      x: bx + 155, y: by + 262, w: 145, h: 38, label: 'COMO JOGAR', size: 11,
       onClick: function () { UI.screen = 'help'; }
     });
     UI.button(ctx, {
@@ -173,7 +181,7 @@
       onClick: function () { UI.screen = 'credits'; }
     });
 
-    txt(ctx, 'WASD / setas · ESPAÇO pula · J golpe · K magia · L esquiva', W / 2, H - 20, 11,
+    txt(ctx, 'WASD / setas · ESPAÇO pula · J arremessa · K habilidade · I inventário', W / 2, H - 20, 11,
       'rgba(232,226,208,.4)', 'center', false, 400);
   }
 
@@ -186,11 +194,12 @@
       cls: clsId, weapon: G.WEAPONS[cls.weapon], invuln: 0
     };
     A.glow(ctx, x, y - 44, 60, cls.palette.glow, 0.18);
+    var pal = A.playerPalette(clsId, cls.armor);
     A.humanoid(ctx, fake, {
-      h: 96, pal: cls.palette,
+      h: 96, pal: pal,
       weapon: G.WEAPONS[cls.weapon],
       head: clsId === 'guerreiro' ? 'helmet' : (clsId === 'mago' ? 'wizard' : 'hood'),
-      cape: clsId !== 'guerreiro', capeColor: cls.palette.cloth2
+      cape: true, capeColor: pal.cape, bulky: clsId === 'guerreiro'
     });
   }
 
@@ -210,10 +219,7 @@
       var hot = over(r);
 
       ctx.save();
-      var g = ctx.createLinearGradient(cx, cy, cx, cy + ch);
-      g.addColorStop(0, hot ? 'rgba(40,32,62,.96)' : 'rgba(16,12,26,.92)');
-      g.addColorStop(1, 'rgba(8,6,14,.96)');
-      ctx.fillStyle = g;
+      ctx.fillStyle = hot ? 'rgba(36,29,56,.96)' : 'rgba(14,11,24,.94)';
       ctx.strokeStyle = hot ? cls.palette.glow : 'rgba(232,196,106,.28)';
       ctx.lineWidth = hot ? 2.6 : 1.5;
       A.rr(ctx, cx, cy, cw, ch, 14);
@@ -773,13 +779,13 @@
     txtGlow(ctx, 'COMO JOGAR', W / 2, 118, 30, GOLD, 'rgba(232,196,106,.6)', 'center');
 
     var lines = [
-      ['MOVER', 'A / D  ou  ← →'],
-      ['PULAR', 'ESPAÇO, W ou Z   (o Ladino pula 2x)'],
-      ['GOLPE', 'J ou X   (segure para combos de 3)'],
-      ['MAGIA', 'K ou C   (custa mana)'],
-      ['ESQUIVA', 'L ou SHIFT   (invencível por instantes)'],
+      ['MOVER', 'A / D  ou  ← →   (no celular, deslize entre ◀ e ▶)'],
+      ['PULAR', 'ESPAÇO, W ou Z   (pulo duplo com anel)'],
+      ['ARREMESSAR', 'J ou X   (segure para carregar o arremesso)'],
+      ['HABILIDADE', 'K ou C   (custa mana)'],
+      ['ESQUIVA', 'L ou SHIFT'],
       ['POÇÕES', '1 = vida      2 = mana'],
-      ['MOCHILA', 'I ou TAB'],
+      ['INVENTÁRIO', 'I ou TAB'],
       ['PAUSA', 'ESC ou P']
     ];
     for (var i = 0; i < lines.length; i++) {
@@ -788,8 +794,9 @@
       txt(ctx, lines[i][1], 330, y, 14, 'rgba(232,226,208,.78)', 'left', false, 400);
     }
 
-    txt(ctx, 'Saque moedas, abra baús e derrote hordas para subir de nível.', W / 2, 452, 13, 'rgba(232,226,208,.6)', 'center', false, 400);
-    txt(ctx, 'Ao fim de cada fase, um chefe guarda o portal.', W / 2, 474, 13, 'rgba(232,226,208,.6)', 'center', false, 400);
+    txt(ctx, 'Explore andares, escadas e salas secretas atrás de paredes falsas.', W / 2, 440, 12, 'rgba(232,226,208,.6)', 'center', false, 400);
+    txt(ctx, 'Chaves abrem portas. Martelos e machados quebram caixas reforçadas.', W / 2, 460, 12, 'rgba(232,226,208,.6)', 'center', false, 400);
+    txt(ctx, 'Chefes só nas fases 5 e 10. Ao fim, as estrelas medem abates, segredos e dano.', W / 2, 480, 12, 'rgba(232,226,208,.6)', 'center', false, 400);
 
     UI.button(ctx, { x: W / 2 - 90, y: H - 74, w: 180, h: 40, label: 'VOLTAR', size: 14, onClick: function () { UI.screen = 'title'; } });
   }
@@ -801,363 +808,622 @@
     txtGlow(ctx, 'CRÉDITOS', W / 2, 148, 32, GOLD, 'rgba(232,196,106,.6)', 'center');
     txt(ctx, 'LÂMINA ARCANA', W / 2, 208, 20, INK, 'center', true);
     txt(ctx, 'RPG de ação com arte 100% procedural', W / 2, 234, 13, 'rgba(232,226,208,.6)', 'center', false, 400);
-    txt(ctx, 'sprites, animações, cenários, áudio e efeitos gerados em tempo real', W / 2, 256, 13, 'rgba(232,226,208,.6)', 'center', false, 400);
+    txt(ctx, 'sprites pré-renderizados, cenários e áudio dinâmico procedural', W / 2, 256, 13, 'rgba(232,226,208,.6)', 'center', false, 400);
+    txt(ctx, 'trilha em camadas que muda de exploração para combate e chefe', W / 2, 278, 11, 'rgba(232,226,208,.45)', 'center', false, 400);
     txt(ctx, 'inspirado nos clássicos beat\'em up de fantasia', W / 2, 300, 12, 'rgba(232,226,208,.42)', 'center', false, 400);
     txt(ctx, 'feito com HTML5 Canvas + WebAudio', W / 2, 322, 12, 'rgba(232,226,208,.42)', 'center', false, 400);
     UI.button(ctx, { x: W / 2 - 90, y: H - 92, w: 180, h: 40, label: 'VOLTAR', size: 14, onClick: function () { UI.screen = 'title'; } });
   }
 
   /* ---------------- HUD ---------------- */
-  function drawBar(ctx, x, y, w, h, val, max, c1, c2, back) {
-    ctx.fillStyle = back || 'rgba(0,0,0,.55)';
-    A.rr(ctx, x, y, w, h, 4); ctx.fill();
-    var pct = G.clamp(val / Math.max(1, max), 0, 1);
+  /* ---------------- HUD ---------------- */
+  UI.bagTab = 'weapon';
+  UI.bagPage = 0;
+  UI.shopPage = 0;
+  UI.invFrom = 'play';
+  UI.msg = '';
+  UI.msgT = 0;
+
+  function bar(ctx, x, y, w, h, v, max, c1, c2, back) {
+    ctx.fillStyle = back || 'rgba(0,0,0,.58)';
+    A.rr(ctx, x, y, w, h, 3); ctx.fill();
+    var pct = G.clamp(v / Math.max(1, max), 0, 1);
     if (pct > 0) {
-      var g = ctx.createLinearGradient(x, y, x + w, y);
-      g.addColorStop(0, c1); g.addColorStop(1, c2 || c1);
-      ctx.fillStyle = g;
-      A.rr(ctx, x + 1, y + 1, (w - 2) * pct, h - 2, 3); ctx.fill();
+      ctx.fillStyle = c1;
+      A.rr(ctx, x + 1, y + 1, Math.max(0, (w - 2) * pct), h - 2, 2); ctx.fill();
+      if (c2) {
+        ctx.fillStyle = A.rgba(c2, 0.55);
+        A.rr(ctx, x + 1, y + 1, Math.max(0, (w - 2) * pct), Math.max(1, (h - 2) * 0.42), 2); ctx.fill();
+      }
     }
-    ctx.strokeStyle = 'rgba(232,196,106,.28)';
-    ctx.lineWidth = 1;
-    A.rr(ctx, x, y, w, h, 4); ctx.stroke();
+    ctx.strokeStyle = 'rgba(232,196,106,.26)'; ctx.lineWidth = 1;
+    A.rr(ctx, x, y, w, h, 3); ctx.stroke();
+  }
+
+  function starShape(ctx, cx, cy, r, fill, stroke) {
+    ctx.beginPath();
+    for (var i = 0; i < 10; i++) {
+      var a = -Math.PI / 2 + i * Math.PI / 5;
+      var rr = i % 2 === 0 ? r : r * 0.45;
+      var px = cx + Math.cos(a) * rr, py = cy + Math.sin(a) * rr;
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1.6; ctx.stroke(); }
+  }
+
+  function elChip(ctx, x, y, el) {
+    var c = G.elementColor(el);
+    ctx.fillStyle = c;
+    ctx.beginPath(); ctx.arc(x + 4, y, 4, 0, TAU); ctx.fill();
+    txt(ctx, G.elementLabel(el).toUpperCase(), x + 12, y + 4, 9, c, 'left', false, 700);
   }
 
   function drawHUD(ctx, run) {
     var p = run.player;
-    panel(ctx, 12, 12, 360, 104, { r: 8 });
+    var st = p.stats || G.GAME_stats(p);
+    var t = G.time || 0;
 
-    /* retrato */
+    /* vida, mana, xp */
+    panel(ctx, 12, 12, 372, 104, { r: 10, fill: 'rgba(8,6,14,.68)' });
     ctx.save();
-    ctx.fillStyle = 'rgba(0,0,0,.35)';
-    A.rr(ctx, 20, 20, 60, 60, 8); ctx.fill();
-    ctx.strokeStyle = 'rgba(232,196,106,.35)'; ctx.lineWidth = 1.5;
-    A.rr(ctx, 20, 20, 60, 60, 8); ctx.stroke();
-    ctx.beginPath(); ctx.rect(20, 20, 60, 60); ctx.clip();
-    var fake = { x: 26, y: 18, w: 48, h: 92, facing: 1, seed: 1, anim: 'idle', animT: G.time || 0, atkDur: 0.4, state: 'idle', cls: p.cls, weapon: p.weapon, invuln: 0 };
-    A.humanoid(ctx, fake, {
-      h: 90, pal: G.CLASSES[p.cls].palette, weapon: p.weapon,
-      head: p.cls === 'guerreiro' ? 'helmet' : (p.cls === 'mago' ? 'wizard' : 'hood'),
-      cape: p.cls !== 'guerreiro', capeColor: G.CLASSES[p.cls].palette.cloth2, shadow: false
-    });
+    ctx.beginPath(); ctx.arc(52, 56, 30, 0, TAU); ctx.clip();
+    ctx.fillStyle = 'rgba(30,24,44,.9)'; ctx.fillRect(20, 24, 64, 64);
+    S.drawPortrait(ctx, S.playerSheet(p), 20, 16, 64, 80, 'idle', t);
     ctx.restore();
+    ctx.strokeStyle = 'rgba(232,196,106,.5)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(52, 56, 30, 0, TAU); ctx.stroke();
 
-    txt(ctx, G.CLASSES[p.cls].name + '  Nv.' + p.level, 90, 34, 13, GOLD, 'left', false, 700);
-    drawBar(ctx, 90, 42, 252, 14, p.hp, p.maxHp, '#b8323c', '#ff5a5a');
-    txt(ctx, Math.ceil(p.hp) + '/' + p.maxHp, 216, 53, 10, '#fff', 'center', false, 700);
-    drawBar(ctx, 90, 62, 252, 12, p.mp, p.maxMp, '#3a5fd8', '#5fa8ff');
-    txt(ctx, Math.ceil(p.mp) + '/' + p.maxMp, 216, 72, 9, '#fff', 'center', false, 700);
-    drawBar(ctx, 90, 80, 252, 8, p.xp, p.xpNext, '#a88422', '#ffd75e');
-    txt(ctx, 'XP ' + p.xp + '/' + p.xpNext, 216, 87, 8, 'rgba(232,226,208,.7)', 'center', false, 400);
+    txt(ctx, G.CLASSES[p.cls].name, 92, 32, 13, GOLD, 'left', true);
+    txt(ctx, 'NV ' + p.level, 92, 48, 10, 'rgba(232,226,208,.66)');
+    if (st.synergy) txt(ctx, 'SINERGIA ' + G.elementLabel(st.synergyEl).toUpperCase(), 372 - 12, 32, 9, G.elementColor(st.synergyEl), 'right', false, 700);
 
-    txt(ctx, '♥ ' + p.potions, 26, 106, 12, '#ff6a8a', 'left', false, 700);
-    txt(ctx, '◆ ' + p.manaPotions, 74, 106, 12, '#5fa8ff', 'left', false, 700);
-    txt(ctx, '◈ ' + p.gold, 122, 106, 12, GOLD, 'left', false, 700);
+    bar(ctx, 92, 54, 278, 13, p.hp, p.maxHp, '#b8323c', '#ff5a5a');
+    txt(ctx, Math.ceil(p.hp) + '/' + p.maxHp, 231, 64, 10, '#fff', 'center', false, 700);
+    bar(ctx, 92, 70, 278, 10, p.mp, p.maxMp, '#3a5fd8', '#5fa8ff');
+    txt(ctx, Math.ceil(p.mp) + '/' + p.maxMp, 231, 79, 9, '#fff', 'center', false, 700);
+    bar(ctx, 92, 84, 278, 6, p.xp, p.xpNext, '#8f7bff', null);
 
-    /* arma equipada */
-    var wx = W - 260, wy = 12;
-    panel(ctx, wx, wy, 248, 52, { r: 8 });
-    txt(ctx, p.weapon.name, wx + 12, wy + 22, 12, (G.RARITY[p.weapon.rarity] || {}).color || INK, 'left', false, 700);
-    txt(ctx, 'DANO ' + Math.round(G.game.playerDamage()) + '  ·  ' + (G.RARITY[p.weapon.rarity] || {}).label, wx + 12, wy + 40, 10, 'rgba(232,226,208,.55)', 'left', false, 400);
+    var keys = 0;
+    for (var k in p.keysHeld) keys += p.keysHeld[k];
+    txt(ctx, 'CHAVES ' + keys, 24, 104, 10, keys ? GOLD : 'rgba(232,226,208,.45)', 'left', false, 700);
 
-    /* fase */
-    txt(ctx, run.stage.id + ' · ' + run.stage.name, W / 2, 28, 12, 'rgba(232,226,208,.7)', 'center', false, 700);
-
-    /* boss bar */
-    if (run.boss && !run.boss.dead) {
-      var b = run.boss;
-      var bw = 420, bx = W / 2 - bw / 2, by = 44;
-      txt(ctx, b.name, W / 2, by - 4, 11, '#ff8a8a', 'center', false, 700);
-      drawBar(ctx, bx, by, bw, 12, b.hp, b.maxHp, '#5a1020', '#ff4a4a');
+    /* ouro / fase / estrelas */
+    panel(ctx, W - 246, 12, 234, 104, { r: 10, fill: 'rgba(8,6,14,.68)' });
+    txt(ctx, 'OURO', W - 230, 32, 9, 'rgba(232,226,208,.5)');
+    txt(ctx, '' + p.gold, W - 230, 52, 20, GOLD, 'left', true);
+    txt(ctx, 'ABATES ' + run.kills, W - 32, 32, 9, 'rgba(232,226,208,.5)', 'right');
+    txt(ctx, 'SEGREDOS ' + run.secretsFound + '/' + run.totalSecrets, W - 32, 48, 9, 'rgba(232,226,208,.5)', 'right');
+    txt(ctx, run.stage.id + '. ' + run.stage.name, W - 32, 66, 9, 'rgba(232,226,208,.7)', 'right', false, 700);
+    var got = (run.starsMap && run.starsMap[run.stage.id]) || 0;
+    for (var s = 0; s < 3; s++) {
+      starShape(ctx, W - 200 + s * 22, 84, 9, s < got ? GOLD : 'rgba(255,255,255,.10)', 'rgba(232,196,106,.35)');
     }
+    txt(ctx, 'ESTRELAS', W - 32, 88, 8, 'rgba(232,226,208,.4)', 'right');
 
-    /* toast */
-    if (run.toastT > 0) {
-      var ta = G.clamp(run.toastT / 0.35, 0, 1);
-      ctx.save();
-      ctx.globalAlpha = Math.min(1, ta);
-      txtGlow(ctx, run.toast, W / 2, 150, 30, GOLD, 'rgba(232,196,106,.6)', 'center');
-      if (run.toast2) txt(ctx, run.toast2, W / 2, 176, 13, 'rgba(232,226,208,.7)', 'center', false, 400);
-      ctx.restore();
-    }
-
-    /* dica de interação */
-    var nearChest = false;
-    for (var i = 0; i < run.chests.length; i++) {
-      var c = run.chests[i];
-      if (!c.opened && G.aabb(p, c)) { nearChest = true; break; }
-    }
-    var nearPortal = false;
-    for (var j = 0; j < run.portals.length; j++) {
-      if (G.aabb(p, run.portals[j])) { nearPortal = true; break; }
-    }
-    if (nearChest) txt(ctx, 'E para abrir baú', W / 2, H - 86, 13, 'rgba(232,226,208,.8)', 'center', false, 400);
-    if (nearPortal) txt(ctx, 'Entre no portal para avançar', W / 2, H - 86, 13, 'rgba(232,226,208,.85)', 'center', false, 700);
-  }
-
-  /* ---------------- pausa ---------------- */
-  function drawPause(ctx, run) {
-    ctx.fillStyle = 'rgba(6,5,12,.62)';
-    ctx.fillRect(0, 0, W, H);
-    panel(ctx, W / 2 - 180, H / 2 - 170, 360, 340);
-    txtGlow(ctx, 'PAUSADO', W / 2, H / 2 - 118, 32, GOLD, 'rgba(232,196,106,.5)', 'center');
-    var bx = W / 2 - 120, by = H / 2 - 72;
-    UI.button(ctx, { x: bx, y: by, w: 240, h: 44, label: 'CONTINUAR', onClick: function () { G.game.paused = false; } });
-    UI.button(ctx, { x: bx, y: by + 54, w: 240, h: 44, label: 'MOCHILA', onClick: function () { UI.screen = 'inventory'; G.game.paused = false; } });
-    UI.button(ctx, { x: bx, y: by + 108, w: 240, h: 44, label: G.audio.musicOn ? 'MÚSICA: ON' : 'MÚSICA: OFF', size: 14, onClick: function () { G.audio.setMusic(!G.audio.musicOn); } });
-    UI.button(ctx, { x: bx, y: by + 162, w: 240, h: 44, label: G.audio.sfxOn ? 'SFX: ON' : 'SFX: OFF', size: 14, onClick: function () { G.audio.setSfx(!G.audio.sfxOn); } });
-    UI.button(ctx, { x: bx, y: by + 216, w: 240, h: 44, label: 'MENU PRINCIPAL', size: 14, onClick: function () { G.game.run = null; G.game.paused = false; UI.screen = 'title'; G.audio.music('menu'); } });
-  }
-
-  /* ---------------- HUD ---------------- */
-  function bar(ctx, x, y, w, h, v, max, col, bg) {
-    v = G.clamp(v, 0, max);
-    ctx.fillStyle = bg || 'rgba(0,0,0,.55)';
-    A.rr(ctx, x, y, w, h, 4); ctx.fill();
-    if (max > 0) {
-      ctx.fillStyle = col;
-      A.rr(ctx, x, y, w * (v / max), h, 4); ctx.fill();
-    }
-    ctx.strokeStyle = 'rgba(232,226,208,.2)';
-    ctx.lineWidth = 1;
-    A.rr(ctx, x, y, w, h, 4); ctx.stroke();
-  }
-
-  function drawHUD(ctx, run) {
-    var p = run.player, stage = run.stage;
-    panel(ctx, 14, 12, 330, 96, { r: 10, fill: 'rgba(8,6,14,.62)' });
-
-    /* retrato */
-    ctx.save();
-    ctx.beginPath(); ctx.arc(52, 54, 28, 0, TAU); ctx.clip();
-    ctx.fillStyle = 'rgba(30,24,44,.9)'; ctx.fillRect(24, 26, 56, 56);
-    var face = { x: 28, y: 20, w: 48, h: 70, facing: 1, seed: 1, anim: 'idle', animT: G.time || 0, atkDur: 0.4, cls: p.cls, weapon: p.weapon, invuln: 0 };
-    A.humanoid(ctx, face, {
-      h: 70, pal: G.CLASSES[p.cls].palette, weapon: null,
-      head: p.cls === 'guerreiro' ? 'helmet' : (p.cls === 'mago' ? 'wizard' : 'hood'),
-      cape: false
-    });
-    ctx.restore();
-    ctx.strokeStyle = 'rgba(232,196,106,.45)'; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.arc(52, 54, 28, 0, TAU); ctx.stroke();
-
-    txt(ctx, G.CLASSES[p.cls].name, 90, 34, 13, GOLD, 'left', true);
-    txt(ctx, 'NV ' + p.level, 90, 50, 11, 'rgba(232,226,208,.7)');
-
-    bar(ctx, 90, 56, 236, 12, p.hp, p.maxHp, '#b8323c');
-    txt(ctx, Math.ceil(p.hp) + '/' + p.maxHp, 208, 66, 10, '#fff', 'center', false, 700);
-
-    bar(ctx, 90, 72, 236, 10, p.mp, p.maxMp, '#4a7fd8');
-    txt(ctx, Math.ceil(p.mp) + '/' + p.maxMp, 208, 81, 9, '#fff', 'center', false, 700);
-
-    bar(ctx, 90, 86, 236, 7, p.xp, p.xpNext, '#8f7bff');
-    txt(ctx, 'XP ' + p.xp + '/' + p.xpNext, 208, 93, 8, '#d8d0ff', 'center', false, 400);
-
-    /* ouro / fase */
-    panel(ctx, W - 214, 12, 200, 60, { r: 10, fill: 'rgba(8,6,14,.62)' });
-    txt(ctx, 'OURO', W - 196, 34, 10, 'rgba(232,226,208,.55)');
-    txt(ctx, '' + p.gold, W - 196, 54, 20, GOLD, 'left', true);
-    txt(ctx, stage.id + '. ' + stage.name, W - 30, 34, 10, 'rgba(232,226,208,.55)', 'right');
-    txt(ctx, 'Kills ' + (p.kills || 0), W - 30, 54, 12, 'rgba(232,226,208,.7)', 'right');
-
-    /* arma + poções */
-    panel(ctx, 14, H - 74, 300, 60, { r: 10, fill: 'rgba(8,6,14,.58)' });
-    var w = p.weapon;
-    txt(ctx, w.name, 26, H - 50, 12, (G.RARITY[w.rarity] || {}).color || INK, 'left', false, 700);
-    txt(ctx, 'DMG ' + w.dmg + '  SPD ' + w.cd.toFixed(2) + 's', 26, H - 34, 10, 'rgba(232,226,208,.55)');
-    txt(ctx, '1:Vida ' + p.potions + '  2:Mana ' + p.manaPotions, 26, H - 20, 10, 'rgba(232,226,208,.6)');
-
-    /* habilidade */
+    /* arma / build / poções */
+    var bx = W / 2 - 232, by = H - 66;
+    panel(ctx, bx, by, 464, 54, { r: 10, fill: 'rgba(8,6,14,.64)' });
+    txt(ctx, p.weapon.name, bx + 14, by + 20, 12, (G.RARITY[p.weapon.rarity] || {}).color || INK, 'left', false, 700);
+    txt(ctx, 'DANO ' + G.game.playerDamage() + '  ·  DEF ' + Math.round(st.def) + '  ·  VEL ' + Math.round(st.speed), bx + 14, by + 38, 9, 'rgba(232,226,208,.55)');
+    txt(ctx, '❤ ' + p.potions + '   ◆ ' + p.manaPotions, bx + 300, by + 20, 12, '#ff8a9a', 'left', false, 700);
     var cls = G.CLASSES[p.cls];
-    var cd = p.skillCd;
-    panel(ctx, W - 136, H - 76, 122, 62, { r: 10, fill: 'rgba(8,6,14,.58)' });
-    txt(ctx, cls.skillName, W - 75, H - 54, 10, ARC, 'center', false, 700);
-    if (cd > 0) {
-      txt(ctx, cd.toFixed(1) + 's', W - 75, H - 34, 16, '#ff8888', 'center', true);
-    } else if (p.mp < cls.skillCost) {
-      txt(ctx, 'SEM MANA', W - 75, H - 36, 11, '#5fa8ff', 'center', false, 700);
-    } else {
-      txt(ctx, 'K PRONTO', W - 75, H - 36, 12, '#7fe08a', 'center', false, 700);
+    if (p.skillCd > 0) txt(ctx, cls.skillName + '  ' + p.skillCd.toFixed(1) + 's', bx + 300, by + 40, 9, '#ff9a9a', 'left', false, 700);
+    else if (p.mp < cls.skillCost) txt(ctx, cls.skillName + '  SEM MANA', bx + 300, by + 40, 9, '#5fa8ff', 'left', false, 700);
+    else txt(ctx, cls.skillName + '  PRONTA', bx + 300, by + 40, 9, '#7fe08a', 'left', false, 700);
+
+    if (p.charge > 0.15 && !p.dead) {
+      var cw = 440, cx = W / 2 - cw / 2;
+      ctx.fillStyle = 'rgba(0,0,0,.6)';
+      A.rr(ctx, cx, by - 12, cw, 7, 3); ctx.fill();
+      ctx.fillStyle = p.charge >= 0.55 ? '#ffd75e' : '#8f7bff';
+      A.rr(ctx, cx, by - 12, cw * G.clamp(p.charge / 1.25, 0, 1), 7, 3); ctx.fill();
+      if (p.charge >= 0.55) txt(ctx, 'CARREGADO', cx + cw, by - 18, 8, GOLD, 'right', false, 700);
     }
 
-    /* boss bar */
+    /* chefe */
     if (run.boss && !run.boss.dead) {
-      var b = run.boss;
-      var bw2 = 520, bx2 = (W - bw2) / 2, by2 = 18;
-      txt(ctx, b.name, W / 2, by2 - 2, 13, '#ff7a7a', 'center', true, 700);
-      bar(ctx, bx2, by2 + 4, bw2, 14, b.hp, b.maxHp, '#8c1f2c', 'rgba(0,0,0,.65)');
-      txt(ctx, Math.ceil(b.hp) + ' / ' + b.maxHp, W / 2, by2 + 15, 10, '#fff', 'center', false, 700);
+      var b = run.boss, bw = 560, bxx = W / 2 - bw / 2, byy = 132;
+      txt(ctx, b.name, W / 2, byy - 6, 12, '#ff8a8a', 'center', true, 700);
+      bar(ctx, bxx, byy, bw, 14, b.hp, b.maxHp, '#8c1f2c', '#ff4a4a');
     }
 
-    /* toast */
+    /* avisos */
     if (run.toastT > 0 && run.toast) {
-      var ta = G.clamp(run.toastT, 0, 1);
-      ctx.globalAlpha = ta;
-      txtGlow(ctx, run.toast, W / 2, H * 0.32, 30, GOLD, 'rgba(143,123,255,.6)', 'center');
-      if (run.toast2) txt(ctx, run.toast2, W / 2, H * 0.32 + 28, 14, 'rgba(232,226,208,.72)', 'center');
+      var a = G.clamp(run.toastT, 0, 1);
+      ctx.globalAlpha = a;
+      txtGlow(ctx, run.toast, W / 2, H * 0.30, 26, GOLD, 'rgba(143,123,255,.6)', 'center');
+      if (run.toast2) txt(ctx, run.toast2, W / 2, H * 0.30 + 24, 12, 'rgba(232,226,208,.72)', 'center');
       ctx.globalAlpha = 1;
     }
   }
 
-  /* ---------------- pause / bag ---------------- */
-  function drawPause(ctx, run) {
-    ctx.fillStyle = 'rgba(4,3,8,.62)';
-    ctx.fillRect(0, 0, W, H);
-    panel(ctx, W / 2 - 170, H / 2 - 160, 340, 320);
-    txtGlow(ctx, 'PAUSADO', W / 2, H / 2 - 108, 34, GOLD, 'rgba(232,196,106,.5)', 'center');
+  /* fallback caso a UI seja desenhada antes do motor calcular */
+  G.GAME_stats = function (p) { return p.stats || { def: 0, speed: p.speed || 200, jump: 700, crit: 0.05 }; };
 
-    UI.button(ctx, { x: W / 2 - 110, y: H / 2 - 72, w: 220, h: 44, label: 'CONTINUAR', size: 16, onClick: function () { G.game.paused = false; } });
-    UI.button(ctx, { x: W / 2 - 110, y: H / 2 - 18, w: 220, h: 44, label: 'MOCHILA', size: 16, onClick: function () { UI.screen = 'bag'; G.game.paused = false; } });
+  /* ---------------- pausa ---------------- */
+  function drawPause(ctx, run) {
+    ctx.fillStyle = 'rgba(4,3,8,.66)';
+    ctx.fillRect(0, 0, W, H);
+    panel(ctx, W / 2 - 190, H / 2 - 190, 380, 370);
+    txtGlow(ctx, 'PAUSADO', W / 2, H / 2 - 140, 34, GOLD, 'rgba(232,196,106,.5)', 'center');
     UI.button(ctx, {
-      x: W / 2 - 110, y: H / 2 + 36, w: 220, h: 44, label: G.audio.musicOn ? 'MÚSICA: ON' : 'MÚSICA: OFF', size: 14,
+      x: W / 2 - 120, y: H / 2 - 100, w: 240, h: 44, label: 'CONTINUAR', size: 16,
+      onClick: function () { G.game.paused = false; }
+    });
+    UI.button(ctx, {
+      x: W / 2 - 120, y: H / 2 - 48, w: 240, h: 44, label: 'INVENTÁRIO E BUILD', size: 13,
+      onClick: function () { UI.invFrom = 'play'; UI.bagTab = 'weapon'; UI.bagPage = 0; UI.screen = 'inventory'; G.game.paused = false; }
+    });
+    UI.button(ctx, {
+      x: W / 2 - 120, y: H / 2 + 4, w: 240, h: 44, label: 'MAPA DAS FASES', size: 13,
+      onClick: function () { UI._mapFrom = 'pause'; G.game.paused = false; UI.screen = 'map'; }
+    });
+    UI.button(ctx, {
+      x: W / 2 - 120, y: H / 2 + 56, w: 240, h: 44, label: G.audio.musicOn ? 'MÚSICA: ON' : 'MÚSICA: OFF', size: 13,
       onClick: function () { G.audio.setMusic(!G.audio.musicOn); }
     });
     UI.button(ctx, {
-      x: W / 2 - 110, y: H / 2 + 90, w: 220, h: 44, label: 'SALVAR E SAIR', size: 14,
+      x: W / 2 - 120, y: H / 2 + 108, w: 240, h: 44, label: 'SALVAR E SAIR', size: 13,
       onClick: function () { G.game.saveProgress(); G.game.paused = false; UI.screen = 'title'; G.audio.music('menu'); }
     });
   }
 
-  function drawBag(ctx, run) {
-    ctx.fillStyle = 'rgba(4,3,8,.72)'; ctx.fillRect(0, 0, W, H);
-    panel(ctx, 70, 46, W - 140, H - 92);
-    txtGlow(ctx, 'MOCHILA', W / 2, 92, 30, GOLD, 'rgba(232,196,106,.5)', 'center');
+  /* ---------------- inventário / build ---------------- */
+  function itemDef(kind, id) {
+    if (kind === 'weapon') return G.WEAPONS[id];
+    if (kind === 'armor') return G.ARMORS[id];
+    return G.RINGS[id];
+  }
+  function itemRarity(def) { return (G.RARITY[def.rarity] || {}).color || INK; }
 
-    var p = run.player;
-    txt(ctx, 'Ouro: ' + p.gold + '   Poções: ' + p.potions + ' vida / ' + p.manaPotions + ' mana', W / 2, 120, 13, 'rgba(232,226,208,.65)', 'center');
+  function slotCard(ctx, x, y, w, h, label, def, kind) {
+    ctx.fillStyle = def ? 'rgba(32,26,48,.92)' : 'rgba(16,13,26,.8)';
+    ctx.strokeStyle = def ? itemRarity(def) : 'rgba(232,196,106,.22)';
+    ctx.lineWidth = def ? 1.8 : 1.2;
+    A.rr(ctx, x, y, w, h, 8); ctx.fill(); ctx.stroke();
+    txt(ctx, label, x + 12, y + 18, 9, 'rgba(232,226,208,.45)', 'left', false, 400);
+    if (!def) {
+      txt(ctx, '— VAZIO —', x + 12, y + 42, 13, 'rgba(232,226,208,.3)', 'left', false, 700);
+      return;
+    }
+    txt(ctx, def.name, x + 12, y + 38, 12, itemRarity(def), 'left', false, 700);
+    var sub = '';
+    if (kind === 'weapon') sub = 'DANO ' + def.dmg + ' · ' + def.cd.toFixed(2) + 's · ' + (def.heavy ? 'PESADA' : def.style.toUpperCase());
+    else if (kind === 'armor') sub = 'DEF ' + (def.def || 0) + (def.speedMul ? ' · VEL ' + Math.round((def.speedMul - 1) * 100) + '%' : '');
+    else sub = def.desc || '';
+    txt(ctx, sub, x + 12, y + 55, 9, 'rgba(232,226,208,.55)');
+    if (def.element) elChip(ctx, x + w - 78, y + 16, def.element);
+  }
 
-    var bag = p.bag || [p.weaponId];
-    var cols = 4, bw = 170, bh = 74, gap = 18;
-    var startX = (W - (cols * bw + (cols - 1) * gap)) / 2;
-    for (var i = 0; i < bag.length; i++) {
-      var id = bag[i];
-      var def = G.WEAPONS[id];
-      if (!def) continue;
-      var col = i % cols, row = Math.floor(i / cols);
-      var bx = startX + col * (bw + gap);
-      var by = 150 + row * (bh + gap);
-      var eq = p.weaponId === id;
-      var r = { x: bx, y: by, w: bw, h: bh };
-      var hot = over(r);
-      ctx.fillStyle = eq ? 'rgba(232,196,106,.16)' : (hot ? 'rgba(60,48,90,.9)' : 'rgba(20,16,32,.9)');
-      ctx.strokeStyle = eq ? GOLD : (hot ? '#fff' : 'rgba(232,196,106,.25)');
-      ctx.lineWidth = eq ? 2.2 : 1.4;
-      A.rr(ctx, bx, by, bw, bh, 8); ctx.fill(); ctx.stroke();
-      txt(ctx, def.name, bx + 10, by + 24, 12, (G.RARITY[def.rarity] || {}).color || INK);
-      txt(ctx, 'DMG ' + def.dmg + '  ' + def.type, bx + 10, by + 42, 10, 'rgba(232,226,208,.55)');
-      if (eq) txt(ctx, 'EQUIPADA', bx + 10, by + 60, 10, GOLD, 'left', false, 700);
-      if (hot && clicked(r)) G.game.equipWeapon(id);
+  function statLine(ctx, x, y, label, value, col) {
+    txt(ctx, label, x, y, 9, 'rgba(232,226,208,.5)');
+    txt(ctx, value, x + 160, y, 11, col || INK, 'right', false, 700);
+  }
+
+  function drawInventory(ctx, run) {
+    var p = run.player, st = p.stats;
+    ctx.fillStyle = 'rgba(4,3,8,.82)'; ctx.fillRect(0, 0, W, H);
+    panel(ctx, 28, 22, W - 56, H - 44);
+    txtGlow(ctx, 'INVENTÁRIO E BUILD', W / 2, 58, 26, GOLD, 'rgba(232,196,106,.5)', 'center');
+    txt(ctx, 'tudo que você acha vai para a mochila. Equipe clicando nos itens.', W / 2, 78, 11, 'rgba(232,226,208,.55)', 'center');
+    txt(ctx, 'OURO ' + p.gold, W - 52, 58, 13, GOLD, 'right', false, 700);
+
+    /* retrato e atributos */
+    var lx = 48, ly = 98, lw = 268;
+    ctx.fillStyle = 'rgba(10,8,18,.6)';
+    A.rr(ctx, lx, ly, lw, 196, 10); ctx.fill();
+    ctx.strokeStyle = 'rgba(232,196,106,.2)'; ctx.lineWidth = 1; A.rr(ctx, lx, ly, lw, 196, 10); ctx.stroke();
+    S.drawPortrait(ctx, S.playerSheet(p), lx + 18, ly + 8, 96, 180, 'idle', G.time || 0);
+    txt(ctx, G.CLASSES[p.cls].name, lx + 124, ly + 30, 14, GOLD, 'left', true);
+    txt(ctx, 'NÍVEL ' + p.level, lx + 124, ly + 48, 10, 'rgba(232,226,208,.6)');
+    txt(ctx, 'XP ' + p.xp + '/' + p.xpNext, lx + 124, ly + 62, 9, 'rgba(232,226,208,.45)');
+    txt(ctx, 'VIDA ' + Math.ceil(p.hp) + '/' + p.maxHp, lx + 124, ly + 84, 10, '#ff8a9a');
+    txt(ctx, 'MANA ' + Math.ceil(p.mp) + '/' + p.maxMp, lx + 124, ly + 100, 10, '#7fb8ff');
+    txt(ctx, 'HABILIDADE', lx + 124, ly + 126, 9, 'rgba(232,226,208,.45)');
+    txt(ctx, G.CLASSES[p.cls].skillName, lx + 124, ly + 142, 11, G.CLASSES[p.cls].palette.glow, 'left', false, 700);
+
+    var sy = ly + 216;
+    statLine(ctx, lx, sy, 'DANO TOTAL', '' + G.game.playerDamage(), '#ffd75e');
+    statLine(ctx, lx, sy + 18, 'DEFESA', '' + Math.round(st.def), '#7fd0ff');
+    statLine(ctx, lx, sy + 36, 'VELOCIDADE', '' + Math.round(st.speed), '#9acb62');
+    statLine(ctx, lx, sy + 54, 'PULO', '' + Math.round(st.jump / 7), '#d8d0ff');
+    statLine(ctx, lx, sy + 72, 'CRÍTICO', Math.round(st.crit * 100) + '%', '#ff9a5a');
+    statLine(ctx, lx, sy + 90, 'PULO DUPLO', st.doubleJump ? 'SIM' : '—', st.doubleJump ? '#7fe08a' : 'rgba(232,226,208,.35)');
+    if (st.regenHp) statLine(ctx, lx, sy + 108, 'REGEN. VIDA', '+' + st.regenHp + '/s', '#7fe08a');
+
+    /* sinergia */
+    var sgx = lx, sgy = sy + 128, sgw = lw, sgh = 82;
+    var sc = st.synergy ? G.elementColor(st.synergyEl) : 'rgba(232,196,106,.22)';
+    ctx.fillStyle = st.synergy ? A.rgba(st.synergyEl === 'neutro' ? '#cfc7b2' : G.elementColor(st.synergyEl), 0.14) : 'rgba(12,10,22,.7)';
+    ctx.strokeStyle = sc; ctx.lineWidth = st.synergy ? 2 : 1;
+    A.rr(ctx, sgx, sgy, sgw, sgh, 8); ctx.fill(); ctx.stroke();
+    if (st.synergy) {
+      txt(ctx, 'SINERGIA COMPLETA', sgx + 12, sgy + 22, 12, G.elementColor(st.synergyEl), 'left', false, 700);
+      txt(ctx, G.elementLabel(st.synergyEl).toUpperCase() + ' · +75% DANO E DEFESA', sgx + 12, sgy + 40, 9, INK);
+      txt(ctx, st.immune ? 'IMUNE A ' + st.immune.toUpperCase() : 'AURA ELEMENTAL ATIVA', sgx + 12, sgy + 56, 9, 'rgba(232,226,208,.6)');
+      txt(ctx, 'Armadura + arma + anel do mesmo elemento.', sgx + 12, sgy + 72, 8, 'rgba(232,226,208,.45)');
+    } else {
+      txt(ctx, st.mixed ? 'ELEMENTOS MISTURADOS' : 'MONTE UMA SINERGIA', sgx + 12, sgy + 22, 12, st.mixed ? '#ff9a5a' : GOLD, 'left', false, 700);
+      txt(ctx, st.mixed ? '-6% de eficiência elemental' : 'Use armadura, arma e anel do MESMO elemento', sgx + 12, sgy + 40, 9, 'rgba(232,226,208,.55)');
+      txt(ctx, '+75% de dano e defesa + imunidade à armadilha do elemento', sgx + 12, sgy + 58, 8, 'rgba(232,226,208,.4)');
     }
 
-    UI.button(ctx, { x: W / 2 - 90, y: H - 90, w: 180, h: 40, label: 'FECHAR', size: 14, onClick: function () { UI.screen = 'play'; } });
+    /* slots equipados */
+    var sx = 336, sw = 274;
+    txt(ctx, 'EQUIPADO', sx, 96, 10, 'rgba(232,226,208,.5)');
+    slotCard(ctx, sx, 104, sw, 74, 'ARMADURA / CAPA', G.ARMORS[p.armorId], 'armor');
+    slotCard(ctx, sx, 186, sw, 74, 'ARMA ARREMESSÁVEL', G.WEAPONS[p.weaponId], 'weapon');
+    slotCard(ctx, sx, 268, sw, 74, 'ANEL / ACESSÓRIO', p.ringId ? G.RINGS[p.ringId] : null, 'ring');
+    if (p.ringId && UI.button(ctx, { x: sx, y: 348, w: sw, h: 28, label: 'REMOVER ANEL', size: 9, onClick: function () { G.game.equipRing(null); } })) { }
+
+    txt(ctx, 'ARMA: ' + G.WEAPONS[p.weaponId].name, sx, 396, 9, 'rgba(232,226,208,.5)');
+    txt(ctx, 'estilo ' + G.WEAPONS[p.weaponId].style + ' · ' + (G.WEAPONS[p.weaponId].heavy ? 'quebra reforçados' : 'não quebra reforçados'), sx, 412, 9, 'rgba(232,226,208,.38)');
+    elChip(ctx, sx, 430, G.WEAPONS[p.weaponId].element);
+
+    /* mochila */
+    var rx = 632, rw = 276;
+    var tabs = [['weapon', 'ARMAS'], ['armor', 'ARMADURAS'], ['ring', 'ANÉIS']];
+    for (var i = 0; i < tabs.length; i++) {
+      var tr = { x: rx + i * 92, y: 92, w: 88, h: 26 };
+      var on = UI.bagTab === tabs[i][0];
+      ctx.fillStyle = on ? 'rgba(232,196,106,.22)' : 'rgba(16,13,26,.9)';
+      ctx.strokeStyle = on ? GOLD : 'rgba(232,196,106,.25)';
+      ctx.lineWidth = on ? 2 : 1;
+      A.rr(ctx, tr.x, tr.y, tr.w, tr.h, 6); ctx.fill(); ctx.stroke();
+      txt(ctx, tabs[i][1], tr.x + tr.w / 2, tr.y + 17, 9, on ? '#fff4d0' : 'rgba(232,226,208,.6)', 'center', false, 700);
+      if (over(tr) && clicked(tr)) { UI.bagTab = tabs[i][0]; UI.bagPage = 0; }
+    }
+
+    var bag = UI.bagTab === 'weapon' ? p.bagWeapons : (UI.bagTab === 'armor' ? p.bagArmors : p.bagRings);
+    var perPage = 8, pages = Math.max(1, Math.ceil(bag.length / perPage));
+    UI.bagPage = G.clamp(UI.bagPage, 0, pages - 1);
+    var start = UI.bagPage * perPage;
+    for (var k = 0; k < perPage; k++) {
+      var idx = start + k;
+      if (idx >= bag.length) break;
+      if (UI.bagTab === 'ring' && bag.length === 0) break;
+      var id = bag[idx];
+      var def = itemDef(UI.bagTab, id);
+      if (!def) continue;
+      var col = k % 2, row = Math.floor(k / 2);
+      var card = { x: rx + col * 140, y: 128 + row * 62, w: 132, h: 54 };
+      var eq = (UI.bagTab === 'weapon' && p.weaponId === id) || (UI.bagTab === 'armor' && p.armorId === id) || (UI.bagTab === 'ring' && p.ringId === id);
+      var hot = over(card);
+      ctx.fillStyle = eq ? A.rgba(itemRarity(def), 0.16) : (hot ? 'rgba(52,42,74,.95)' : 'rgba(18,14,30,.9)');
+      ctx.strokeStyle = eq ? itemRarity(def) : (hot ? '#fff' : 'rgba(232,196,106,.2)');
+      ctx.lineWidth = eq ? 2 : 1;
+      A.rr(ctx, card.x, card.y, card.w, card.h, 7); ctx.fill(); ctx.stroke();
+      txt(ctx, def.name, card.x + 8, card.y + 18, 9, itemRarity(def), 'left', false, 700);
+      var sub2 = UI.bagTab === 'weapon' ? 'DANO ' + def.dmg : (UI.bagTab === 'armor' ? 'DEF ' + (def.def || 0) : (def.desc || ''));
+      txt(ctx, sub2, card.x + 8, card.y + 32, 8, 'rgba(232,226,208,.5)');
+      txt(ctx, eq ? 'EQUIPADO' : (def.element ? G.elementLabel(def.element).toUpperCase() : ''), card.x + 8, card.y + 46, 8, eq ? GOLD : G.elementColor(def.element || 'neutro'));
+      if (hot && clicked(card)) {
+        if (UI.bagTab === 'weapon') G.game.equipWeapon(id);
+        else if (UI.bagTab === 'armor') G.game.equipArmor(id);
+        else G.game.equipRing(id);
+      }
+    }
+    if (!bag.length) txt(ctx, 'nada aqui ainda — explore baús e salas secretas', rx + rw / 2, 200, 10, 'rgba(232,226,208,.4)', 'center');
+
+    if (pages > 1) {
+      if (UI.button(ctx, { x: rx, y: 386, w: 60, h: 24, label: '◀', size: 11, onClick: function () { UI.bagPage = Math.max(0, UI.bagPage - 1); } })) { }
+      txt(ctx, (UI.bagPage + 1) + ' / ' + pages, rx + rw / 2, 403, 9, 'rgba(232,226,208,.5)', 'center');
+      if (UI.button(ctx, { x: rx + rw - 60, y: 386, w: 60, h: 24, label: '▶', size: 11, onClick: function () { UI.bagPage = Math.min(pages - 1, UI.bagPage + 1); } })) { }
+    }
+
+    UI.button(ctx, {
+      x: W / 2 - 100, y: H - 62, w: 200, h: 38, label: 'VOLTAR', size: 13,
+      onClick: function () {
+        G.game.saveProgress();
+        if (UI.invFrom === 'title') { UI.screen = 'title'; G.game.paused = false; G.audio.music('menu'); }
+        else { UI.screen = 'play'; G.game.paused = false; }
+      }
+    });
   }
 
   /* ---------------- loja ---------------- */
   function drawShop(ctx, run) {
-    ctx.fillStyle = 'rgba(4,3,8,.78)'; ctx.fillRect(0, 0, W, H);
-    panel(ctx, 60, 40, W - 120, H - 80);
-    txtGlow(ctx, 'MERCADOR SOMBRIO', W / 2, 86, 30, GOLD, 'rgba(232,196,106,.5)', 'center');
-    txt(ctx, 'Ouro: ' + run.player.gold, W / 2, 112, 14, GOLD, 'center');
+    var p = run.player;
+    ctx.fillStyle = 'rgba(4,3,8,.8)'; ctx.fillRect(0, 0, W, H);
+    panel(ctx, 40, 28, W - 80, H - 56);
+    txtGlow(ctx, 'MERCADOR SOMBRIO', W / 2, 72, 28, GOLD, 'rgba(232,196,106,.5)', 'center');
+    txt(ctx, 'OURO: ' + p.gold, W / 2, 96, 13, GOLD, 'center', false, 700);
+    txt(ctx, 'comprar equipamento já equipa na hora', W / 2, 112, 9, 'rgba(232,226,208,.45)', 'center');
 
-    var items = G.SHOP;
-    var cols = 3, bw = 240, bh = 96, gap = 22;
-    var sx = (W - (cols * bw + (cols - 1) * gap)) / 2;
-    for (var i = 0; i < items.length; i++) {
-      var it = items[i];
-      var col = i % cols, row = Math.floor(i / cols);
-      var x = sx + col * (bw + gap);
-      var y = 140 + row * (bh + gap);
-      var r = { x: x, y: y, w: bw, h: bh };
-      var hot = over(r);
-      var can = run.player.gold >= it.price;
-
-      ctx.fillStyle = hot && can ? 'rgba(50,40,72,.95)' : 'rgba(18,14,28,.92)';
-      ctx.strokeStyle = hot ? (can ? GOLD : '#ff8888') : 'rgba(232,196,106,.22)';
-      ctx.lineWidth = hot ? 2 : 1.3;
-      A.rr(ctx, x, y, bw, bh, 10); ctx.fill(); ctx.stroke();
-
-      A.icon(ctx, it.icon, x + 34, y + 48, 34);
-      txt(ctx, it.name, x + 66, y + 32, 14, INK, 'left', false, 700);
-      txt(ctx, it.desc, x + 66, y + 52, 11, 'rgba(232,226,208,.55)');
-      txt(ctx, it.price + ' ouro', x + 66, y + 74, 12, can ? GOLD : '#ff7777', 'left', false, 700);
-
-      if (hot && clicked(r) && can) {
-        run.player.gold -= it.price;
-        if (it.id === 'potion') run.player.potions++;
-        else if (it.id === 'mana') run.player.manaPotions++;
-        else if (it.id === 'vitality') { run.player.maxHp += 18; run.player.hp += 18; }
-        else if (it.id === 'might') { run.player.str += 2; }
-        else if (it.id === 'swift') { run.player.speed = Math.round(run.player.speed * 1.08); }
-        G.audio.sfx('coin');
-        G.game.saveProgress();
+    var items = G.shopForStage(run.stageIndex);
+    var perPage = 8, pages = Math.max(1, Math.ceil(items.length / perPage));
+    UI.shopPage = G.clamp(UI.shopPage, 0, pages - 1);
+    var start = UI.shopPage * perPage;
+    for (var i = 0; i < perPage; i++) {
+      var idx = start + i;
+      if (idx >= items.length) break;
+      var it = items[idx];
+      var def = it.kind === 'consumable' ? G.CONSUMABLES[it.id] : itemDef(it.kind, it.id);
+      if (!def) continue;
+      var col = i % 4, row = Math.floor(i / 4);
+      var card = { x: 66 + col * 212, y: 132 + row * 108, w: 196, h: 96 };
+      var can = p.gold >= it.price;
+      var hot = over(card);
+      var colr = it.kind === 'consumable' ? (it.id === 'potion' ? '#ff6a8a' : '#5fa8ff') : itemRarity(def);
+      ctx.fillStyle = hot ? (can ? 'rgba(48,38,66,.96)' : 'rgba(40,20,24,.96)') : 'rgba(18,14,28,.92)';
+      ctx.strokeStyle = hot ? (can ? GOLD : '#ff7777') : A.rgba(colr, 0.4);
+      ctx.lineWidth = hot ? 2 : 1.2;
+      A.rr(ctx, card.x, card.y, card.w, card.h, 8); ctx.fill(); ctx.stroke();
+      txt(ctx, def.name, card.x + 10, card.y + 22, 11, colr, 'left', false, 700);
+      var desc = it.kind === 'consumable' ? (it.id === 'potion' ? 'cura 45% da vida' : 'restaura 50% da mana')
+        : (it.kind === 'weapon' ? 'DANO ' + def.dmg + ' · ' + def.type : (it.kind === 'armor' ? 'DEF ' + (def.def || 0) : (def.desc || '')));
+      txt(ctx, desc, card.x + 10, card.y + 40, 8, 'rgba(232,226,208,.5)');
+      if (it.kind !== 'consumable') elChip(ctx, card.x + 10, card.y + 54, def.element);
+      txt(ctx, it.price + ' OURO', card.x + 10, card.y + 80, 11, can ? GOLD : '#ff7777', 'left', false, 700);
+      if (it.kind === 'consumable') {
+        txt(ctx, 'tem ' + (it.id === 'potion' ? p.potions : p.manaPotions), card.x + card.w - 10, card.y + 80, 9, 'rgba(232,226,208,.5)', 'right');
+      }
+      if (hot && clicked(card)) {
+        if (!can) { UI.msg = 'OURO INSUFICIENTE'; UI.msgT = 1.8; G.audio.sfx('click'); }
+        else {
+          p.gold -= it.price;
+          if (it.kind === 'consumable') {
+            if (it.id === 'potion') p.potions++; else p.manaPotions++;
+          } else if (it.kind === 'weapon') {
+            if (p.bagWeapons.indexOf(it.id) < 0) p.bagWeapons.push(it.id);
+            G.game.equipWeapon(it.id);
+          } else if (it.kind === 'armor') {
+            if (p.bagArmors.indexOf(it.id) < 0) p.bagArmors.push(it.id);
+            G.game.equipArmor(it.id);
+          } else {
+            if (p.bagRings.indexOf(it.id) < 0) p.bagRings.push(it.id);
+            G.game.equipRing(it.id);
+          }
+          UI.msg = 'COMPRADO: ' + def.name; UI.msgT = 2;
+          G.audio.sfx('chest');
+          G.game.saveProgress();
+        }
       }
     }
 
-    txt(ctx, 'Dica: equipe armas melhores na Mochila (I).', W / 2, H - 104, 12, 'rgba(232,226,208,.45)', 'center');
-    UI.button(ctx, { x: W / 2 - 110, y: H - 86, w: 220, h: 42, label: 'CONTINUAR JORNADA', size: 14, onClick: function () { UI.screen = 'play'; } });
+    if (pages > 1) {
+      if (UI.button(ctx, { x: 60, y: H - 96, w: 56, h: 26, label: '◀', size: 11, onClick: function () { UI.shopPage = Math.max(0, UI.shopPage - 1); } })) { }
+      txt(ctx, (UI.shopPage + 1) + ' / ' + pages, 90, H - 78, 9, 'rgba(232,226,208,.5)', 'center');
+      if (UI.button(ctx, { x: 120, y: H - 96, w: 56, h: 26, label: '▶', size: 11, onClick: function () { UI.shopPage = Math.min(pages - 1, UI.shopPage + 1); } })) { }
+    }
+
+    if (UI.msgT > 0) txt(ctx, UI.msg, W / 2, H - 104, 12, GOLD, 'center', false, 700);
+
+    UI.button(ctx, {
+      x: W / 2 - 120, y: H - 74, w: 240, h: 40, label: 'CONTINUAR JORNADA', size: 13,
+      onClick: function () { UI.msg = ''; UI.msgT = 0; UI.screen = 'play'; G.game.paused = false; }
+    });
+  }
+
+  /* ---------------- resultado da fase ---------------- */
+  function drawResults(ctx, run) {
+    var res = run.results;
+    if (!res) return;
+    ctx.fillStyle = 'rgba(4,3,8,.78)'; ctx.fillRect(0, 0, W, H);
+    panel(ctx, W / 2 - 280, 66, 560, 408);
+    txtGlow(ctx, 'FASE CONCLUÍDA', W / 2, 116, 30, GOLD, 'rgba(232,196,106,.6)', 'center');
+    txt(ctx, res.stageId + '. ' + res.stageName, W / 2, 138, 11, 'rgba(232,226,208,.6)', 'center');
+
+    for (var i = 0; i < 3; i++) {
+      starShape(ctx, W / 2 - 74 + i * 74, 196, 28, i < res.stars ? GOLD : 'rgba(255,255,255,.08)', 'rgba(232,196,106,.5)');
+    }
+
+    var checks = [
+      ['INIMIGOS', res.kills + ' / ' + res.totalKills, res.kills >= res.totalKills * 0.8],
+      ['SEGREDOS', res.secrets + ' / ' + res.totalSecrets, res.totalSecrets === 0 || res.secrets >= res.totalSecrets],
+      ['SEM DANO', res.noDamage ? 'SIM' : 'NÃO', res.noDamage]
+    ];
+    for (var k = 0; k < checks.length; k++) {
+      var y = 252 + k * 26;
+      txt(ctx, checks[k][0], W / 2 - 190, y, 11, 'rgba(232,226,208,.6)');
+      txt(ctx, checks[k][1], W / 2 + 24, y, 11, checks[k][2] ? '#7fe08a' : 'rgba(232,226,208,.5)', 'right', false, 700);
+      txt(ctx, checks[k][2] ? '✔' : '·', W / 2 + 54, y, 12, checks[k][2] ? '#7fe08a' : 'rgba(232,226,208,.3)');
+    }
+
+    txt(ctx, 'RECOMPENSA  +' + (res.reward || 0) + ' OURO', W / 2, 342, 13, GOLD, 'center', true);
+    var total = 0;
+    for (var s in run.starsMap) total += run.starsMap[s];
+    txt(ctx, 'Estrelas na campanha: ' + total, W / 2, 364, 10, 'rgba(232,226,208,.5)', 'center');
+
+    var last = run.stageIndex >= G.STAGES.length - 1;
+    UI.button(ctx, {
+      x: W / 2 - 140, y: 390, w: 280, h: 44, label: last ? 'FINALIZAR CAMPANHA' : 'PRÓXIMA FASE', size: 15,
+      onClick: function () {
+        var st = run.stageIndex;
+        G.game.nextStage();
+        if (run.won) { UI.screen = 'win'; return; }
+        if (run.stageIndex !== st) {
+          UI.screen = 'play';
+          G.game.paused = false;
+          if (run.shopOpen) { run.shopOpen = false; UI.shopPage = 0; UI.screen = 'shop'; }
+        }
+      }
+    });
+    UI.button(ctx, {
+      x: W / 2 - 100, y: 440, w: 200, h: 26, label: 'MENU PRINCIPAL', size: 9,
+      onClick: function () { G.game.saveProgress(); G.game.run = null; UI.screen = 'title'; G.audio.music('menu'); }
+    });
   }
 
   /* ---------------- fim / vitória ---------------- */
   function drawGameOver(ctx, run) {
-    ctx.fillStyle = 'rgba(20,4,6,.72)'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = 'rgba(20,4,6,.76)'; ctx.fillRect(0, 0, W, H);
     txtGlow(ctx, 'VOCÊ CAIU', W / 2, 190, 56, '#ff6a6a', 'rgba(184,50,60,.7)', 'center');
     txt(ctx, 'O abismo reivindica mais uma alma...', W / 2, 226, 14, 'rgba(232,226,208,.6)', 'center');
-    txt(ctx, 'Nível ' + run.player.level + '   Ouro ' + run.player.gold + '   Kills ' + (run.player.kills || 0), W / 2, 270, 14, INK, 'center');
-    UI.button(ctx, { x: W / 2 - 120, y: 320, w: 240, h: 48, label: 'TENTAR DE NOVO', onClick: function () { G.game.newRun(run.player.cls, G.store.read()); UI.screen = 'play'; } });
-    UI.button(ctx, { x: W / 2 - 120, y: 380, w: 240, h: 44, label: 'MENU', size: 15, onClick: function () { UI.screen = 'title'; G.audio.music('menu'); } });
+    txt(ctx, 'Nível ' + run.player.level + '   Ouro ' + run.player.gold + '   Abates ' + (run.player.kills || 0), W / 2, 270, 13, INK, 'center');
+    UI.button(ctx, {
+      x: W / 2 - 120, y: 320, w: 240, h: 48, label: 'TENTAR DE NOVO',
+      onClick: function () { G.game.newRun(run.player.cls, G.store.read()); UI.screen = 'play'; G.game.paused = false; }
+    });
+    UI.button(ctx, {
+      x: W / 2 - 120, y: 380, w: 240, h: 44, label: 'MENU', size: 15,
+      onClick: function () { UI.screen = 'title'; G.audio.music('menu'); }
+    });
   }
 
   function drawWin(ctx, run) {
-    ctx.fillStyle = 'rgba(8,6,20,.72)'; ctx.fillRect(0, 0, W, H);
-    txtGlow(ctx, 'VITÓRIA', W / 2, 170, 64, GOLD, 'rgba(232,196,106,.8)', 'center');
-    txt(ctx, 'O Devorador foi selado. Lâmina Arcana silencia... por enquanto.', W / 2, 210, 14, 'rgba(232,226,208,.72)', 'center');
-    txt(ctx, 'Herói: ' + G.CLASSES[run.player.cls].name + '   Nível ' + run.player.level, W / 2, 256, 15, INK, 'center');
-    txt(ctx, 'Ouro ' + run.player.gold + '   Kills ' + (run.player.kills || 0), W / 2, 282, 14, GOLD, 'center');
-    UI.button(ctx, { x: W / 2 - 120, y: 330, w: 240, h: 48, label: 'JOGAR DE NOVO', onClick: function () { G.store.clear(); G.game.newRun(run.player.cls, null); UI.screen = 'play'; } });
-    UI.button(ctx, { x: W / 2 - 120, y: 390, w: 240, h: 44, label: 'MENU', size: 15, onClick: function () { UI.screen = 'title'; G.audio.music('menu'); } });
+    ctx.fillStyle = 'rgba(8,6,20,.78)'; ctx.fillRect(0, 0, W, H);
+    txtGlow(ctx, 'VITÓRIA', W / 2, 160, 64, GOLD, 'rgba(232,196,106,.8)', 'center');
+    txt(ctx, 'O Devorador foi selado. Lâmina Arcana silencia... por enquanto.', W / 2, 204, 14, 'rgba(232,226,208,.72)', 'center');
+    txt(ctx, 'Herói: ' + G.CLASSES[run.player.cls].name + '   Nível ' + run.player.level, W / 2, 244, 14, INK, 'center');
+    txt(ctx, 'Ouro ' + run.player.gold + '   Abates ' + (run.player.kills || 0), W / 2, 268, 13, GOLD, 'center');
+    var total = 0;
+    for (var s in run.starsMap) total += run.starsMap[s];
+    for (var i = 0; i < 10; i++) {
+      starShape(ctx, W / 2 - 220 + i * 48, 312, 14, i < total ? GOLD : 'rgba(255,255,255,.08)', 'rgba(232,196,106,.4)');
+    }
+    txt(ctx, 'ESTRELAS ' + total + ' / 30', W / 2, 344, 12, INK, 'center', false, 700);
+    UI.button(ctx, {
+      x: W / 2 - 120, y: 380, w: 240, h: 48, label: 'JOGAR DE NOVO',
+      onClick: function () { G.store.clear(); G.game.newRun(run.player.cls, null); UI.screen = 'play'; G.game.paused = false; }
+    });
+    UI.button(ctx, {
+      x: W / 2 - 120, y: 436, w: 240, h: 38, label: 'MENU', size: 13,
+      onClick: function () { UI.screen = 'title'; G.audio.music('menu'); }
+    });
+  }
+
+  /* ---------------- mapa / viagem ---------------- */
+  function drawMap(ctx, run) {
+    ctx.fillStyle = 'rgba(0,0,0,.62)'; ctx.fillRect(0, 0, W, H);
+    panel(ctx, 60, 44, W - 120, H - 88);
+    txtGlow(ctx, 'MAPA DAS FASES', W / 2, 92, 30, GOLD, 'rgba(232,196,106,.45)', 'center');
+    txt(ctx, 'Escolha uma fase desbloqueada para viajar. O progresso e o inventário são mantidos.', W / 2, 118, 12, 'rgba(232,226,208,.62)', 'center');
+
+    var unlocked = (run && run.unlocked) || 1;
+    var starsMap = (run && run.starsMap) || {};
+    var cols = 5, cellW = 150, cellH = 118, gapX = 16, gapY = 18;
+    var gridW = cols * cellW + (cols - 1) * gapX;
+    var startX = (W - gridW) / 2;
+    var startY = 150;
+
+    for (var i = 0; i < G.STAGES.length; i++) {
+      var st = G.STAGES[i];
+      var col = i % cols;
+      var row = Math.floor(i / cols);
+      var x = startX + col * (cellW + gapX);
+      var y = startY + row * (cellH + gapY);
+      var open = i < unlocked;
+      var current = run && run.stageIndex === i;
+      var stars = starsMap[st.id] || 0;
+      var hot = false;
+      if (open) {
+        var p = G.input.pointer;
+        hot = p.x >= x && p.x <= x + cellW && p.y >= y && p.y <= y + cellH;
+      }
+
+      ctx.save();
+      ctx.fillStyle = !open ? 'rgba(20,16,26,.72)' : (hot ? 'rgba(232,196,106,.16)' : (current ? 'rgba(143,123,255,.18)' : 'rgba(20,16,32,.88)'));
+      ctx.strokeStyle = !open ? 'rgba(120,110,120,.35)' : (current ? 'rgba(232,196,106,.95)' : (hot ? 'rgba(232,196,106,.8)' : 'rgba(232,196,106,.35)'));
+      ctx.lineWidth = current ? 2.4 : 1.6;
+      A.rr(ctx, x, y, cellW, cellH, 10); ctx.fill(); ctx.stroke();
+      ctx.restore();
+
+      txt(ctx, 'FASE ' + st.id, x + cellW / 2, y + 24, 11, open ? GOLD : '#8a8490', 'center', true, 700);
+      txt(ctx, st.name, x + cellW / 2, y + 46, 9, open ? INK : '#8a8490', 'center', false, 700);
+
+      if (st.isBoss) txt(ctx, 'CHEFE', x + cellW / 2, y + 64, 9, open ? '#ff8a8a' : '#7a6a70', 'center', false, 700);
+      else txt(ctx, open ? 'Exploração' : 'Bloqueada', x + cellW / 2, y + 64, 9, open ? 'rgba(232,226,208,.55)' : '#7a6a70', 'center');
+
+      /* estrelas */
+      var sx = x + cellW / 2 - 24;
+      for (var k = 0; k < 3; k++) {
+        ctx.fillStyle = k < stars ? '#ffd75e' : 'rgba(120,110,120,.45)';
+        ctx.beginPath();
+        var cx = sx + k * 24, cy = y + 88, r1 = 8, r2 = 3.5;
+        for (var a = 0; a < 10; a++) {
+          var ang = -Math.PI / 2 + a * Math.PI / 5;
+          var rr = (a % 2 === 0) ? r1 : r2;
+          ctx.lineTo(cx + Math.cos(ang) * rr, cy + Math.sin(ang) * rr);
+        }
+        ctx.closePath(); ctx.fill();
+      }
+
+      if (current) txt(ctx, 'ATUAL', x + cellW / 2, y + 108, 8, '#cdb8ff', 'center', false, 700);
+
+      if (open) {
+        _btnRect.x = x; _btnRect.y = y; _btnRect.w = cellW; _btnRect.h = cellH;
+        if (clicked(_btnRect)) {
+          G.game.travel(i);
+          UI.screen = 'play';
+          G.game.paused = false;
+          G.audio.sfx('click');
+          return;
+        }
+      }
+    }
+
+    UI.button(ctx, {
+      x: W / 2 - 110, y: H - 78, w: 220, h: 40, label: 'VOLTAR', size: 14,
+      onClick: function () {
+        /* se veio da pausa, volta ao jogo pausado; se veio do título, volta ao título */
+        if (G.game.run && UI._mapFrom === 'pause') { UI.screen = 'play'; G.game.paused = true; }
+        else { UI.screen = 'title'; G.game.paused = false; G.audio.music('menu'); }
+      }
+    });
   }
 
   /* ---------------- dispatcher ---------------- */
   UI.openShop = function () { UI.screen = 'shop'; };
 
   UI.update = function (dt) {
-    var IN = G.input;
-    if (UI.screen === 'play') {
-      var run = G.game.run;
-      if (!run) return;
-      if (run.won) { UI.screen = 'win'; return; }
-      if (run.over) { UI.screen = 'gameover'; return; }
+    var IN = G.input, run = G.game.run;
+    if (UI.msgT > 0) UI.msgT = Math.max(0, UI.msgT - dt);
 
+    if (UI.screen === 'play') {
+      if (!run) return;
+      if (run.results) { UI.screen = 'results'; return; }
+      if (run.over) { UI.screen = 'gameover'; return; }
+      if (run.won) { UI.screen = 'win'; return; }
       if (IN.justDown.pause) { G.game.paused = !G.game.paused; G.audio.sfx('click'); }
-      if (IN.justDown.inventory && !G.game.paused) { UI.screen = 'bag'; G.audio.sfx('click'); return; }
+      if (IN.justDown.inventory && !G.game.paused) {
+        UI.invFrom = 'play'; UI.bagTab = 'weapon'; UI.bagPage = 0;
+        UI.screen = 'inventory'; G.audio.sfx('click'); return;
+      }
       if (!G.game.paused) {
         if (IN.justDown.interact) G.game.interact();
         G.game.update(dt);
-        if (run.shopOpen) { run.shopOpen = false; UI.screen = 'shop'; }
+        if (run.results) { UI.screen = 'results'; return; }
       }
+      if (run.shopOpen) { run.shopOpen = false; UI.shopPage = 0; UI.screen = 'shop'; }
+      var p = run.player, cls = G.CLASSES[p.cls];
+      if (IN.setSkillState) IN.setSkillState(1 - p.skillCd / cls.skillCd, p.skillCd <= 0 && p.mp >= cls.skillCost);
     } else if (UI.screen === 'shop') {
-      if (G.input.justDown.pause || G.input.justDown.interact) { UI.screen = 'play'; }
-    } else if (UI.screen === 'bag') {
-      if (G.input.justDown.pause || G.input.justDown.inventory) { UI.screen = 'play'; }
+      if (IN.justDown.pause || IN.justDown.interact) { UI.msg = ''; UI.screen = 'play'; }
+    } else if (UI.screen === 'inventory') {
+      if (IN.justDown.pause || IN.justDown.inventory) {
+        G.game.saveProgress();
+        if (UI.invFrom === 'title') { UI.screen = 'title'; G.game.paused = false; G.audio.music('menu'); }
+        else { UI.screen = 'play'; G.game.paused = false; }
+      }
+    } else if (UI.screen === 'map') {
+      if (IN.justDown.pause) {
+        if (UI._mapFrom === 'pause') { UI.screen = 'play'; G.game.paused = true; }
+        else { UI.screen = 'title'; G.game.paused = false; G.audio.music('menu'); }
+      }
     } else if (UI.screen === 'book') {
       if (UI.bookIndex) {
         if (IN.justDown.pause || IN.justDown.interact) UI.bookIndex = false;
-      } else if (IN.justDown.left) {
-        UI.bookGo(-1);
-      } else if (IN.justDown.right) {
-        UI.bookGo(1);
-      } else if (IN.justDown.pause) {
-        UI.screen = 'title';
-      }
+      } else if (IN.justDown.left) UI.bookGo(-1);
+      else if (IN.justDown.right) UI.bookGo(1);
+      else if (IN.justDown.pause) UI.screen = 'title';
       if (UI.bookFlip > 0) UI.bookFlip = Math.max(0, UI.bookFlip - dt * 4);
     } else if (UI.screen === 'settings') {
       if (IN.justDown.pause) { UI.confirmClear = false; UI.screen = 'title'; }
       if (UI.settingsMsgT > 0) UI.settingsMsgT = Math.max(0, UI.settingsMsgT - dt);
+    } else if (UI.screen === 'results') {
+      if (IN.justDown.pause) UI.screen = 'title';
     }
   };
 
   UI.draw = function (ctx, t) {
     var run = G.game.run;
+    if (UI._seenScreen !== UI.screen) {
+      if (UI.screen === 'title') UI._save = G.store.read();
+      UI._seenScreen = UI.screen;
+    }
     switch (UI.screen) {
       case 'title': drawTitle(ctx, t); break;
       case 'select': drawSelect(ctx, t); break;
@@ -1172,11 +1438,29 @@
           if (G.game.paused) drawPause(ctx, run);
         }
         break;
-      case 'bag': if (run) { G.game.draw(ctx); drawHUD(ctx, run); drawBag(ctx, run); } break;
-      case 'shop': if (run) { G.game.draw(ctx); drawHUD(ctx, run); drawShop(ctx, run); } break;
+      case 'inventory':
+      case 'bag':
+        if (run) { G.game.draw(ctx); drawHUD(ctx, run); drawInventory(ctx, run); }
+        break;
+      case 'shop':
+        if (run) { G.game.draw(ctx); drawHUD(ctx, run); drawShop(ctx, run); }
+        break;
+      case 'results':
+        if (run) { G.game.draw(ctx); drawHUD(ctx, run); drawResults(ctx, run); }
+        break;
       case 'gameover': if (run) { G.game.draw(ctx); drawGameOver(ctx, run); } break;
       case 'win': if (run) { G.game.draw(ctx); drawWin(ctx, run); } break;
+      case 'map': if (run) { G.game.draw(ctx); drawHUD(ctx, run); drawMap(ctx, run); } break;
       default: drawTitle(ctx, t);
+    }
+
+    /* controles de toque só no gameplay — escondidos em menu, seleção,
+       inventário, loja e pausa. */
+    var touchOn = UI.screen === 'play' && !G.game.paused;
+    if (UI._touchOn !== touchOn) {
+      UI._touchOn = touchOn;
+      if (touchOn) document.body.classList.add('in-game');
+      else document.body.classList.remove('in-game');
     }
   };
 })();

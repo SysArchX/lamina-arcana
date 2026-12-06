@@ -237,3 +237,21 @@ Windows: descompactar o zip e executar `Lamina Arcana.exe`.
 2. Rodar o workflow `builds` no GitHub para ter o APK (e o `.ipa` sem assinatura).
 3. Playtest real no navegador (`node scripts/servir.js`) para ajustar dificuldade.
 4. Opcional: ícone PNG 1024×1024 e splash para o APK.
+
+---
+
+## 7. Rodada atual — correção do culling/colisão e exploração (06/12/2026)
+
+### Corrigido
+- `PICK_VIEW` declarado em `js/game.js` (era referenciado em `drawPickup` sem
+  definição, risco de `ReferenceError` ao desenhar itens no chão).
+- Otimização: `UI.button` reutiliza um único retângulo de hit-test por frame
+  em vez de alocar objeto novo.
+- Mapa de fases (`UI.screen = 'map'`) implementado em `js/ui.js`: grade de 10
+  fases, bloqueadas/desbloqueadas, estrelas e fase atual; viagem via
+  `GAME.travel` com botões no título e na pausa.
+
+### Validado
+- `node --check js/*.js scripts/smoke.js`: OK.
+- `node scripts/smoke.js`: 2139 frames, 0 erros (10 rodadas consecutivas).
+- Verificação manual do mapa com viagem: OK.

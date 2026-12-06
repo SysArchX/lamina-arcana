@@ -24,7 +24,8 @@
   },
   "devDependencies": {
     "electron": "^31.0.0",
-    "electron-builder": "^24.13.3"
+    "electron-builder": "^24.13.3",
+    "playwright": "^1.49.1"
   },
   "dependencies": {
     "@capacitor/android": "^6.1.0",

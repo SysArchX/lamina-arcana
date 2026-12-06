@@ -998,7 +998,7 @@
 
   A.ground = function (ctx, stage, camX) {
     var W = G.cfg.W, H = G.cfg.H, pal = stage.palette;
-    var gy = stage.groundY;
+    var gy = A.groundY(stage);
     var g = ctx.createLinearGradient(0, gy, 0, H);
     g.addColorStop(0, pal.ground);
     g.addColorStop(1, pal.ground2);
@@ -1031,8 +1031,16 @@
     }
   };
 
+  A.groundY = function (stage) {
+    var gy = stage && stage.groundY;
+    if (typeof gy !== 'number' || !isFinite(gy)) gy = G.cfg.H - 72;
+    return gy;
+  };
+
   A.prop = function (ctx, x, gy, type, seed) {
     var s = 0.85 + hash(seed) * 0.4;
+    if (typeof gy !== 'number' || !isFinite(gy)) gy = G.cfg.H - 72;
+    if (typeof x !== 'number' || !isFinite(x)) return;
     ctx.save();
     ctx.translate(x, gy);
     ctx.scale(s, s);

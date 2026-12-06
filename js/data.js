@@ -166,6 +166,12 @@
     }
   ];
 
+  /* piso padrão de todas as fases: a tela-título desenha o cenário antes de
+     qualquer partida existir, então groundY não pode depender de loadStage() */
+  for (var _si = 0; _si < G.STAGES.length; _si++) {
+    if (!isFinite(G.STAGES[_si].groundY)) G.STAGES[_si].groundY = 468;
+  }
+
   /* inimigos especiais de horda */
   G.ENEMIES.bonecaller = { name: 'Conjurador', art: 'bonecaller', hp: 92, dmg: 12, speed: 92, w: 38, h: 60, xp: 26, gold: 10, ai: 'ranged', reach: 320, atkCd: 2.1, windup: 0.6, mass: 1, proj: 'skull' };
   G.ENEMIES.abyssguard = { name: 'Guarda do Abismo', art: 'abyssguard', hp: 240, dmg: 24, speed: 104, w: 46, h: 66, xp: 44, gold: 18, ai: 'melee', reach: 66, atkCd: 1.3, windup: 0.42, mass: 2.4 };

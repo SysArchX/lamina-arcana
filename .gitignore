@@ -16,3 +16,4 @@ apps/
 .build.log
 .build2.log
 .gh-refresh.log
+.tmp/

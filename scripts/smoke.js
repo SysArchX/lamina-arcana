@@ -8,6 +8,15 @@ const vm = require('vm');
 const root = path.join(__dirname, '..');
 
 /* ---------- canvas 2D falso (encadeável) ---------- */
+/* métodos cujos argumentos o canvas exige finitos (NaN/undefined estoura no
+   navegador real e derruba o loop, mas passava batido neste fake) */
+const NUMERIC = new Set([
+  'createLinearGradient', 'createRadialGradient',
+  'arc', 'arcTo', 'ellipse', 'rect', 'fillRect', 'strokeRect', 'clearRect',
+  'moveTo', 'lineTo', 'quadraticCurveTo', 'bezierCurveTo',
+  'translate', 'scale', 'rotate', 'setTransform', 'roundRect'
+]);
+
 function makeCtx() {
   const props = {};
   const proxy = new Proxy(props, {
@@ -15,6 +24,18 @@ function makeCtx() {
       if (k === 'canvas') return { width: 960, height: 540 };
       if (k === 'measureText') return () => ({ width: 10 });
       if (k in t) return t[k];
+      if (NUMERIC.has(k)) {
+        return function () {
+          for (let i = 0; i < arguments.length; i++) {
+            const a = arguments[i];
+            if (typeof a !== 'number' || !isFinite(a)) {
+              throw new TypeError('ctx.' + String(k) + ': argumento ' + (i + 1) +
+                ' não é um valor numérico finito (' + a + ')');
+            }
+          }
+          return proxy;
+        };
+      }
       return () => proxy;
     },
     set(t, k, v) { t[k] = v; return true; }

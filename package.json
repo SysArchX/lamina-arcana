@@ -71,6 +71,7 @@
       "category": "Game",
       "synopsis": "RPG de ação 2D",
       "description": "Lâmina Arcana: RPG de ação side-scroller com chefes, armas e progressão."
-    }
+    },
+    "icon": "assets/icons/icon.png"
   }
 }

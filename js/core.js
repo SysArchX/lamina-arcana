@@ -591,7 +591,7 @@
   /* ---------------- preferências ---------------- */
   G.settings = {
     KEY: 'lamina-arcana-settings-v2',
-    data: { music: true, sfx: true, musicVol: 0.8, sfxVol: 0.85, shake: true, vibrate: true },
+    data: { music: true, sfx: true, musicVol: 0.8, sfxVol: 0.85, shake: true, vibrate: true, lang: 'pt' },
     load: function () {
       try {
         var raw = localStorage.getItem(this.KEY);

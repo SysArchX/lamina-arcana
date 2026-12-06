@@ -25,6 +25,16 @@ jobs:
         run: npm run web
       - name: Criar projeto Android
         run: npx cap add android
+      - name: Aplicar ícone padrão
+        run: |
+          for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
+            mkdir -p android/app/src/main/res/mipmap-$d
+            cp assets/icons/android/mipmap-$d/* android/app/src/main/res/mipmap-$d/
+          done
+          cat > android/app/src/main/res/values/ic_launcher_background.xml <<'EOF'
+<?xml version="1.0" encoding="utf-8"?>
+<resources><color name="ic_launcher_background">#07060d</color></resources>
+EOF
       - name: Sincronizar
         run: npx cap sync android
       - name: Compilar APK
@@ -80,6 +90,10 @@ jobs:
       - run: npm install
       - run: npm run web
       - run: npx cap add ios
+      - name: Aplicar ícone padrão
+        run: |
+          mkdir -p ios/App/App/Assets.xcassets/AppIcon.appiconset
+          cp assets/icons/ios/AppIcon-512@2x.png ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png
       - run: npx cap sync ios
       - name: Compilar (sem assinatura)
         run: |

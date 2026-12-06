@@ -120,7 +120,7 @@
     var saveLabel = 'nenhum save encontrado';
     if (hasSave) {
       var cls = G.CLASSES[save.player.cls] || G.CLASSES.guerreiro;
-      saveLabel = cls.name + ' · nível ' + (save.player.level || 1);
+      saveLabel = G.i18n.clsName(save.player.cls || 'guerreiro') + ' · ' + G.i18n.t('level') + ' ' + (save.player.level || 1);
     }
 
     var bw = 300, bx = W / 2 - bw / 2, by = 208;
@@ -744,11 +744,19 @@
       }
     });
 
-    /* apagar progresso */
-    txt(ctx, 'PROGRESSO', lx, 356, 13, INK, 'left', true);
-    txt(ctx, G.store.read() ? 'há um save neste aparelho' : 'nenhum save neste aparelho', lx, 372, 10, 'rgba(232,226,208,.4)', 'left', false, 400);
+    /* idioma */
+    txt(ctx, 'IDIOMA', lx, 342, 13, INK, 'left', true);
+    txt(ctx, G.i18n.lang === 'en' ? 'English' : 'Português', lx, 358, 10, 'rgba(232,226,208,.4)', 'left', false, 400);
     UI.button(ctx, {
-      x: 640, y: 338, w: 116, h: 30, size: 9,
+      x: 668, y: 328, w: 88, h: 30, label: G.i18n.lang === 'en' ? 'EN' : 'PT', size: 10,
+      onClick: function () { G.i18n.setLang(G.i18n.lang === 'en' ? 'pt' : 'en'); G.audio.sfx('click'); }
+    });
+
+    /* apagar progresso */
+    txt(ctx, 'PROGRESSO', lx, 388, 13, INK, 'left', true);
+    txt(ctx, G.store.read() ? 'há um save neste aparelho' : 'nenhum save neste aparelho', lx, 404, 10, 'rgba(232,226,208,.4)', 'left', false, 400);
+    UI.button(ctx, {
+      x: 640, y: 370, w: 116, h: 30, size: 9,
       label: UI.confirmClear ? 'CONFIRMAR?' : 'APAGAR',
       onClick: function () {
         if (!G.store.read()) { UI.settingsMsg = 'nada para apagar'; UI.settingsMsgT = 2; return; }

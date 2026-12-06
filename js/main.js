@@ -18,6 +18,7 @@
   G.audio.musicVol = st.musicVol === undefined ? 0.8 : G.clamp(st.musicVol, 0, 1);
   G.audio.sfxVol = st.sfxVol === undefined ? 0.85 : G.clamp(st.sfxVol, 0, 1);
   G.haptics.on = st.vibrate !== false;
+  if (G.i18n) G.i18n.setLang(st.lang || 'pt');
 
   G.input.init(canvas);
 

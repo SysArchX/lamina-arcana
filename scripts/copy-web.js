@@ -17,5 +17,9 @@ fs.mkdirSync(out, { recursive: true });
 copy('index.html', 'index.html');
 copy('styles.css', 'styles.css');
 copy('js', 'js');
+copy('favicon.svg', 'favicon.svg');
+copy('manifest.webmanifest', 'manifest.webmanifest');
+copy('icon-192.png', 'icon-192.png');
+copy('icon-512.png', 'icon-512.png');
 
 console.log('www/ pronto para Capacitor (Lâmina Arcana).');

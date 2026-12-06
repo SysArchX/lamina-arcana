@@ -16,6 +16,7 @@ function createWindow() {
     minHeight: 480,
     backgroundColor: '#07070d',
     show: false,
+    icon: path.join(__dirname, '..', 'assets', 'icons', 'icon.png'),
     autoHideMenuBar: true,
     title: 'Lâmina Arcana',
     webPreferences: {

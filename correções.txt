@@ -1,0 +1,82 @@
+# PROMPT MESTRE — RECONSTRUÇÃO COMPLETA ESTILO MAGIC RAMPAGE
+
+Antes de começar a alterar o código, **pesquise na web as mecânicas detalhadas de gameplay, classes, builds, sinergias elementais, sistema de estrelas e arquitetura de fases do jogo "Magic Rampage" (Asantee Games)** para usar como referência fiel de design.
+
+**Regra de Segurança de Assets:** Use a pesquisa apenas para estudar as mecânicas do jogo e técnicas de programação/áudio. **NUNCA carregue imagens ou sons a partir de URLs externas da internet** (evita erros de CORS e links quebrados). Todo o conteúdo visual e sonoro deve ser gerado localmente e salvo dentro da estrutura do projeto.
+
+Pare o modelo atual de "corredor infinito com emboscadas, stickman e chefe em toda fase" e reconstrua o jogo seguindo rigorosamente as especificações abaixo:
+
+---
+
+## 1. Correções Críticas de Bugs e Desempenho (Android 8GB RAM travando)
+- **Otimização de 60 FPS (Fim dos travamentos):** É proibido chamar `createLinearGradient`, `shadowBlur` ou instanciar objetos novos dentro do loop `requestAnimationFrame`. Pré-renderize os sprites dos personagens, armas, tiles e efeitos em canvases offscreen (`document.createElement('canvas')`) uma única vez no carregamento.
+- **Chão sumindo:** Corrija o culling da câmera e a colisão AABB para que nenhum bloco de plataforma ou piso desapareça ou perca colisão.
+- **Controles Touch apenas no Gameplay:** Oculte completamente os controles virtuais (`display: none`) nas telas de `MENU`, `CHARACTER_SELECT`, `INVENTORY`, `SHOP` e `PAUSED`.
+
+---
+
+## 2. Controles Touch Idênticos ao Magic Rampage (Deslizamento Contínuo)
+- **Lado Esquerdo (Movimentação Esquerda / Direita com Slide):**
+  - Dois botões grandes lado a lado: **Esquerda (`<`)** e **Direita (`>`)**.
+  - **Comportamento de Deslizamento (Touch Move):** O jogador NÃO precisa tirar o dedo da tela para mudar de direção. Se o dedo tocar no botão Esquerda e deslizar para a área do botão Direita (usando `touchmove` + `elementFromPoint` ou verificação de coordenadas X/Y do toque), o personagem deve inverter a direção imediatamente sem soltar o toque.
+- **Lado Direito (Ações):**
+  - Botão grande de **Pular** (com suporte a pulo duplo quando equipado com itens/classes adequadas).
+  - Botão grande de **Atacar (Arremesso)** com suporte a segurar para tiro carregado.
+  - Botão menor acima para **Habilidade Especial da Classe** (com indicador visual de recarga/cooldown) e botão rápido de **Usar Poção de Vida**.
+
+---
+
+## 3. Fim do Corredor Infinito — Fases de Plataforma, Exploração e Backtracking
+- **Arquitetura de Fase Real:** Nada de corredor reto infinito com emboscadas e nada de colocar um Boss no final de cada fase.
+- Cada fase deve ter um mapa fechado com **andares, escadas, plataformas altas, fossos de espinhos/lava, portas trancadas com chaves** e **áreas secretas atrás de paredes falsas** (que revelam passagens ocultas ao encostar ou atacar).
+- **Objetos Destrutíveis, Itens Secretos e Rejogabilidade (Backtracking):**
+  - Espalhe caixas de madeira, barris reforçados e baús pelo cenário (inclusive logo no início das fases).
+  - Objetos mais resistentes (como caixas reforçadas ou paredes rachadas) exigem **armas mais fortes ou pesadas (martelos/machados)** para quebrar — incentivando o jogador a **voltar às fases anteriores** depois de conseguir armas melhores para abrir caminhos e pegar **equipamentos e acessórios secretos** que não existem na loja.
+- **Ranqueamento de Fase:** Ao concluir a fase no portal final, exiba a pontuação com estrelas baseada em: **Inimigos derrotados**, **Segredos encontrados** e **Bônus Sem Dano (No Damage)**.
+- **Chefes (Bosses):** Devem aparecer apenas em fases específicas de chefe (ex: Fase 5 e Fase 10), nunca no fim de fases comuns.
+
+---
+
+## 4. Sistema Completo de Builds, Inventário, Capas e Itens Secretos
+Crie uma **tela de Inventário e Build funcional** (acessível no menu e durante a pausa) onde tudo que o jogador coleta vai para a mochila, exibindo os **status totais calculados em tempo real** (Dano Total, Defesa Total, Velocidade, Altura do Pulo e Bônus de Sinergia):
+
+- **Slot 1 — Armadura e Capa (Atributos + Visual):**
+  - Cada armadura/capa possui atributos próprios que alteram a física e o combate do personagem: **Defesa**, **Velocidade de Movimento (%)**, **Altura do Pulo (%)** e **Bônus de Dano com tipo específico de arma** (ex: *Capa do Caçador* dá +35% de dano com Adagas e +20% de velocidade; *Armadura do Titã* dá alta defesa e +40% de dano com Martelos/Machados).
+  - Existem **capas e armaduras coletáveis** (em baús secretos e lojas) que mudam imediatamente a cor e o visual da capa e armadura no sprite do personagem.
+- **Slot 2 — Arma:**
+  - Espadas, adagas, martelos, machados e cajados coletados ou comprados ficam salvos no inventário para troca livre, cada um com dano base, velocidade de disparo e elemento.
+- **Slot 3 — Anel / Acessório (Incluindo Acessórios Secretos):**
+  - Concede atributos e passivas reais de build: **Pulo Duplo**, **+Velocidade de Ataque**, **+Dano Elemental**, **Regeneração de Vida/Mana** ou **Chance de Crítico**.
+  - Inclua **acessórios raros/secretos** escondidos exclusivamente em salas secretas de fases específicas (ex: *Anel do Abismo* escondido atrás de uma parede falsa na Fase 2, que dá pulo duplo + bônus massivo de dano de Trevas).
+- **Sistema de Sinergia Elemental (Combinação de Build):**
+  - Cada Armadura/Capa, Arma e Anel possui um **Elemento** (**Fogo, Gelo, Água, Terra, Luz, Trevas**).
+  - **Combinação Perfeita:** Equipar **Armadura + Arma + Anel do mesmo elemento** ativa uma **Sinergia Elemental Completa** (multiplicando o dano e a defesa em +50% a +100%), além de conceder imunidade a armadilhas daquele elemento (ex: build de Fogo não toma dano na lava) e ativar uma aura brilhante ao redor do personagem.
+  - **Combinação Mista:** Misturar elementos incompatíveis dá menos bônus ou reduz a eficiência elemental, incentivando o jogador a montar builds temáticas completas.
+- **Consumíveis (Poções):**
+  - Poções de Vida e Mana coletadas nas fases vão para o inventário, exibem a quantidade exata no HUD e recuperam HP/Mana instantaneamente ao usar.
+
+---
+
+## 5. Combate de Arremesso de Armas (Fiel ao Magic Rampage)
+- O ataque principal **não é espadada curta**, mas o **arremesso contínuo de projéteis da arma equipada**:
+  - **Adagas / Espadas:** Voam rápidas em linha reta com rotação e rastro brilhante.
+  - **Martelos / Machados:** Voam em arco (gravidade), dão alto dano e quebram escudos e caixas reforçadas.
+  - **Cajados:** Disparam esferas mágicas com explosão em área.
+
+---
+
+## 6. Visual Estilizado (Sem Stickman) e Sistema de Áudio Imersivo (Ação, Tensão e Realismo)
+- **Personagens Encorpados:** Elimine completamente os bonecos de palito (stickman). Desenhe personagens robustos estilo dark fantasy cartoon com **elmo/capuz detalhado, ombreiras de armadura, tronco largo, capa dinâmica que balança com o movimento/pulo** (mudando de cor conforme a armadura/capa equipada) e a arma visível na mão.
+- **Trilha Sonora Dinâmica (Ação, Tensão e Chefes — Sem Bips):**
+  - Crie um sistema de música procedural polifônico com ondas suaves (`sine` e `triangle` com filtro passa-baixa `lowpass` + reverberação/delay leve) que muda de clima automaticamente conforme o momento do jogo:
+    1. **Exploração / Tensão (Masmorra):** Atmosfera sombria e misteriosa com notas graves sustentadas (pads escuros), batidas lentas de tambor profundo e arpejos sutis em escala menor (estilo castelo gótico).
+    2. **Combate / Ação:** Quando inimigos entram na tela ou o jogador engaja em batalha, adicione percussão rítmica acelerada (tambores de guerra) e linha de baixo pulsante para aumentar a adrenalina.
+    3. **Batalha de Chefe (Boss):** Música épica e intensa com tempo rápido, batidas pesadas e progressão dramática.
+    4. **Menu / Loja:** Tema calmo e medieval/fantasia sem estridência, com botão dedicado de **Mutar Música / Mutar Efeitos (SFX)** no HUD.
+- **Efeitos Sonoros (SFX) Realistas e Físicos (Proibido onda `square` aguda):**
+  - **Arremesso de Arma:** Ruído branco filtrado (`bandpass` com varredura rápida de frequência) simulando o som real de lâmina/objeto cortando o vento (*whoosh*).
+  - **Impacto / Dano:** Sub-grave rápido (`sine` caindo de 140Hz para 40Hz) somado a estalo seco de impacto físico.
+  - **Magia / Elementos:** Texturas sonoras distintas por elemento (chiado de fogo com ruído filtrado, estalo cristalino de gelo/luz, grave sombrio de trevas).
+  - **Quebra de Caixas/Barris:** Explosão curta de ruído filtrado (`lowpass`) simulando madeira estilhaçando.
+  - **Coleta de Moedas e Poções:** Acorde harmônico suave e cristalino (duas notas rápidas em terça/quinta com decay suave) para moedas e som líquido/borbulhante para beber poções.
+

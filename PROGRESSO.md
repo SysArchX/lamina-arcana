@@ -32,6 +32,22 @@ APK/IPA recompilados; plano de multiplayer e port nativo definidos.
 - **Impacto:** o mesmo erro existia no APK/IPA, então os dois foram recompilados
   a partir do commit `3cf56b9`.
 
+### Adicionado nesta rodada
+- **Tela HISTÓRIA** no menu inicial, com quatro capítulos (O Selo, A Queda,
+  A Jornada e os Cinco Guardiões), navegável; texto em `G.STORY` (`js/data.js`).
+- **Câmera com zoom 1.35** no gameplay: o herói ocupava 11% da altura da tela
+  e agora ocupa ~15,5%, sem mudar a lógica nem a física.
+- Prints reais em Chromium headless (`.tmp/shot.js`) para conferir o visual;
+  carregamento sem erros de console.
+- APK, IPA, `.deb` amd64 e `.exe` da release `v1.0.0` regerados no commit `1fc7a08`.
+
+### Por que o APK tem ~4 MB e o Magic Rampage ~200 MB
+Não é sinal de jogo menor: o APK não carrega **nenhum** arquivo de imagem, som ou
+vídeo. `classes.dex` (~7 MB descomprimido) é o runtime do Capacitor, e o jogo
+são ~107 KB de JavaScript; o resto são ícones do launcher. Todo sprite, cenário
+e áudio é gerado por código em tempo real. Um jogo com arte pintada carrega
+centenas de PNGs grandes + músicas em OGG/MP3 — é daí que vêm os 200 MB.
+
 ### Pendente
 1. Playtest do APK/IPA novos no aparelho.
 2. Multiplayer cooperativo (2–4) — servidor autoritativo na VPS, desenho em

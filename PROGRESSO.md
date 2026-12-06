@@ -293,3 +293,8 @@ Windows: descompactar o zip e executar `Lamina Arcana.exe`.
 - Strings restantes em PT em pontos menores da UI (fallback).
 - Port Godot 100% nativo (Electron/Capacitor ainda embrulham o canvas).
 - IPA instalável em iPhone exige conta Apple (certificado/provisioning).
+
+## Multiplayer (v1.0.5)
+- Modo cooperativo online por código (WebRTC/P2P via PeerJS) adicionado.
+- Host hospeda a simulação (2 jogadores) e replica snapshot; guest envia input.
+- Entrada no menu principal: MULTIPLAYER (BETA).

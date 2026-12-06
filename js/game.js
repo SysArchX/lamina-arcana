@@ -10,6 +10,17 @@
   GAME.run = null;
   GAME.paused = false;
 
+  function makeRemoteInputMP() {
+    var o = {
+      down: {}, justDown: {}, virtual: {},
+      isDown: function (a) { return !!(this.down[a] || this.virtual[a]); },
+      pressed: function (a) { return !!this.justDown[a]; },
+      released: function () { return false; },
+      axisX: function () { return (this.isDown('right') ? 1 : 0) - (this.isDown('left') ? 1 : 0); }
+    };
+    return o;
+  }
+
   /* ---------------- pools (nada de objetos novos por frame) ---------------- */
   function fill(n, mk) { var a = []; for (var i = 0; i < n; i++) a.push(mk()); return a; }
   var PARTS = fill(420, function () { return { active: false, x: 0, y: 0, vx: 0, vy: 0, life: 0, maxLife: 1, color: '#fff', size: 2, grav: 0, ring: false }; });
@@ -64,7 +75,8 @@
   };
 
   /* ---------------- criação de partida ---------------- */
-  GAME.newRun = function (clsId, saved) {
+  GAME.newRun = function (clsId, saved, opts) {
+    opts = opts || {};
     var cls = G.CLASSES[clsId] || G.CLASSES.guerreiro;
     var p = {
       kind: 'player', cls: clsId, x: 80, y: GROUND - 62, w: 34, h: 62,
@@ -121,11 +133,43 @@
       goldRun: 0, kills: 0, totalKills: 0, secretsFound: 0, totalSecrets: 0,
       noDamage: true, results: null, over: false, won: false,
       starsMap: starsMap, secretsMap: secretsMap, toast: null, toastT: 0, toast2: null,
-      shopOpen: false, keysHeldLocal: {}
+      shopOpen: false, keysHeldLocal: {},
+      mp: !!opts.mp, mpRole: opts.role || (opts.mp ? 'host' : 'none'),
+      remoteCls: opts.remoteCls || null, remoteInput: null,
+      player2: null, remotePlayer: null,
+      snapshotPending: null, _snapT: 0
     };
     GAME.run = run;
     GAME.computeStats(p);
     GAME.loadStage(run.stageIndex, true);
+    if (run.mp && run.mpRole === 'host') {
+      var rcls = G.CLASSES[run.remoteCls || 'guerreiro'] ? (run.remoteCls || 'guerreiro') : 'guerreiro';
+      var cls2 = G.CLASSES[rcls] || G.CLASSES.guerreiro;
+      var p2 = {
+        kind: 'player', cls: rcls, x: 120, y: GROUND - 62, w: 34, h: 62,
+        vx: 0, vy: 0, facing: 1, onGround: false, seed: 2,
+        level: 1, xp: 0, xpNext: G.XP_TABLE(1),
+        maxHp: cls2.hp, hp: cls2.hp, maxMp: cls2.mp, mp: cls2.mp,
+        str: cls2.str, dex: cls2.dex, int: cls2.int,
+        gold: 0, weaponId: cls2.weapon, armorId: cls2.armor, ringId: null,
+        bagWeapons: [cls2.weapon], bagArmors: [cls2.armor], bagRings: [],
+        potions: 2, manaPotions: 1, kills: 0,
+        dead: false, deadT: 0, state: 'idle', anim: 'idle', animT: 0,
+        atkCd: 0, atkHeld: false, charge: 0, atkDur: 0.3,
+        skillCd: 0, dashCd: 0, dashT: 0, dashDir: 1,
+        iframe: 1.2, invuln: 1.2, hitFlash: 0,
+        climbing: false, noGravity: false, airJumps: 0, jumpHeld: false,
+        keysHeld: {}, regenAcc: 0, lastSafe: { x: 120, y: GROUND - 62 }
+      };
+      p2.weapon = G.WEAPONS[p2.weaponId];
+      run.player2 = p2;
+      GAME.computeStats(p2);
+      if (G.sprites) G.sprites.playerSheet(p2);
+      run.remoteInput = makeRemoteInputMP();
+    }
+    if (run.mp && run.mpRole === 'guest') {
+      run.remotePlayer = { x: 80, y: GROUND - 62, w: 34, h: 62, facing: 1, anim: 'idle', animT: 0, hp: 1, maxHp: 1, level: 1, gold: 0, kills: 0, stats: { synergy: false }, charge: 0, weapon: { color: '#ffe9a8' }, dead: false, cls: run.remoteCls || 'guerreiro' };
+    }
     return run;
   };
 
@@ -431,8 +475,8 @@
     }
   };
 
-  GAME.hitPlayer = function (dmg, fromX) {
-    var run = GAME.run, p = run.player;
+  GAME.hitPlayer = function (dmg, fromX, player) {
+    var run = GAME.run, p = player || run.player;
     if (!p || p.iframe > 0 || p.dead) return;
     var def = p.stats ? p.stats.def : 0;
     dmg = Math.max(1, Math.round(dmg - def * 0.55));
@@ -711,8 +755,11 @@
   };
 
   /* ---------------- jogador ---------------- */
-  GAME.updatePlayer = function (dt) {
-    var run = GAME.run, p = run.player, IN = G.input, st = p.stats;
+  GAME.updatePlayer = function (dt, player, inputSrc) {
+    var run = GAME.run;
+    var p = player || run.player;
+    var IN = inputSrc || G.input;
+    var st = p.stats || {};
     p.animT += dt;
     if (p.iframe > 0) p.iframe -= dt;
     if (p.invuln > 0) p.invuln -= dt;
@@ -871,7 +918,7 @@
       p.vx = 0; p.vy = 0; p.iframe = Math.max(p.iframe, 0.8);
     }
 
-    GAME.touchWorld(dt);
+    if (p === run.player) GAME.touchWorld(dt);
   };
 
   /* ---------------- mundo: baús, chaves, portas, segredos ---------------- */
@@ -1009,7 +1056,10 @@
 
   /* ---------------- IA de inimigos ---------------- */
   GAME.updateEnemy = function (en, dt) {
-    var run = GAME.run, p = run.player;
+    var run = GAME.run;
+    var p = run.player;
+    if (run.player2 && !run.player2.dead && (!p || p.dead || G.dist(en, run.player2) < G.dist(en, p))) p = run.player2;
+    if (!p) p = run.player;
     if (en.dead) { en.deadT += dt; return; }
     if (!en.active) {
       if (Math.abs(G.cx(en) - G.cx(p)) < 1100) en.active = true;
@@ -1106,6 +1156,8 @@
 
   GAME.enemyStrike = function (en) {
     var run = GAME.run, p = run.player;
+    if (run.player2 && !run.player2.dead && (!p || p.dead || G.dist(en, run.player2) < G.dist(en, p))) p = run.player2;
+    if (!p) p = run.player;
     en.atkTimer = en.atkCd;
     if (p.dead || G.dist(en, p) > en.reach + 40) return;
     if (en.ai === 'ranged') {
@@ -1121,7 +1173,7 @@
       });
       G.audio.sfx(elem === 'trevas' ? 'dark' : (elem === 'fogo' ? 'fire' : 'magic'));
     } else {
-      GAME.hitPlayer(en.dmg, G.cx(en));
+      GAME.hitPlayer(en.dmg, G.cx(en), p);
       GAME.burst(G.cx(p), G.cy(p), 5, '#ff5a5a', { up: 20 });
     }
   };
@@ -1183,7 +1235,8 @@
       GAME.moveEntity(b, dt, run);
       b.vx = 0;
       GAME.burst(G.cx(b), G.cy(b), 2, '#ff4a4a', { min: 20, max: 90, life: 0.3 });
-      if (!p.dead && G.aabb(b, p)) GAME.hitPlayer(b.dmg * 1.1, G.cx(b));
+      if (!p.dead && G.aabb(b, p)) GAME.hitPlayer(b.dmg * 1.1, G.cx(b), p);
+      if (run.player2 && !run.player2.dead && G.aabb(b, run.player2)) GAME.hitPlayer(b.dmg * 1.1, G.cx(b), run.player2);
       if (b.stateT > b.dashDur) { b.state = 'recover'; b.stateT = 0; }
       return;
     }
@@ -1350,7 +1403,10 @@
             gone = true;
           }
         } else if (!p.dead && G.aabb(pr, p)) {
-          GAME.hitPlayer(pr.dmg, pr.x);
+          GAME.hitPlayer(pr.dmg, pr.x, p);
+          gone = true;
+        } else if (run.player2 && !run.player2.dead && G.aabb(pr, run.player2)) {
+          GAME.hitPlayer(pr.dmg, pr.x, run.player2);
           gone = true;
         }
       }
@@ -1570,7 +1626,7 @@
     var run = GAME.run;
     if (!run.stage.isBoss || run.bossSpawned) return;
     var p = run.player;
-    if (p.x + p.w > run.stage.bossArenaX + 10) GAME.spawnBoss();
+    if ((p && p.x + p.w > run.stage.bossArenaX + 10) || (run.player2 && run.player2.x + run.player2.w > run.stage.bossArenaX + 10)) GAME.spawnBoss();
   };
 
   /* ---------------- câmera / loop ---------------- */
@@ -1591,7 +1647,43 @@
       if (run.toastT <= 0) run.toast2 = null;
     }
 
-    GAME.updatePlayer(dt);
+    /* sincroniza input remoto (host) */
+    if (run.mp && run.mpRole === 'host') {
+      if (!run.remoteInput) run.remoteInput = (G.net.remoteInput || makeRemoteInputMP());
+      if (G.net.remoteInput) {
+        run.remoteInput.down = G.net.remoteInput.down || {};
+        run.remoteInput.justDown = G.net.remoteInput.justDown || {};
+        run.remoteInput.virtual = G.net.remoteInput.virtual || {};
+      }
+    }
+
+    /* ---- modo guest: aplica snapshot do host, envia input ---- */
+    if (run.mp && run.mpRole === 'guest') {
+      // envia input
+      var inp = { left: G.input.isDown('left'), right: G.input.isDown('right'), up: G.input.isDown('up'), down: G.input.isDown('down'),
+        jump: G.input.isDown('jump'), attack: G.input.isDown('attack'), skill: G.input.isDown('skill'), dash: G.input.isDown('dash'),
+        item1: G.input.isDown('item1'), item2: G.input.isDown('item2') };
+      var jd = {};
+      // justDown tracking via a simple diff is hard; send pressed flags separately by checking G.input.justDown
+      for (var a in G.input.justDown) jd[a] = true;
+      G.net.send({ type: 'input', down: inp, justDown: jd, virtual: {} });
+      // aplica snapshot pendente
+      if (run.snapshotPending) {
+        GAME.applySnapshot(run.snapshotPending);
+        run.snapshotPending = null;
+      }
+      GAME.updateEffects(dt);
+      return;
+    }
+
+    GAME.updatePlayer(dt, run.player, G.input);
+    if (run.player2) {
+      // aplica input remoto
+      if (!run.remoteInput) run.remoteInput = makeRemoteInputMP();
+      // updatePlayer consome justDown; limpar depois
+      GAME.updatePlayer(dt, run.player2, run.remoteInput);
+      run.remoteInput.justDown = {};
+    }
     GAME.updateBossGate();
 
     for (var i = 0; i < run.enemies.length; i++) GAME.updateEnemy(run.enemies[i], dt);
@@ -1619,6 +1711,15 @@
     G.audio.combat(engaged);
 
     if (run.player.dead && run.player.deadT > 1.6) run.over = true;
+
+    /* snapshot para guest */
+    if (run.mp && run.mpRole === 'host') {
+      run._snapT -= dt;
+      if (run._snapT <= 0) {
+        run._snapT = 1 / 15;
+        G.net.send({ type: 'snap', snap: GAME.buildSnapshot() });
+      }
+    }
   };
 
   GAME.updateEffects = function (dt) {
@@ -1637,6 +1738,111 @@
       f.y += f.vy * dt;
       f.vy *= Math.pow(0.2, dt);
       if (f.life <= 0) f.active = false;
+    }
+  };
+
+  /* ---------------- snapshot multiplayer ---------------- */
+  GAME.buildSnapshot = function () {
+    var run = GAME.run;
+    function pp(p) {
+      if (!p) return null;
+      return {
+        x: p.x, y: p.y, vx: p.vx, vy: p.vy, facing: p.facing,
+        anim: p.anim, animT: p.animT, hp: p.hp, maxHp: p.maxHp, mp: p.mp, maxMp: p.maxMp,
+        level: p.level, gold: p.gold, kills: p.kills, charge: p.charge, dead: p.dead, deadT: p.deadT,
+        cls: p.cls, iframe: p.iframe
+      };
+    }
+    var en = [];
+    for (var i = 0; i < run.enemies.length; i++) {
+      var e = run.enemies[i];
+      en.push({ type: e.type, x: e.x, y: e.y, hp: e.hp, maxHp: e.maxHp, anim: e.anim, animT: e.animT, facing: e.facing, dead: e.dead, deadT: e.deadT, hitFlash: e.hitFlash });
+    }
+    var pr = [];
+    for (var j = 0; j < PROJS.length; j++) {
+      var p = PROJS[j];
+      if (!p.active) continue;
+      pr.push({ x: p.x, y: p.y, vx: p.vx, vy: p.vy, w: p.w, h: p.h, rot: p.rot, color: p.color, kind: p.kind, style: p.style, scale: p.scale, friendly: p.friendly, life: p.life });
+    }
+    return {
+      stageIndex: run.stageIndex, camX: run.camX, shake: run.shake, time: run.time,
+      p1: pp(run.player), p2: pp(run.player2),
+      enemies: en, projs: pr,
+      boss: run.boss ? { x: run.boss.x, y: run.boss.y, hp: run.boss.hp, maxHp: run.boss.maxHp, animT: run.boss.animT, facing: run.boss.facing, dead: run.boss.dead, deadT: run.boss.deadT } : null,
+      toast: run.toast, toastT: run.toastT,
+      over: run.over, won: run.won, results: run.results
+    };
+  };
+
+  GAME.applySnapshot = function (snap) {
+    var run = GAME.run;
+    if (!snap) return;
+    if (snap.stageIndex !== run.stageIndex) {
+      // carrega fase sem resetar o player local (guest) de forma destrutiva
+      GAME.loadStage(snap.stageIndex, true);
+    }
+    run.camX = snap.camX; run.shake = snap.shake; run.time = snap.time;
+    run.toast = snap.toast; run.toastT = snap.toastT;
+    if (snap.over) run.over = true;
+    if (snap.won) run.won = true;
+    if (snap.results) run.results = snap.results;
+    // p2 (guest's own player) comes from snap.p2
+    if (snap.p2 && run.player) {
+      var p = run.player;
+      p.x = snap.p2.x; p.y = snap.p2.y; p.vx = snap.p2.vx; p.vy = snap.p2.vy;
+      p.facing = snap.p2.facing; p.anim = snap.p2.anim; p.animT = snap.p2.animT;
+      p.hp = snap.p2.hp; p.maxHp = snap.p2.maxHp; p.mp = snap.p2.mp; p.maxMp = snap.p2.maxMp;
+      p.level = snap.p2.level; p.gold = snap.p2.gold; p.kills = snap.p2.kills;
+      p.charge = snap.p2.charge; p.dead = snap.p2.dead; p.deadT = snap.p2.deadT;
+    }
+    // remotePlayer (host) from snap.p1
+    if (!run.remotePlayer) run.remotePlayer = { kind: 'player', x: 0, y: 0, w: 34, h: 62, facing: 1, anim: 'idle', animT: 0, charge: 0, weapon: { color: '#ffe9a8' }, stats: { synergy: false }, dead: false, cls: 'guerreiro', weaponId: 'espada_ferro', armorId: 'armadura_aprendiz', ringId: null };
+    var rp = run.remotePlayer;
+    if (snap.p1) {
+      rp.x = snap.p1.x; rp.y = snap.p1.y; rp.vx = snap.p1.vx; rp.vy = snap.p1.vy;
+      rp.facing = snap.p1.facing; rp.anim = snap.p1.anim; rp.animT = snap.p1.animT;
+      rp.hp = snap.p1.hp; rp.maxHp = snap.p1.maxHp; rp.mp = snap.p1.mp; rp.maxMp = snap.p1.maxMp;
+      rp.level = snap.p1.level; rp.charge = snap.p1.charge; rp.dead = snap.p1.dead;
+      if (snap.p1.cls) { rp.cls = snap.p1.cls; var c = G.CLASSES[rp.cls] || G.CLASSES.guerreiro; rp.weaponId = c.weapon; rp.armorId = c.armor; rp.weapon = G.WEAPONS[rp.weaponId]; }
+      if (!rp.weapon) rp.weapon = { color: '#ffe9a8' };
+      if (!rp.stats) rp.stats = { synergy: false };
+      if (rp.stats.synergy === undefined) rp.stats.synergy = false;
+    }
+    // boss
+    if (snap.boss) {
+      if (!run.boss) run.boss = { kind: 'boss', type: (run.stage.boss || 'gorgar'), art: (run.stage.boss || 'gorgar'), name: '', x: snap.boss.x, y: snap.boss.y, w: 60, h: 90, facing: snap.boss.facing, hp: snap.boss.hp, maxHp: snap.boss.maxHp, anim: 'idle', animT: snap.boss.animT, dead: snap.boss.dead, deadT: snap.boss.deadT, hitFlash: 0 };
+      else { run.boss.x = snap.boss.x; run.boss.y = snap.boss.y; run.boss.hp = snap.boss.hp; run.boss.maxHp = snap.boss.maxHp; run.boss.animT = snap.boss.animT; run.boss.facing = snap.boss.facing; run.boss.dead = snap.boss.dead; run.boss.deadT = snap.boss.deadT; }
+      run.bossBar = (run.boss.maxHp > 0) ? (run.boss.hp / run.boss.maxHp) : 0;
+    } else if (run.boss && run.boss.dead) {
+      // keep
+    }
+    // enemies
+    run.enemies = run.enemies || [];
+    // rebuild enemies array to match snapshot count
+    // simple: update existing by index, append if needed
+    for (var i = 0; i < snap.enemies.length; i++) {
+      var se = snap.enemies[i];
+      var en = run.enemies[i];
+      if (!en) {
+        en = { kind: 'enemy', type: se.type, art: se.type, name: se.type, x: se.x, y: se.y, w: 32, h: 32, facing: se.facing, anim: se.anim, animT: se.animT, hp: se.hp, maxHp: se.maxHp, dead: se.dead, deadT: se.deadT, hitFlash: se.hitFlash, active: true };
+        run.enemies.push(en);
+      } else {
+        en.type = se.type; en.x = se.x; en.y = se.y; en.hp = se.hp; en.maxHp = se.maxHp;
+        en.anim = se.anim; en.animT = se.animT; en.facing = se.facing;
+        en.dead = se.dead; en.deadT = se.deadT; en.hitFlash = se.hitFlash;
+      }
+    }
+    while (run.enemies.length > snap.enemies.length) run.enemies.pop();
+    // projectiles: reset pool and recreate active
+    for (var k = 0; k < PROJS.length; k++) PROJS[k].active = false;
+    for (var q = 0; q < snap.projs.length; q++) {
+      var sp = snap.projs[q];
+      var pr = takeFrom(PROJS, sq);
+      if (!pr) break;
+      pr.active = true; pr.x = sp.x; pr.y = sp.y; pr.vx = sp.vx; pr.vy = sp.vy;
+      pr.w = sp.w; pr.h = sp.h; pr.rot = sp.rot; pr.color = sp.color;
+      pr.kind = sp.kind; pr.style = sp.style; pr.scale = sp.scale;
+      pr.friendly = sp.friendly; pr.life = sp.life; pr.maxLife = sp.life;
     }
   };
 
@@ -1958,6 +2164,23 @@
 
     if (p.charge > 0.55 && !p.dead) {
       A.glow(ctx, G.cx(p) + p.facing * 20, p.y + p.h * 0.42, 26, p.weapon.color, 0.55);
+    }
+
+    /* segundo jogador (co-op) */
+    var p2 = run.player2 || run.remotePlayer;
+    if (p2 && !p2.dead) {
+      if (p2.stats && p2.stats.synergy) A.glow(ctx, G.cx(p2), G.cy(p2), 58, G.elementColor(p2.stats.synergyEl || 'neutro'), 0.25);
+      // sprite simples: usa sheet do p2 se disponível, senão desenha retângulo
+      var sheet2 = null;
+      try { sheet2 = S.playerSheet(p2); } catch (e) { sheet2 = null; }
+      if (sheet2) S.draw(ctx, sheet2, p2.anim || 'idle', p2.animT || 0, p2.x, p2.y, p2.w || 34, p2.h || 62, p2.facing || 1, false);
+      else { ctx.fillStyle = '#6ef2b0'; ctx.fillRect(p2.x, p2.y, p2.w || 34, p2.h || 62); }
+      // barra de vida
+      var bw2 = Math.min(60, (p2.w || 34) + 10);
+      var bx2 = G.cx(p2) - bw2 / 2, by2 = p2.y - 12;
+      ctx.fillStyle = 'rgba(8,6,15,.8)'; ctx.fillRect(bx2 - 1, by2 - 1, bw2 + 2, 6);
+      ctx.fillStyle = '#b8323c'; ctx.fillRect(bx2, by2, bw2, 4);
+      ctx.fillStyle = '#7fe08a'; ctx.fillRect(bx2, by2, bw2 * G.clamp((p2.hp || 1) / (p2.maxHp || 1), 0, 1), 4);
     }
 
     /* projéteis */

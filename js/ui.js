@@ -156,7 +156,12 @@
       onClick: function () { UI.bookPage = 0; UI.bookIndex = false; UI.bookFlip = 0; UI.screen = 'book'; }
     });
     UI.button(ctx, {
-      x: bx, y: by + 216, w: bw, h: 38, label: G.i18n.t('map_title'), size: 12,
+      x: bx, y: by + 216, w: 145, h: 38, label: G.i18n.t('multiplayer'), size: 10,
+      sub: G.i18n.t('multiplayer_sub'),
+      onClick: function () { UI.mpMode = 'menu'; UI.mpCode = ''; UI.mpStatus = ''; UI.mpClass = 'guerreiro'; UI.screen = 'multiplayer'; }
+    });
+    UI.button(ctx, {
+      x: bx + 155, y: by + 216, w: 145, h: 38, label: G.i18n.t('map_title'), size: 10,
       disabled: !hasSave,
       sub: G.i18n.t('stage_map_sub'),
       onClick: function () {
@@ -777,6 +782,100 @@
       onClick: function () { UI.confirmClear = false; UI.screen = 'title'; }
     });
     txt(ctx, G.i18n.t('settings_back_hint'), W / 2, 496, 10, 'rgba(232,226,208,.3)', 'center', false, 400);
+  }
+
+  /* ---------------- multiplayer (co-op por código) ---------------- */
+  UI.mpMode = 'menu';
+  UI.mpCode = '';
+  UI.mpStatus = '';
+  UI.mpClass = 'guerreiro';
+
+  function drawMultiplayer(ctx, t) {
+    A.background(ctx, G.STAGES[2], t * 8);
+    ctx.fillStyle = 'rgba(6,5,12,.84)'; ctx.fillRect(0, 0, W, H);
+    panel(ctx, 140, 60, W - 280, H - 120);
+    txtGlow(ctx, G.i18n.t('multiplayer'), W / 2, 112, 30, GOLD, 'rgba(143,123,255,.6)', 'center');
+    txt(ctx, G.i18n.t('mp_desc'), W / 2, 138, 12, 'rgba(232,226,208,.65)', 'center', false, 400);
+
+    // classe
+    txt(ctx, G.i18n.t('mp_class') + ': ' + G.i18n.clsName(UI.mpClass), W / 2, 170, 13, INK, 'center', true);
+    UI.button(ctx, { x: W / 2 - 160, y: 182, w: 100, h: 30, label: G.i18n.clsName('guerreiro'), size: 10, onClick: function () { UI.mpClass = 'guerreiro'; } });
+    UI.button(ctx, { x: W / 2 - 50, y: 182, w: 100, h: 30, label: G.i18n.clsName('mago'), size: 10, onClick: function () { UI.mpClass = 'mago'; } });
+    UI.button(ctx, { x: W / 2 + 60, y: 182, w: 100, h: 30, label: G.i18n.clsName('ladino'), size: 10, onClick: function () { UI.mpClass = 'ladino'; } });
+
+    if (UI.mpMode === 'menu') {
+      UI.button(ctx, {
+        x: W / 2 - 150, y: 240, w: 300, h: 46, label: G.i18n.t('mp_host'), size: 14, sub: G.i18n.t('mp_host_sub'),
+        onClick: function () {
+          UI.mpMode = 'host';
+          UI.mpStatus = G.i18n.t('mp_connecting');
+          G.net.onStatus = function (s) { UI.mpStatus = s; };
+          G.net.host(UI.mpClass);
+        }
+      });
+      UI.button(ctx, {
+        x: W / 2 - 150, y: 296, w: 300, h: 46, label: G.i18n.t('mp_join'), size: 14, sub: G.i18n.t('mp_join_sub'),
+        onClick: function () {
+          UI.mpMode = 'join';
+          UI.mpStatus = G.i18n.t('mp_enter_code');
+          var code = window.prompt(G.i18n.t('mp_enter_code_prompt'), '');
+          if (code) { UI.mpCode = code.trim(); }
+        }
+      });
+    } else if (UI.mpMode === 'host') {
+      txt(ctx, G.i18n.t('mp_your_code'), W / 2, 250, 12, 'rgba(232,226,208,.6)', 'center');
+      txt(ctx, G.net.code || '...', W / 2, 282, 20, GOLD, 'center', true);
+      txt(ctx, G.i18n.t('mp_share_code'), W / 2, 304, 11, 'rgba(232,226,208,.5)', 'center');
+      txt(ctx, UI.mpStatus || G.net.status || '', W / 2, 340, 12, '#d8d0ff', 'center');
+      var canStart = !!(G.net.conn && G.net.conn.open);
+      UI.button(ctx, {
+        x: W / 2 - 120, y: 360, w: 240, h: 44, label: G.i18n.t('mp_start'), size: 14,
+        disabled: !canStart,
+        onClick: function () {
+          var remoteCls = G.net.remoteCls || 'guerreiro';
+          G.net.send({ type: 'start', stageIndex: 0, hostCls: UI.mpClass, guestCls: remoteCls });
+          G.net.ready = true;
+          G.game.newRun(UI.mpClass, null, { mp: true, role: 'host', remoteCls: remoteCls });
+          if (G.game.run) G.game.run.remoteInput = G.net.remoteInput || G.game.run.remoteInput;
+          UI.screen = 'play';
+          G.game.paused = false;
+        }
+      });
+    } else if (UI.mpMode === 'join') {
+      txt(ctx, G.i18n.t('mp_code') + ': ' + (UI.mpCode || '—'), W / 2, 255, 14, GOLD, 'center', true);
+      txt(ctx, UI.mpStatus || G.net.status || '', W / 2, 290, 12, '#d8d0ff', 'center');
+      UI.button(ctx, {
+        x: W / 2 - 150, y: 320, w: 145, h: 40, label: G.i18n.t('mp_paste_code'), size: 11,
+        onClick: function () {
+          var code = window.prompt(G.i18n.t('mp_enter_code_prompt'), UI.mpCode || '');
+          if (code) UI.mpCode = code.trim();
+        }
+      });
+      UI.button(ctx, {
+        x: W / 2 + 5, y: 320, w: 145, h: 40, label: G.i18n.t('mp_connect'), size: 11,
+        disabled: !UI.mpCode,
+        onClick: function () {
+          UI.mpStatus = G.i18n.t('mp_connecting');
+          G.net.onStatus = function (s) { UI.mpStatus = s; };
+          G.net.onData = function (data) {
+            if (data && data.type === 'snap' && G.game.run) G.game.run.snapshotPending = data.snap;
+          };
+          G.net.onStart = function (data) {
+            var guestCls = data.guestCls || UI.mpClass;
+            G.game.newRun(guestCls, null, { mp: true, role: 'guest', remoteCls: data.hostCls || 'guerreiro' });
+            // load stage from host
+            G.game.loadStage(data.stageIndex || 0, true);
+            UI.screen = 'play';
+            G.game.paused = false;
+          };
+          G.net.join(UI.mpCode, UI.mpClass);
+        }
+      });
+      txt(ctx, G.i18n.t('mp_wait_host'), W / 2, 390, 11, 'rgba(232,226,208,.45)', 'center');
+    }
+
+    txt(ctx, G.i18n.t('mp_note'), W / 2, 430, 10, 'rgba(232,226,208,.4)', 'center');
+    UI.button(ctx, { x: W / 2 - 90, y: H - 74, w: 180, h: 38, label: G.i18n.t('back'), size: 13, onClick: function () { G.net.disconnect(); UI.screen = 'title'; } });
   }
 
   /* ---------------- como jogar / créditos ---------------- */
@@ -1439,6 +1538,7 @@
       case 'book': drawBook(ctx, t); break;
       case 'settings': drawSettings(ctx, t); break;
       case 'credits': drawCredits(ctx, t); break;
+      case 'multiplayer': drawMultiplayer(ctx, t); break;
       case 'play':
         if (run) {
           G.game.draw(ctx);

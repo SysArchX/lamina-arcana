@@ -2,8 +2,11 @@
 
 **Projeto:** `/home/lazaro/rpg-project`
 **Jogo:** LÂMINA ARCANA — O Selo do Abismo
-**Repo configurado:** `https://github.com/SysArchX/lamina-arcana.git` (remote `origin`, branch `main`)
-**Estado:** jogo completo, verificado e jogável. Faltam só **3 coisas** (abaixo), e duas dependem de conta/SDK, não de código.
+**Repositório:** https://github.com/SysArchX/lamina-arcana (público, conta `SysArchX`)
+**Site:** https://sysarchx.github.io/lamina-arcana/
+**Link curto:** https://is.gd/laminaarcana
+**Downloads:** https://github.com/SysArchX/lamina-arcana/releases/tag/v1.0.0
+**Estado:** publicado, com builds de Android, iOS, Linux e Windows gerados e anexados à release.
 
 ---
 
@@ -11,207 +14,131 @@
 
 | Item | Estado |
 |---|---|
-| Jogo (código) | ✅ completo e testado (4.705 frames sem erro) |
-| Site (arquivos) | ✅ pronto; já rodou público por túnel |
-| Site (link fixo) | ❌ falta autenticar no GitHub e dar push |
-| `.deb` (Linux) | ✅ gerado: `dist/lamina-arcana_1.0.0_arm64.deb` |
-| `.exe` (Windows) | ✅ gerado: `dist/lamina-arcana_1.0.0_win-x64_portable.zip` |
-| `.apk` | ❌ falta Android SDK (aqui é ARM64 e as tools são x86_64) |
-| `.ipa` | ❌ exige macOS + Xcode |
-| Link curto (is.gd) | ❌ depende do link fixo do site |
-
-> O link `trycloudflare.com` que eu te passei **morreu** quando a sessão terminou.
-> Para ligar de novo: `./scripts/tunel.sh` (temporário, some ao fechar o terminal).
+| Jogo (código) | ✅ completo, `smoke` com 4.705 frames e 0 erros |
+| Site no GitHub Pages | ✅ no ar (HTTP 200) |
+| Link curto is.gd | ✅ `https://is.gd/laminaarcana` |
+| `.apk` (Android) | ✅ na release (`Lamina-Arcana-1.0.0-android.apk`, 3,7 MB) |
+| `.ipa` (iOS) | ✅ na release, **sem assinatura** |
+| `.deb` (Linux) | ✅ amd64 (CI) e arm64 (local) |
+| `.exe` (Windows) | ✅ instalador NSIS + versão portátil |
+| Builds automáticos | ✅ `.github/workflows/builds` com 4 jobs verdes |
 
 ---
 
-## 1. O QUE FALTA (ordem recomendada)
+## 1. Como instalar em cada aparelho
 
-### Falta 1 — Publicar no GitHub (desbloqueia o resto)
+### Android
 
-O repositório local já existe, com 3 commits e o `origin` apontando para
-`SysArchX/lamina-arcana`. Falta **autenticação** (não há `gh` nem token nesta
-máquina).
+1. Baixe `Lamina-Arcana-1.0.0-android.apk` pela release.
+2. Toque no arquivo → "Instalar mesmo assim" (é APK **debug**, sem assinatura de loja).
+3. Precisa permitir "instalar de fontes desconhecidas" para o navegador/gerenciador.
 
-```bash
-cd /home/lazaro/rpg-project
-
-# opção A: GitHub CLI (instala sem sudo, ARM64)
-mkdir -p ~/bin && cd ~/bin
-curl -fsSL -o gh.tar.gz https://github.com/cli/cli/releases/latest/download/gh_2.62.0_linux_arm64.tar.gz
-tar -xzf gh.tar.gz && export PATH="$HOME/bin/$(ls -d gh_* | head -1)/bin:$PATH"
-gh auth login          # escolha GitHub.com → HTTPS → login pelo navegador
-cd /home/lazaro/rpg-project
-gh repo create lamina-arcana --public --source=. --remote=origin --push
-```
+Por cabo, com ADB:
 
 ```bash
-# opção B: token (crie em github.com/settings/tokens, escopo "repo")
-cd /home/lazaro/rpg-project
-git push -u origin main
-# usuário: SysArchX    senha: <cole o token>
+adb install -r Lamina-Arcana-1.0.0-android.apk
 ```
 
-Se o repositório já existir no site, use só a opção B (ou
-`git remote set-url origin https://github.com/SysArchX/lamina-arcana.git`).
+### iOS
 
-### Falta 2 — Ligar o site (GitHub Pages)
+O `.ipa` da release é **não assinado**. Ele não instala em iPhone comum: o iOS exige
+assinatura (certificado + provisioning). Opções, da mais barata à mais definitiva:
 
-Depois do push:
+- **AltStore / SideStore** — assina com seu Apple ID grátis, revalida a cada 7 dias.
+- **Xcode** — abra `ios/App/App.xcworkspace`, escolha seu time em *Signing & Capabilities*,
+  rode no aparelho conectado (mesma validade de 7 dias com conta grátis).
+- **Apple Developer Program** (US$ 99/ano) — TestFlight e App Store, sem expiração.
 
-1. GitHub → repositório `lamina-arcana` → **Settings → Pages**.
-2. Em *Source*, escolha **GitHub Actions**.
-3. Aba **Actions** → workflow **deploy-site** → deve rodar sozinho no push.
-4. Link: **https://sysarchx.github.io/lamina-arcana/**
-
-Ou, com `gh` autenticado:
+### Linux
 
 ```bash
-./scripts/deploy-site.sh        # cria/empurra e ativa o Pages
+sudo dpkg -i Lamina-Arcana-1.0.0-amd64.deb     # PCs x86_64
+sudo dpkg -i Lamina-Arcana-1.0.0-arm64.deb     # Raspberry/ARM
 ```
 
-### Falta 3 — Encurtar com is.gd
+### Windows
 
-Só depois que o Pages estiver no ar:
-
-```bash
-./scripts/encurtar.sh https://sysarchx.github.io/lamina-arcana/ laminaarcana
-# esperado: https://is.gd/laminaarcana
-```
-
-> `trycloudflare.com` é bloqueado pelo is.gd (e v.gd/TinyURL/da.gd).
-> Domínio `github.io` funciona normalmente.
+`Lamina-Arcana-1.0.0-setup.exe` (instalador) ou `Lamina-Arcana-1.0.0-portable-win.zip`
+(descompactar e rodar `Lâmina Arcana.exe`, sem instalar).
 
 ---
 
-## 2. O que NÃO dá para fazer nesta máquina (e a saída)
+## 2. Sobre "nativo" — o ponto honesto
 
-### 2.1 APK
+O `.apk` e o `.ipa` acima são **apps instaláveis de verdade**, com ícone, nome e
+empacotamento nativo (Capacitor). Mas por dentro eles abrem o jogo numa **WebView**
+(Chromium no Android, WKWebView no iOS). Ou seja: **não é HTML aberto no navegador**,
+mas também **não é código nativo** — é a mesma engine JS rodando dentro da casca nativa.
 
-Motivo real, verificado:
+Para ser 100% nativo, o motor precisa ser reescrito numa stack nativa. Caminhos reais:
 
-```
-uname -m  →  aarch64
-sdkmanager → não instalado
-sudo      → indisponível
-qemu/box64 → não instalado
-```
+| Caminho | O que é | Custo |
+|---|---|---|
+| **Godot 4 (GDScript)** | exporta binário nativo `.apk`/`.aab` e `.ipa`; game engine, não navegador | port completo do jogo (semanas) |
+| **Kotlin + Compose Canvas** (Android) e **Swift + SpriteKit** (iOS) | 100% nativo, duas bases de código | 2× o port anterior |
+| Capacitor (atual) | casca nativa + WebView | já pronto |
 
-As *command-line tools* oficiais do Android são **x86_64**; sem emulação não
-rodam aqui. O projeto Android nativo **já foi gerado** em `android/`.
-
-Três caminhos:
-
-**A) PC com Android Studio (mais direto)**
-
-```bash
-cd /home/lazaro/rpg-project
-npm install
-npm run web
-npx cap sync android
-npx cap open android     # Android Studio → Build → Build APK(s)
-```
-
-**B) Linha de comando, com SDK instalado**
-
-```bash
-npm run apk
-# saída: android/app/build/outputs/apk/debug/app-debug.apk
-```
-
-**C) GitHub Actions (não precisa de SDK na sua máquina)**
-
-Depois do push: **Actions → builds → Run workflow**.
-Baixe o artefato `lamina-arcana-apk`.
-O mesmo workflow gera `.deb`, `.exe` e `.ipa` (sem assinatura).
-
-### 2.2 IPA
-
-Exige **macOS + Xcode** e, para instalar em iPhone, conta Apple Developer.
-
-```bash
-npm run cap:add:ios
-npm run ios
-npx cap open ios        # Xcode → Product → Archive → Distribute
-```
-
-No CI sai `lamina-arcana-ipa-unsigned` — serve para inspeção, **não instala**
-sem re-assinatura.
-
-### 2.3 "Nativo" de verdade
-
-Electron e Capacitor geram **executáveis nativos**, sem navegador e sem servidor,
-mas desenham o jogo num Chromium/WebView. Para UI 100% nativa (Kotlin/Swift/C++)
-seria preciso reescrever o jogo em outra engine — o caminho mais curto é Godot 4
-(exporta `.exe`, `.apk` e, via macOS, `.ipa`). É um port completo, não um ajuste
-de build.
+Enquanto isso, a release atual já entrega apps instaláveis nas duas lojas possíveis.
 
 ---
 
-## 3. Rodar e testar em casa
+## 3. Site
+
+Já está no ar automaticamente via GitHub Actions (`deploy-site`) a cada push na `main`:
+
+- https://sysarchx.github.io/lamina-arcana/
+- https://is.gd/laminaarcana
+
+Para republicar manualmente:
 
 ```bash
 cd /home/lazaro/rpg-project
-
-# jogar no navegador
-node scripts/servir.js          # http://localhost:8080
-
-# teste automático (roda o jogo headless)
-node scripts/smoke.js
-
-# checar sintaxe de tudo
-for f in js/*.js scripts/*.js electron/main.js; do node --check "$f"; done
+git add -A && git commit -m "ajuste" && git push     # o Pages atualiza sozinho
+gh workflow run deploy-site                           # ou forçar
+gh run watch $(gh run list --workflow=deploy-site --limit 1 --json databaseId --jq '.[0].databaseId')
 ```
 
-Site num arquivo só (abre com duplo clique, funciona offline):
-
-```bash
-node scripts/build-single-file.js
-xdg-open dist/site/lamina-arcana.html
-```
+Olink do túnel Cloudflare (`trycloudflare.com`) era **temporário** e morreu com a sessão.
+O is.gd bloqueia esse domínio; por isso o link curto usa `github.io`.
 
 ---
 
-## 4. Artefatos já prontos (não committados: `dist/` está no .gitignore)
+## 4. Regerar builds
 
-```
-dist/lamina-arcana_1.0.0_arm64.deb              80 MB   → sudo dpkg -i
-dist/lamina-arcana_1.0.0_win-x64_portable.zip  103 MB   → descompactar, rodar "Lamina Arcana.exe"
-dist/site/                                              → pasta pronta p/ Netlify Drop
-dist/site/lamina-arcana.html                   164 KB   → arquivo único do jogo
-dist/linux-arm64-unpacked/                              → árvore do app Electron
-```
-
-Se quiser guardar no repositório, crie uma release:
+Tudo pelo CI (não precisa de SDK na sua máquina):
 
 ```bash
-gh release create v1.0.0 dist/lamina-arcana_1.0.0_arm64.deb \
-  dist/lamina-arcana_1.0.0_win-x64_portable.zip \
-  --title "Lâmina Arcana 1.0.0" --notes "Primeira versão jogável"
+gh workflow run builds
+gh run list --workflow=builds --limit 1
+gh run download <run-id> -D apps
 ```
 
-### Regerar
+Localmente:
 
 ```bash
 npm install
-bash scripts/build-deb.sh            # .deb (funciona em ARM64, sem fpm)
+node scripts/smoke.js                # teste headless do jogo
+bash scripts/build-deb.sh            # .deb arm64 (sem fpm)
 bash scripts/build-win-portable.sh   # .exe portátil (sem Wine)
+node scripts/build-single-file.js    # HTML único em dist/site/
 ```
+
+APK local exige Android SDK + JDK 17; IPA exige macOS + Xcode.
 
 ---
 
 ## 5. Checklist
 
-- [ ] `gh auth login` (ou token) feito
-- [ ] `git push -u origin main` concluído
-- [ ] Repositório `SysArchX/lamina-arcana` visível
-- [ ] Pages ativado em **Settings → Pages → GitHub Actions**
-- [ ] Workflow `deploy-site` verde
-- [ ] Site abre em `https://sysarchx.github.io/lamina-arcana/`
-- [ ] `./scripts/encurtar.sh ... laminaarcana` devolve `https://is.gd/laminaarcana`
-- [ ] Workflow `builds` rodado (gera APK, .deb, .exe, .ipa)
-- [ ] APK instalado no celular
-- [ ] (Opcional) `.ipa` assinado com conta Apple
+- [x] `gh auth login` feito (conta `SysArchX`, escopos `repo`, `workflow`, `gist`)
+- [x] Repositório público criado e recebendo push em `main`
+- [x] Pages ativo (**Settings → Pages → GitHub Actions**)
+- [x] Workflow `deploy-site` verde
+- [x] Site responde HTTP 200 com o título correto
+- [x] Link curto is.gd criado
+- [x] Workflow `builds` com APK, IPA, .deb e .exe verdes
+- [x] Release `v1.0.0` com 6 arquivos
+- [ ] APK instalado e jogado no celular
+- [ ] `.ipa` assinado e instalado no iPhone
 - [ ] Playtest: chefe da fase 1 derrotado e portal cruzado
 
 ---
@@ -220,16 +147,13 @@ bash scripts/build-win-portable.sh   # .exe portátil (sem Wine)
 
 | Sintoma | Causa | Solução |
 |---|---|---|
-| `gh: command not found` | CLI não instalado | opção A (download) ou use token |
-| `remote: Permission denied` | token/senha errada | refaça `gh auth login` ou use PAT |
-| `git push` pede senha | autenticação HTTPS | senha = **token pessoal**, não a do site |
-| Pages 404 por 1–2 min | primeiro deploy em andamento | espere o workflow terminar |
-| `npm run apk` falha | sem JDK 17 / Android SDK | use Android Studio ou o CI |
-| `fpm ... Exec format error` | já resolvido | use `scripts/build-deb.sh`, não `npm run dist:deb` |
-| `wine is required` | já resolvido | use `scripts/build-win-portable.sh` |
+| Push recusado: "workflow scope" | token sem escopo `workflow` | `gh auth refresh -s workflow,repo` |
+| `electron-builder` falha: "GitHub Personal Access Token is not set" | tentou publicar em CI | já corrigido com `--publish never` |
+| `fpm ... Exec format error` | fpm é x86 e a máquina é ARM | use `scripts/build-deb.sh` |
+| `wine is required` | build NSIS no Linux | use `scripts/build-win-portable.sh` |
+| Pages 404 nos primeiros minutos | deploy inicial em andamento | aguarde o workflow |
+| APK não instala | assinatura/versão anterior | desinstale a versão anterior e reinstale |
 | Jogo abre preto | erro de JS | F12 → console; há overlay vermelho na tela |
-| Sem áudio | bloqueio do navegador | clique/toque uma vez |
-| Túnel `trycloudflare` caiu | processo encerrado | `./scripts/tunel.sh` de novo |
 
 ---
 
@@ -243,42 +167,33 @@ js/art.js       sprites procedurais e animações
 js/game.js      física, combate, IA, chefes, fases
 js/ui.js        menus, HUD, mochila, loja, telas finais
 js/main.js      loop principal
-electron/main.js            janela desktop
-capacitor.config.json       Android/iOS
-scripts/servir.js           servidor local
-scripts/smoke.js            teste headless
-scripts/build-deb.sh        .deb sem fpm
+electron/main.js               janela desktop
+capacitor.config.json          Android/iOS
+android/                       projeto Android (Capacitor)
+ios/                           projeto Xcode (Capacitor)
+scripts/servir.js              servidor local
+scripts/smoke.js               teste headless
+scripts/build-deb.sh           .deb sem fpm
 scripts/build-win-portable.sh  .exe sem Wine
 scripts/build-single-file.js   HTML único
-scripts/deploy-site.sh      repo + Pages
-scripts/encurtar.sh         is.gd
-scripts/tunel.sh            link temporário
-.github/workflows/pages.yml   deploy automático
-.github/workflows/build.yml   APK/.deb/.exe/.ipa
-GUIA-COMPLETO.md            documentação técnica completa
-PROGRESSO.md                registro de progresso
-```
-
-**Histórico git local (3 commits, branch `main`):**
-
-```
-5aa1e0f Publica o site por túnel e adiciona build do site em arquivo único
-0111787 Verifica o jogo headless e gera artefatos nativos
-be4682f Lâmina Arcana: RPG de ação com chefes, armas e progressão
+.github/workflows/pages.yml    deploy do site
+.github/workflows/build.yml    APK/.ipa/.deb/.exe
+release/                       cópias renomeadas dos instaladores
+COMECE-AQUI.md                 este arquivo
+GUIA-COMPLETO.md               documentação técnica
+PROGRESSO.md                   histórico de decisões e correções
 ```
 
 ---
 
-## 8. Resumo do que já foi validado (para não refazer)
+## 8. O que já foi validado
 
-- `node --check` em 9 arquivos: OK.
-- `node scripts/smoke.js`: 4.705 frames, 0 erros — menus, 3 classes, 5 fases,
-  hordas com portões, 5 chefes, portal/avanço de fase, loja, mochila, pausa,
-  game over e vitória.
-- Servidor local: HTTP 200 em `/`, CSS, JS, favicon e manifest.
-- Túnel público: HTTP 200 e título correto (link já expirou).
-- `.deb`: `dpkg-deb -I` válido, 80 MB, arm64.
-- Windows portátil: zip com `Lamina Arcana.exe`.
-- Projeto Android: `cap add android` concluído.
-
-Bom descanso — quando voltar, comece pela **Falta 1**. 🙂
+- `node --check` nos 9 arquivos JS/main: OK.
+- `node scripts/smoke.js`: 4.705 frames, 0 erros — menus, 3 classes, 5 fases, hordas,
+  5 chefes, portal, loja, mochila, pausa, game over e vitória.
+- Site: HTTP 200 e `<title>LÂMINA ARCANA — O Selo do Abismo</title>`.
+- `is.gd/laminaarcana`: redirect 200.
+- CI: jobs `APK (Android)`, `.ipa (iOS)`, `.deb (Linux)` e `.exe (Windows)` concluídos
+  com sucesso no run `47595744877`.
+- APK contém `classes.dex`, `AndroidManifest.xml` e `assets/public/index.html`.
+- IPA contém `Payload/App.app/App` (binário Mach-O) e os storyboards nativos.

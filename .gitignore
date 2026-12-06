@@ -11,3 +11,8 @@ Thumbs.db
 .vscode/
 .cache-electron/
 cloudflared
+release/
+apps/
+.build.log
+.build2.log
+.gh-refresh.log

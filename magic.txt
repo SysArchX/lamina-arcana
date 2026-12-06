@@ -1,0 +1,42 @@
+# DIRETRIZES DE DESIGN E MECÂNICAS (ESTILO MAGIC RAMPAGE)
+
+Quero que você desenvolva o jogo com base na estrutura, ritmo e mecânicas clássicas de **Magic Rampage** (Action-RPG de plataforma 2D lateral com foco em combate de projéteis, equipamentos elementais e exploração de segredos). Siga rigorosamente estas especificações técnicas e de gameplay:
+
+## 1. Loop Principal e Estrutura de Fases
+- **Formato:** Plataforma 2D com rolagem lateral (side-scroller), dividido em fases fechadas (dungeons/castelos/florestas) com início, meio, chefes (bosses) ou salas de desafio e portal de saída.
+- **Exploração e Segredos:** Cada fase deve conter áreas secretas ocultas atrás de paredes falsas (que somem ou quebram ao encostar/atacar), plataformas escondidas e baús secretos.
+- **Pontuação e Ranqueamento:** Ao final de cada fase, o jogador recebe uma nota (ex: Estrela) baseada em três critérios: inimigos derrotados, segredos encontrados e **não sofrer dano** (bônus de "Sem Dano" / No Damage).
+
+## 2. Sistema de Combate e Física de Projéteis
+- **Ataque Principal (Arremesso/Disparo):** O combate não é baseado em combos corpo a corpo curtos, mas sim no **arremesso contínuo de armas** (espadas mágicas, machados, adagas, cajados ou martelos que voam pela tela).
+- **Física e Comportamento das Armas:**
+  - Armas pesadas (martelos/machados) têm trajetória em arco (gravidade), maior dano e empurrão (knockback), podendo quebrar escudos ou barreiras.
+  - Armas leves (adagas/espadas) têm trajetória reta, alta velocidade de disparo e atravessam inimigos dependendo do nível.
+  - Cajados disparam esferas mágicas com dano em área (splash damage).
+- **Tiro Carregado / Crítico:** Pressionar e segurar o botão de ataque (ou acertar no tempo certo) libera um disparo mais forte/brilhante com dano multiplicado.
+
+## 3. Sistema de RPG, Classes e Sinergia Elemental
+- **Classes de Personagem:** O jogador escolhe uma classe inicial (ex: Paladino, Mago, Ladino, Guerreiro, Bruxo) que define:
+  - Bônus percentual de dano com tipos específicos de armas (ex: Ladino ganha +40% com adagas; Mago ganha +40% com cajados).
+  - Uma **Habilidade Especial Ativa** com tempo de recarga (cooldown), como invocar um escudo sagrado, ficar invisível e rápido, lançar uma chuva de meteoros ou criar clones.
+- **Equipamentos (3 Slots Principais):**
+  1. **Armadura:** Define defesa, velocidade de movimento, altura do pulo e elemento.
+  2. **Arma:** Define dano base, velocidade de ataque e elemento.
+  3. **Anel (Acessório):** Concede bônus passivos críticos (velocidade de ataque, dano extra, salto duplo ou regeneração).
+- **Sinergia Elemental (Mecânica Chave):** Cada equipamento possui um **Elemento** (Fogo, Gelo, Água, Terra, Luz, Trevas, Ar). Se o jogador equipar **Armadura + Arma + Anel do mesmo elemento**, ele recebe um **bônus massivo de ataque e defesa** (ex: +50% a +100% de sinergia), além de imunidade a armadilhas daquele elemento (ex: armadura de Fogo não queima na lava).
+
+## 4. Inimigos, Armadilhas e Interação com o Cenário
+- **Variedade de Inimigos:** Esqueletos, zumbis, cavaleiros com escudo (que exigem quebrar a defesa ou atacar pelas costas), magos que teleportam, morcegos/inimigos voadores e aranhas.
+- **Armadilhas Mortais:** Espinhos retráteis no chão, lâminas pendulares, poços de lava/ácido, blocos esmagadores e estátuas que atiram flechas/bolas de fogo.
+- **Destrutíveis:** Barris, caixas e vasos espalhados pelo cenário que soltam moedas de ouro, poções de vida ou chaves para abrir portas trancadas.
+
+## 5. Economia, Loja e Progressão
+- **Moedas e Loja:** O ouro coletado nas fases e na destruição de objetos serve para comprar novos equipamentos, poções de cura e melhorar (upar) o nível das armas e armaduras atuais.
+- **Customização Visual:** Trocar de armadura ou arma altera imediatamente a aparência (sprite) do personagem em tempo real.
+
+## 6. Direção de Arte e Controles
+- **Visual:** Estilo 2D sombrio/gótico estilizado (cartoon dark fantasy), com iluminação dinâmica nos projéteis mágicos, tochas e efeitos de partículas nos impactos.
+- **Controles Responsivos:** Movimentação ágil (esquerda/direita), pulo preciso (com suporte a pulo duplo via itens/classes), botão de ataque rápido e botão dedicado para a habilidade especial da classe.
+
+---
+**Instrução para o Agente:** Use toda essa base estrutural como arquitetura principal do projeto. Comece definindo a engine/linguagem que vamos usar e construa o protótipo jogável implementando primeiro a movimentação, a física de arremesso de armas, o sistema de 3 slots de equipamento com bônus elemental e uma fase de teste com inimigos e paredes secretas.

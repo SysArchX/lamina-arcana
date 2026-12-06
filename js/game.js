@@ -1201,9 +1201,12 @@
     }
   };
 
+  /* zoom do mundo: heróis maiores na tela, leitura melhor de combate */
+  var ZOOM = 1.35, VW = W / ZOOM;
+
   GAME.updateCamera = function (dt) {
     var run = GAME.run, p = run.player;
-    var target = G.clamp(G.cx(p) - W * 0.46 + p.facing * 50, 0, run.stage.width - W);
+    var target = G.clamp(G.cx(p) - VW * 0.46 + p.facing * 50, 0, Math.max(0, run.stage.width - VW));
     run.camX = G.lerp(run.camX, target, Math.min(1, dt * 6));
     run.shake = Math.max(0, run.shake - 55 * dt);
   };
@@ -1359,7 +1362,9 @@
     if (sh > 0.3) ctx.translate(G.rnd(-sh, sh) * 0.45, G.rnd(-sh, sh) * 0.45);
     A.background(ctx, stage, run.camX);
     ctx.save();
-    ctx.translate(-Math.round(run.camX), 0);
+    ctx.scale(ZOOM, ZOOM);
+    var camY = stage.groundY - (H - 78) / ZOOM;
+    ctx.translate(-Math.round(run.camX), -Math.round(camY));
     A.ground(ctx, stage, run.camX);
 
     var i;

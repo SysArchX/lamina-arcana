@@ -114,31 +114,40 @@
       A.prop(ctx, x + 60 - ((t * 16) % 210), st.groundY, 'tombstone', x);
     }
     var v = ctx.createLinearGradient(0, 0, 0, H);
-    v.addColorStop(0, 'rgba(6,5,12,.55)');
-    v.addColorStop(0.5, 'rgba(6,5,12,.25)');
-    v.addColorStop(1, 'rgba(6,5,12,.85)');
+    v.addColorStop(0, 'rgba(6,5,12,.72)');
+    v.addColorStop(0.5, 'rgba(6,5,12,.34)');
+    v.addColorStop(1, 'rgba(6,5,12,.9)');
     ctx.fillStyle = v; ctx.fillRect(0, 0, W, H);
 
-    var titleY = 150 + Math.sin(t * 1.4) * 4;
+    var titleY = 112 + Math.sin(t * 1.4) * 3;
     ctx.save();
     ctx.shadowColor = 'rgba(143,123,255,.85)';
     ctx.shadowBlur = 40;
-    txt(ctx, 'LÂMINA', W / 2, titleY, 92, GOLD, 'center', true, 700);
+    txt(ctx, 'LÂMINA', W / 2, titleY, 74, GOLD, 'center', true, 700);
     ctx.restore();
     ctx.save();
     ctx.shadowColor = 'rgba(184,50,60,.8)';
     ctx.shadowBlur = 30;
-    txt(ctx, 'ARCANA', W / 2, titleY + 78, 72, '#d8cbb0', 'center', true, 700);
+    txt(ctx, 'ARCANA', W / 2, titleY + 60, 58, '#d8cbb0', 'center', true, 700);
     ctx.restore();
+    txt(ctx, 'O SELO DO ABISMO', W / 2, titleY + 88, 12, 'rgba(232,226,208,.6)', 'center', true, 400);
 
-    txt(ctx, 'O SELO DO ABISMO', W / 2, titleY + 112, 13, 'rgba(232,226,208,.6)', 'center', true, 400);
+    var save = G.store.read();
+    var hasSave = !!(save && save.player);
+    var saveLabel = 'nenhum save encontrado';
+    if (hasSave) {
+      var cls = G.CLASSES[save.player.cls] || G.CLASSES.guerreiro;
+      saveLabel = cls.name + ' · nível ' + (save.player.level || 1);
+    }
 
-    var hasSave = !!G.store.read();
-    var bw = 250, bx = W / 2 - bw / 2, by = 286;
-    UI.button(ctx, { x: bx, y: by, w: bw, h: 54, label: 'NOVO JOGO', onClick: function () { UI.screen = 'select'; G.audio.resume(); } });
+    var bw = 300, bx = W / 2 - bw / 2, by = 226;
+
     UI.button(ctx, {
-      x: bx, y: by + 64, w: bw, h: 52, label: 'CONTINUAR', disabled: !hasSave,
-      sub: hasSave ? 'carregar progresso' : 'nenhum save encontrado',
+      x: bx, y: by, w: bw, h: 56, label: 'INICIAR', size: 21, sub: 'nova jornada',
+      onClick: function () { UI.screen = 'select'; G.audio.resume(); }
+    });
+    UI.button(ctx, {
+      x: bx, y: by + 64, w: bw, h: 48, label: 'CONTINUAR', size: 16, disabled: !hasSave, sub: saveLabel,
       onClick: function () {
         var s = G.store.read();
         if (!s || !s.player) return;
@@ -146,23 +155,26 @@
         UI.screen = 'play';
       }
     });
-    UI.button(ctx, { x: bx, y: by + 130, w: 120, h: 42, label: 'HISTÓRIA', size: 14, onClick: function () { UI.storyPage = 0; UI.screen = 'story'; } });
-    UI.button(ctx, { x: bx + 130, y: by + 130, w: 120, h: 42, label: 'COMO JOGAR', size: 13, onClick: function () { UI.screen = 'help'; } });
-    UI.button(ctx, { x: bx, y: by + 180, w: bw, h: 40, label: 'CRÉDITOS', size: 14, onClick: function () { UI.screen = 'credits'; } });
-
-    /* áudio */
-    var ax = W - 132;
     UI.button(ctx, {
-      x: ax, y: 22, w: 50, h: 34, label: G.audio.musicOn ? '♪' : '✕', size: 16,
-      onClick: function () { G.audio.setMusic(!G.audio.musicOn); }
+      x: bx, y: by + 120, w: bw, h: 50, label: 'O LIVRO DO SELO', size: 15,
+      sub: 'a história completa · 13 capítulos de páginas viráveis',
+      onClick: function () { UI.bookPage = 0; UI.bookIndex = false; UI.bookFlip = 0; UI.screen = 'book'; }
     });
     UI.button(ctx, {
-      x: ax + 58, y: 22, w: 50, h: 34, label: G.audio.sfxOn ? '◉' : '✕', size: 16,
-      onClick: function () { G.audio.setSfx(!G.audio.sfxOn); }
+      x: bx, y: by + 180, w: 145, h: 38, label: 'CONFIGURAÇÕES', size: 10,
+      onClick: function () { UI.confirmClear = false; UI.settingsMsgT = 0; UI.screen = 'settings'; }
+    });
+    UI.button(ctx, {
+      x: bx + 155, y: by + 180, w: 145, h: 38, label: 'COMO JOGAR', size: 11,
+      onClick: function () { UI.screen = 'help'; }
+    });
+    UI.button(ctx, {
+      x: 20, y: H - 46, w: 116, h: 30, label: 'CRÉDITOS', size: 10,
+      onClick: function () { UI.screen = 'credits'; }
     });
 
-    txt(ctx, 'WASD / setas · ESPAÇO pula · J golpe · K magia · L esquiva', W / 2, H - 26, 12,
-      'rgba(232,226,208,.42)', 'center', false, 400);
+    txt(ctx, 'WASD / setas · ESPAÇO pula · J golpe · K magia · L esquiva', W / 2, H - 20, 11,
+      'rgba(232,226,208,.4)', 'center', false, 400);
   }
 
   /* ---------------- seleção de classe ---------------- */
@@ -237,49 +249,520 @@
     txt(ctx, 'clique em um herói para começar', W / 2, H - 26, 12, 'rgba(232,226,208,.4)', 'center', false, 400);
   }
 
-  /* ---------------- história ---------------- */
-  UI.storyPage = 0;
+  /* ---------------- O LIVRO DO SELO ---------------- */
+  UI.bookPage = 0;
+  UI.bookIndex = false;
+  UI.bookFlip = 0;
+  UI.bookDir = 1;
 
-  function drawStory(ctx, t) {
-    var pages = G.STORY || [];
-    if (!pages.length) { UI.screen = 'title'; return; }
-    var i = Math.max(0, Math.min(pages.length - 1, UI.storyPage));
-    var page = pages[i];
+  function bodyFont(size) {
+    return '400 ' + size + 'px "Georgia","Times New Roman",serif';
+  }
 
-    A.background(ctx, G.STAGES[i === 3 ? 4 : i], t * 6);
-    ctx.fillStyle = 'rgba(6,5,12,.86)'; ctx.fillRect(0, 0, W, H);
-    panel(ctx, 80, 44, W - 160, H - 132);
-
-    txtGlow(ctx, page.title, W / 2, 88, 22, GOLD, 'rgba(232,196,106,.5)', 'center');
-    ctx.fillStyle = 'rgba(232,196,106,.28)';
-    ctx.fillRect(W / 2 - 150, 102, 300, 1);
-
-    for (var li = 0; li < page.lines.length; li++) {
-      if (!page.lines[li]) continue;
-      txt(ctx, page.lines[li], W / 2, 132 + li * 19, 14, 'rgba(232,226,208,.86)', 'center', false, 400);
+  function wrapLines(ctx, text, maxW) {
+    var words = String(text || '').split(/\s+/);
+    var lines = [], line = '';
+    for (var i = 0; i < words.length; i++) {
+      var test = line ? line + ' ' + words[i] : words[i];
+      if (line && ctx.measureText(test).width > maxW) {
+        lines.push(line);
+        line = words[i];
+      } else line = test;
     }
+    if (line) lines.push(line);
+    return lines;
+  }
 
-    /* indicador de página */
-    var dotsW = pages.length * 16;
-    for (var d = 0; d < pages.length; d++) {
+  function flowHeight(ctx, paras, w, size, lh) {
+    ctx.font = bodyFont(size);
+    var h = 0;
+    for (var p = 0; p < paras.length; p++) {
+      h += wrapLines(ctx, paras[p], w).length * lh + lh * 0.5;
+    }
+    return h;
+  }
+
+  function flow(ctx, paras, x, y, w, size, lh, color, maxY) {
+    ctx.font = bodyFont(size);
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = color;
+    var cy = y + size * 0.86;
+    for (var p = 0; p < paras.length; p++) {
+      var lines = wrapLines(ctx, paras[p], w);
+      for (var i = 0; i < lines.length; i++) {
+        if (cy > maxY) return cy;
+        ctx.fillText(lines[i], x, cy);
+        cy += lh;
+      }
+      cy += lh * 0.5;
+    }
+    return cy;
+  }
+
+  /* texto que se encolhe até caber na página */
+  function fitFlow(ctx, paras, x, y, w, h, color) {
+    var size = 15.2, lh = 20.4;
+    while (size > 11.2 && flowHeight(ctx, paras, w, size, lh) > h) {
+      size -= 0.4;
+      lh = size * 1.36;
+    }
+    flow(ctx, paras, x, y, w, size, lh, color, y + h);
+  }
+
+  /* ---- iluminuras (desenhadas em código) ---- */
+  function medalRing(ctx, cx, cy, r) {
+    ctx.save();
+    ctx.beginPath(); ctx.arc(cx, cy, r + 5, 0, TAU);
+    ctx.fillStyle = 'rgba(92,64,30,.16)'; ctx.fill();
+    ctx.strokeStyle = 'rgba(120,84,38,.55)'; ctx.lineWidth = 1.4; ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx, cy, r + 1.5, 0, TAU);
+    ctx.strokeStyle = 'rgba(160,118,56,.85)'; ctx.lineWidth = 2.2; ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawBookArt(ctx, key, cx, cy, r, t) {
+    var i, a;
+    if (key === 'seal') {
+      ctx.save();
+      ctx.translate(cx, cy);
       ctx.beginPath();
-      ctx.arc(W / 2 - dotsW / 2 + 8 + d * 16, H - 98, 3.5, 0, TAU);
-      ctx.fillStyle = d === i ? GOLD : 'rgba(232,226,208,.25)';
-      ctx.fill();
-    }
-
-    var navY = H - 66;
-    if (i > 0) {
-      UI.button(ctx, { x: 80, y: navY, w: 130, h: 40, label: '◀ ANTERIOR', size: 12, onClick: function () { UI.storyPage = i - 1; } });
-    }
-    var last = i === pages.length - 1;
-    UI.button(ctx, { x: W / 2 - 70, y: navY, w: 140, h: 40, label: 'VOLTAR', size: 13, onClick: function () { UI.screen = 'title'; } });
-    if (!last) {
-      UI.button(ctx, {
-        x: W - 210, y: navY, w: 130, h: 40, label: 'PRÓXIMO ▶', size: 12,
-        onClick: function () { UI.storyPage = i + 1; }
+      var rr = r * 0.66;
+      for (i = 0; i <= 40; i++) {
+        a = i / 40 * TAU;
+        var rad = rr * (0.9 + 0.08 * Math.cos(a * 7));
+        ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+      }
+      ctx.closePath();
+      ctx.fillStyle = '#6d1f28'; ctx.fill();
+      ctx.strokeStyle = '#2b0a0e'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.beginPath(); ctx.arc(0, 0, r * 0.5, 0, TAU);
+      ctx.strokeStyle = 'rgba(232,196,106,.7)'; ctx.lineWidth = 1.4; ctx.stroke();
+      /* lâmina gravada no selo */
+      ctx.strokeStyle = '#f0dcb0'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(0, -r * 0.34); ctx.lineTo(0, r * 0.24); ctx.stroke();
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(-r * 0.16, -r * 0.12); ctx.lineTo(r * 0.16, -r * 0.12); ctx.stroke();
+      ctx.beginPath(); ctx.arc(0, r * 0.31, 4, 0, TAU); ctx.fillStyle = '#f0dcb0'; ctx.fill();
+      ctx.restore();
+    } else if (key === 'oath') {
+      for (i = 0; i < 5; i++) {
+        a = -Math.PI / 2 + i * TAU / 5;
+        var fx = cx + Math.cos(a) * r * 0.62;
+        var fy = cy + Math.sin(a) * r * 0.62;
+        ctx.save();
+        ctx.fillStyle = '#e8e2d0'; ctx.strokeStyle = '#3a2a1a'; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.ellipse(fx, fy + 5, 4.5, 10, 0, 0, TAU); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#ffb347';
+        ctx.shadowColor = '#ffb347'; ctx.shadowBlur = 10;
+        ctx.beginPath(); ctx.ellipse(fx, fy - 11, 4, 7, 0, 0, TAU); ctx.fill();
+        ctx.restore();
+      }
+      ctx.strokeStyle = 'rgba(232,196,106,.55)'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.arc(cx, cy, r * 0.36, 0, TAU); ctx.stroke();
+      txt(ctx, 'V', cx, cy + r * 0.12, r * 0.5, 'rgba(232,196,106,.8)', 'center', true, 700);
+    } else if (key === 'eclipse') {
+      ctx.save();
+      ctx.translate(cx, cy);
+      var g = ctx.createRadialGradient(-r * 0.22, -r * 0.22, 4, 0, 0, r * 0.72);
+      g.addColorStop(0, '#ffd98a'); g.addColorStop(1, '#8a4a14');
+      ctx.beginPath(); ctx.arc(-r * 0.22, -r * 0.22, r * 0.46, 0, TAU);
+      ctx.fillStyle = g; ctx.fill();
+      ctx.beginPath(); ctx.arc(r * 0.3, r * 0.26, r * 0.5, 0, TAU);
+      ctx.fillStyle = '#120c18'; ctx.fill();
+      ctx.strokeStyle = 'rgba(232,196,106,.45)'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.arc(r * 0.3, r * 0.26, r * 0.5, 0, TAU); ctx.stroke();
+      ctx.fillStyle = 'rgba(232,226,208,.7)';
+      for (i = 0; i < 7; i++) {
+        a = i * 1.9;
+        ctx.beginPath(); ctx.arc(Math.cos(a) * r * 0.8, Math.sin(a) * r * 0.8, 1.3, 0, TAU); ctx.fill();
+      }
+      ctx.restore();
+    } else if (key === 'blade' || key === 'chain') {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(key === 'blade' ? -0.18 : 0.5);
+      if (key === 'blade') {
+        ctx.fillStyle = '#f2ead6'; ctx.strokeStyle = '#2a2030'; ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(-5, -r * 0.6); ctx.lineTo(0, -r * 0.72); ctx.lineTo(5, -r * 0.6);
+        ctx.lineTo(4, r * 0.16); ctx.lineTo(0, r * 0.28); ctx.lineTo(-4, r * 0.16);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#c9a15c'; ctx.fillRect(-r * 0.2, r * 0.18, r * 0.4, 8);
+        ctx.strokeStyle = '#2a2030'; ctx.strokeRect(-r * 0.2, r * 0.18, r * 0.4, 8);
+        ctx.fillStyle = '#6d4a2a'; ctx.fillRect(-4, r * 0.28, 8, r * 0.3);
+        ctx.beginPath(); ctx.arc(0, r * 0.6, 5, 0, TAU);
+        ctx.fillStyle = '#c9a15c'; ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = 'rgba(143,123,255,.7)'; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(-2, -r * 0.4); ctx.lineTo(-1, r * 0.1); ctx.stroke();
+      } else {
+        ctx.strokeStyle = '#b3a894'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+        for (i = 0; i < 3; i++) {
+          ctx.beginPath();
+          ctx.ellipse(0, (i - 1) * r * 0.34, r * 0.13, r * 0.2, 0, 0, TAU);
+          ctx.stroke();
+        }
+        ctx.strokeStyle = 'rgba(109,31,40,.85)'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(-r * 0.5, r * 0.05); ctx.lineTo(r * 0.5, r * 0.05); ctx.stroke();
+      }
+      ctx.restore();
+    } else if (key === 'guerreiro' || key === 'mago' || key === 'ladino') {
+      var cls = G.CLASSES[key];
+      var hh = r * 1.9;
+      var fake = {
+        x: cx - 26, y: cy + r * 0.78 - hh, w: 52, h: hh, facing: 1, seed: 1,
+        anim: 'idle', animT: t, atkDur: 0.4, state: 'idle', cls: key,
+        weapon: G.WEAPONS[cls.weapon], invuln: 0
+      };
+      A.glow(ctx, cx, cy - r * 0.1, r * 0.9, cls.palette.glow, 0.18);
+      A.humanoid(ctx, fake, {
+        h: hh, pal: cls.palette, weapon: G.WEAPONS[cls.weapon],
+        head: key === 'guerreiro' ? 'helmet' : (key === 'mago' ? 'wizard' : 'hood'),
+        cape: key !== 'guerreiro', capeColor: cls.palette.cloth2, shadow: false
+      });
+    } else if (G.BOSSES[key]) {
+      /* busto do guardião: cabeça no centro do medalhão, sem arma gigante */
+      var def = G.BOSSES[key];
+      var bh = r * 1.95;
+      var bust = {
+        x: cx - 30, y: cy + r * 1.62 - bh, w: 60, h: bh,
+        facing: 1, seed: 1, anim: 'idle', animT: t, atkDur: 0.4,
+        state: 'idle', invuln: 0, cls: 'guerreiro', weapon: null
+      };
+      var headKind = key === 'viuva' ? 'crown' : (key === 'malakar' ? 'skull' : (key === 'gorgar' ? null : 'horned'));
+      A.glow(ctx, cx, cy - r * 0.25, r * 0.85, def.palette.glow || '#8f7bff', 0.18);
+      A.humanoid(ctx, bust, {
+        h: bh, pal: def.palette, head: headKind, weapon: null, shadow: false,
+        bulky: key !== 'viuva',
+        cape: key === 'viuva' || key === 'abismo' || key === 'devorador',
+        capeColor: def.palette.cloth2
       });
     }
+  }
+
+  function medallion(ctx, key, cx, cy, r, t) {
+    ctx.save();
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, TAU);
+    var g = ctx.createRadialGradient(cx, cy - r * 0.3, r * 0.16, cx, cy, r);
+    g.addColorStop(0, '#2b2238'); g.addColorStop(1, '#0b0812');
+    ctx.fillStyle = g; ctx.fill();
+    ctx.clip();
+    ctx.globalAlpha = 0.94;
+    drawBookArt(ctx, key, cx, cy, r, t);
+    ctx.globalAlpha = 1;
+    var v = ctx.createRadialGradient(cx, cy, r * 0.45, cx, cy, r);
+    v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.55)');
+    ctx.fillStyle = v; ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+    ctx.restore();
+    medalRing(ctx, cx, cy, r);
+  }
+
+  function bookNav(ctx, i, total) {
+    var navY = 480;
+    if (i > 0) {
+      UI.button(ctx, {
+        x: 26, y: navY, w: 42, h: 32, label: '◀', size: 14,
+        onClick: function () { UI.bookGo(-1); }
+      });
+    }
+    if (i < total - 1) {
+      UI.button(ctx, {
+        x: W - 68, y: navY, w: 42, h: 32, label: '▶', size: 14,
+        onClick: function () { UI.bookGo(1); }
+      });
+    }
+    UI.button(ctx, {
+      x: 78, y: navY, w: 112, h: 32, label: 'SUMÁRIO', size: 10,
+      onClick: function () { UI.bookIndex = true; }
+    });
+    UI.button(ctx, {
+      x: W - 190, y: navY, w: 112, h: 32, label: 'FECHAR', size: 10,
+      onClick: function () { UI.bookIndex = false; UI.screen = 'title'; }
+    });
+    txt(ctx, 'FOLHA ' + (i + 1) + ' DE ' + total + '  ·  PÁGINAS ' + (i * 2 + 1) + '–' + (i * 2 + 2), W / 2, navY + 20, 11,
+      'rgba(232,226,208,.62)', 'center', true, 400);
+    txt(ctx, '← → viram a página · ESC fecha o livro', W / 2, 529, 10,
+      'rgba(232,226,208,.3)', 'center', false, 400);
+  }
+
+  function drawBookIndex(ctx, chapters, t) {
+    ctx.fillStyle = 'rgba(4,3,8,.72)';
+    ctx.fillRect(0, 0, W, H);
+    panel(ctx, 96, 34, W - 192, H - 96, { fill: 'rgba(18,13,10,.96)', stroke: 'rgba(232,196,106,.5)' });
+    txtGlow(ctx, 'SUMÁRIO', W / 2, 72, 24, GOLD, 'rgba(232,196,106,.4)', 'center');
+    txt(ctx, '"Crônicas de Vharen, escritas por quem ficou"', W / 2, 92, 10, 'rgba(232,226,208,.5)', 'center', true, 400);
+
+    var cols = 2, cw = 340, startX = 132;
+    for (var i = 0; i < chapters.length; i++) {
+      var col = i < 7 ? 0 : 1;
+      var row = i < 7 ? i : i - 7;
+      var rx = startX + col * (cw + 70);
+      var ry = 110 + row * 46;
+      var r = { x: rx, y: ry, w: cw, h: 36 };
+      var hot = over(r);
+      ctx.fillStyle = hot ? 'rgba(232,196,106,.14)' : 'rgba(255,255,255,.02)';
+      A.rr(ctx, rx, ry, cw, 36, 6); ctx.fill();
+      txt(ctx, (i + 1) + '.', rx + 8, ry + 23, 12, 'rgba(232,196,106,.7)', 'left', true, 700);
+      txt(ctx, chapters[i].title, rx + (i < 9 ? 30 : 38), ry + 23, 11, hot ? '#fff4d0' : 'rgba(232,226,208,.82)', 'left', true, 400);
+      if (hot && clicked(r)) {
+        UI.bookPage = i;
+        UI.bookIndex = false;
+        UI.bookFlip = 1;
+      }
+    }
+
+    if (UI.button(ctx, { x: W / 2 - 70, y: H - 54, w: 140, h: 32, label: 'VOLTAR', size: 11, onClick: function () { UI.bookIndex = false; } })) return;
+  }
+
+  function drawBook(ctx, t) {
+    var chapters = (G.BOOK && G.BOOK.chapters) || [];
+    if (!chapters.length) { UI.bookIndex = false; UI.screen = 'title'; return; }
+    var i = Math.max(0, Math.min(chapters.length - 1, UI.bookPage));
+    var ch = chapters[i];
+
+    A.background(ctx, G.STAGES[4], t * 4);
+    ctx.fillStyle = 'rgba(3,2,6,.9)'; ctx.fillRect(0, 0, W, H);
+
+    /* mesa + livro */
+    var BX = 26, BY = 16, BW = W - 52, BH = 448;
+    ctx.save();
+    ctx.fillStyle = 'rgba(0,0,0,.55)';
+    ctx.beginPath(); ctx.ellipse(W / 2, BY + BH + 24, BW * 0.44, 20, 0, 0, TAU); ctx.fill();
+    ctx.restore();
+
+    ctx.save();
+    var cover = ctx.createLinearGradient(BX, BY, BX + BW, BY + BH);
+    cover.addColorStop(0, '#4a1b22'); cover.addColorStop(0.5, '#2e1016'); cover.addColorStop(1, '#3c161c');
+    ctx.fillStyle = cover;
+    ctx.strokeStyle = '#7a5426'; ctx.lineWidth = 3;
+    A.rr(ctx, BX, BY, BW, BH, 12);
+    ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = 'rgba(232,196,106,.35)'; ctx.lineWidth = 1;
+    A.rr(ctx, BX + 6, BY + 6, BW - 12, BH - 12, 8); ctx.stroke();
+    /* cantos dourados */
+    var corners = [[BX + 8, BY + 8, 1, 1], [BX + BW - 8, BY + 8, -1, 1], [BX + 8, BY + BH - 8, 1, -1], [BX + BW - 8, BY + BH - 8, -1, -1]];
+    ctx.strokeStyle = 'rgba(232,196,106,.6)'; ctx.lineWidth = 1.6;
+    for (var c = 0; c < corners.length; c++) {
+      var q = corners[c];
+      ctx.beginPath();
+      ctx.moveTo(q[0], q[1] + q[3] * 26);
+      ctx.lineTo(q[0], q[1]);
+      ctx.lineTo(q[0] + q[2] * 26, q[1]);
+      ctx.stroke();
+      ctx.beginPath(); ctx.arc(q[0] + q[2] * 10, q[1] + q[3] * 10, 2.2, 0, TAU);
+      ctx.fillStyle = 'rgba(232,196,106,.7)'; ctx.fill();
+    }
+    ctx.restore();
+
+    /* páginas */
+    var pad = 22, gap = 18;
+    var pw = (BW - pad * 2 - gap) / 2;
+    var px1 = BX + pad, py = BY + pad;
+    var px2 = px1 + pw + gap;
+    var ph = BH - pad * 2;
+    var pageX = [px1, px2];
+    var folio = [i * 2 + 1, i * 2 + 2];
+
+    var flip = UI.bookFlip || 0;
+    var off = (UI.bookDir < 0 ? -1 : 1) * 26 * flip;
+
+    for (var side = 0; side < 2; side++) {
+      var x = pageX[side];
+      ctx.save();
+      ctx.globalAlpha = 1 - flip * 0.5;
+      ctx.translate(off * (side ? 1 : 0.4), 0);
+      var pg = ctx.createLinearGradient(x, py, x, py + ph);
+      pg.addColorStop(0, side ? '#eaddbe' : '#efe3c6');
+      pg.addColorStop(0.5, '#e6d6b2');
+      pg.addColorStop(1, '#d8c49c');
+      ctx.fillStyle = pg;
+      A.rr(ctx, x, py, pw, ph, 4); ctx.fill();
+      ctx.strokeStyle = 'rgba(120,88,44,.35)'; ctx.lineWidth = 1;
+      A.rr(ctx, x, py, pw, ph, 4); ctx.stroke();
+
+      /* sombra interna junto à lombada */
+      var sx = side ? x : x + pw;
+      var sg = ctx.createLinearGradient(sx, 0, sx + (side ? 1 : -1) * 34, 0);
+      sg.addColorStop(0, 'rgba(58,38,16,.3)'); sg.addColorStop(1, 'rgba(58,38,16,0)');
+      ctx.fillStyle = sg;
+      ctx.fillRect(side ? x : x + pw - 34, py, 34, ph);
+
+      /* folhas empilhadas na borda externa */
+      var ex = side ? x + pw : x;
+      ctx.strokeStyle = 'rgba(120,88,44,.18)'; ctx.lineWidth = 1;
+      for (var k = 1; k <= 3; k++) {
+        ctx.beginPath();
+        ctx.moveTo(ex + (side ? -k : k), py + 8 + k * 3);
+        ctx.lineTo(ex + (side ? -k : k), py + ph - 8 - k * 3);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    /* lombada */
+    ctx.save();
+    var spine = ctx.createLinearGradient(px1 + pw, 0, px2, 0);
+    spine.addColorStop(0, 'rgba(80,52,22,.35)');
+    spine.addColorStop(0.5, 'rgba(40,24,10,.6)');
+    spine.addColorStop(1, 'rgba(80,52,22,.35)');
+    ctx.fillStyle = spine;
+    ctx.fillRect(px1 + pw - 2, py + 4, gap + 4, ph - 8);
+    ctx.strokeStyle = 'rgba(232,196,106,.35)';
+    ctx.beginPath(); ctx.moveTo(px1 + pw + gap / 2, py + 14); ctx.lineTo(px1 + pw + gap / 2, py + ph - 14); ctx.stroke();
+    ctx.restore();
+
+    /* ---- página esquerda: capítulo e crônica ---- */
+    var inX = px1 + 22, inW = pw - 44;
+    ctx.save();
+    ctx.globalAlpha = 1 - flip * 0.5;
+    ctx.translate(off * 0.4, 0);
+    txt(ctx, ch.part || '', inX, py + 30, 9, '#8b3a2a', 'left', false, 700);
+    var titleSize = 20;
+    ctx.font = font(titleSize, 700, true);
+    while (ctx.measureText(ch.title).width > inW && titleSize > 13) {
+      titleSize -= 0.6;
+      ctx.font = font(titleSize, 700, true);
+    }
+    txt(ctx, ch.title, inX, py + 56, titleSize, '#5a1e18', 'left', true, 700);
+    ctx.fillStyle = 'rgba(120,84,38,.5)';
+    ctx.fillRect(inX, py + 66, inW, 1);
+    ctx.beginPath(); ctx.arc(inX + inW / 2, py + 66, 2.4, 0, TAU);
+    ctx.fillStyle = '#8b3a2a'; ctx.fill();
+    fitFlow(ctx, ch.left, inX, py + 82, inW, ph - 132, '#3b2b22');
+    txt(ctx, '— ' + folio[0] + ' —', px1 + pw / 2, py + ph - 18, 10, 'rgba(90,60,40,.55)', 'center', true, 400);
+    ctx.restore();
+
+    /* ---- página direita: iluminura + resto ---- */
+    ctx.save();
+    ctx.globalAlpha = 1 - flip * 0.5;
+    ctx.translate(off, 0);
+    var artR = 46;
+    medallion(ctx, ch.art, px2 + pw / 2, py + 66, artR, t);
+    fitFlow(ctx, ch.right, px2 + 22, py + 126, pw - 44, ph - 176, '#3b2b22');
+    txt(ctx, '— ' + folio[1] + ' —', px2 + pw / 2, py + ph - 18, 10, 'rgba(90,60,40,.55)', 'center', true, 400);
+    ctx.restore();
+
+    /* clicar nas páginas vira a folha */
+    if (!UI.bookIndex && G.input.pointer.y < BY + BH) {
+      if (i > 0 && clicked({ x: px1, y: py, w: pw, h: ph })) UI.bookGo(-1);
+      else if (i < chapters.length - 1 && clicked({ x: px2, y: py, w: pw, h: ph })) UI.bookGo(1);
+    }
+
+    bookNav(ctx, i, chapters.length);
+
+    if (UI.bookIndex) drawBookIndex(ctx, chapters, t);
+  }
+
+  UI.bookGo = function (dir) {
+    var chapters = (G.BOOK && G.BOOK.chapters) || [];
+    if (!chapters.length) return;
+    var next = Math.max(0, Math.min(chapters.length - 1, UI.bookPage + dir));
+    if (next === UI.bookPage) return;
+    UI.bookDir = dir;
+    UI.bookFlip = 1;
+    UI.bookPage = next;
+    G.audio.sfx('click');
+  };
+
+  /* ---------------- configurações ---------------- */
+  UI.confirmClear = false;
+  UI.settingsMsg = '';
+  UI.settingsMsgT = 0;
+
+  function volumeBar(ctx, x, y, w, v, enabled, onChange) {
+    var r = { x: x - 6, y: y - 10, w: w + 12, h: 22 };
+    var hot = over(r) && enabled;
+    ctx.fillStyle = 'rgba(0,0,0,.45)';
+    A.rr(ctx, x, y, w, 8, 4); ctx.fill();
+    ctx.fillStyle = enabled ? (hot ? '#e8c46a' : 'rgba(232,196,106,.7)') : 'rgba(150,150,150,.35)';
+    A.rr(ctx, x, y, Math.max(3, w * v), 8, 4); ctx.fill();
+    ctx.strokeStyle = 'rgba(232,196,106,.35)'; ctx.lineWidth = 1;
+    A.rr(ctx, x, y, w, 8, 4); ctx.stroke();
+    ctx.beginPath(); ctx.arc(x + w * v, y + 4, hot ? 5.5 : 4.5, 0, TAU);
+    ctx.fillStyle = enabled ? '#f2dca0' : '#8a8a8a'; ctx.fill();
+    if (enabled && hot && clicked(r)) {
+      var p = G.input.pointer;
+      onChange(G.clamp((p.x - x) / w, 0, 1));
+    }
+  }
+
+  function drawSettings(ctx, t) {
+    A.background(ctx, G.STAGES[1], t * 5);
+    ctx.fillStyle = 'rgba(4,3,9,.87)'; ctx.fillRect(0, 0, W, H);
+    panel(ctx, 176, 30, 608, 474);
+    txtGlow(ctx, 'CONFIGURAÇÕES', W / 2, 78, 26, GOLD, 'rgba(232,196,106,.45)', 'center');
+    txt(ctx, 'preferências salvas neste aparelho', W / 2, 98, 10, 'rgba(232,226,208,.45)', 'center', false, 400);
+
+    var lx = 212, tx = 452, tw = 176;
+
+    /* música */
+    txt(ctx, 'MÚSICA', lx, 138, 13, INK, 'left', true);
+    volumeBar(ctx, tx, 130, tw, G.audio.musicVol, G.audio.musicOn, function (v) { G.audio.setMusicVol(v); });
+    txt(ctx, Math.round(G.audio.musicVol * 100) + '%', tx + tw + 16, 138, 11, 'rgba(232,226,208,.55)', 'left', false, 400);
+    UI.button(ctx, {
+      x: 668, y: 120, w: 88, h: 30, label: G.audio.musicOn ? 'LIGADA' : 'MUDO', size: 10,
+      onClick: function () { G.audio.setMusic(!G.audio.musicOn); G.audio.sfx('click'); }
+    });
+
+    /* efeitos */
+    txt(ctx, 'EFEITOS', lx, 190, 13, INK, 'left', true);
+    volumeBar(ctx, tx, 182, tw, G.audio.sfxVol, G.audio.sfxOn, function (v) { G.audio.setSfxVol(v); G.audio.sfx('coin'); });
+    txt(ctx, Math.round(G.audio.sfxVol * 100) + '%', tx + tw + 16, 190, 11, 'rgba(232,226,208,.55)', 'left', false, 400);
+    UI.button(ctx, {
+      x: 668, y: 172, w: 88, h: 30, label: G.audio.sfxOn ? 'LIGADOS' : 'MUDOS', size: 10,
+      onClick: function () { G.audio.setSfx(!G.audio.sfxOn); G.audio.sfx('click'); }
+    });
+
+    /* tremor */
+    txt(ctx, 'TREMOR DE TELA', lx, 242, 13, INK, 'left', true);
+    txt(ctx, 'balanço da câmera nos impactos', lx, 258, 10, 'rgba(232,226,208,.4)', 'left', false, 400);
+    UI.button(ctx, {
+      x: 668, y: 224, w: 88, h: 30, label: G.settings.data.shake === false ? 'DESLIGADO' : 'LIGADO', size: 9,
+      onClick: function () {
+        G.settings.set('shake', G.settings.data.shake === false);
+        G.audio.sfx('click');
+      }
+    });
+
+    /* vibração */
+    var vibOk = G.haptics.supported;
+    txt(ctx, 'VIBRAÇÃO', lx, 294, 13, INK, 'left', true);
+    txt(ctx, vibOk ? 'pulsa o aparelho em golpes e dano' : 'este aparelho não expõe vibração ao jogo', lx, 310, 10, 'rgba(232,226,208,.4)', 'left', false, 400);
+    UI.button(ctx, {
+      x: 668, y: 276, w: 88, h: 30, label: G.haptics.on ? 'LIGADA' : 'DESLIGADA', size: 9, disabled: !vibOk,
+      onClick: function () {
+        G.haptics.on = !G.haptics.on;
+        G.settings.set('vibrate', G.haptics.on);
+        G.haptics.pulse(30);
+        G.audio.sfx('click');
+      }
+    });
+
+    /* apagar progresso */
+    txt(ctx, 'PROGRESSO', lx, 356, 13, INK, 'left', true);
+    txt(ctx, G.store.read() ? 'há um save neste aparelho' : 'nenhum save neste aparelho', lx, 372, 10, 'rgba(232,226,208,.4)', 'left', false, 400);
+    UI.button(ctx, {
+      x: 640, y: 338, w: 116, h: 30, size: 9,
+      label: UI.confirmClear ? 'CONFIRMAR?' : 'APAGAR',
+      onClick: function () {
+        if (!G.store.read()) { UI.settingsMsg = 'nada para apagar'; UI.settingsMsgT = 2; return; }
+        if (!UI.confirmClear) { UI.confirmClear = true; return; }
+        G.store.clear();
+        UI.confirmClear = false;
+        UI.settingsMsg = 'progresso apagado';
+        UI.settingsMsgT = 2;
+        G.audio.sfx('death');
+      }
+    });
+    if (UI.settingsMsgT > 0) {
+      txt(ctx, UI.settingsMsg, W / 2, 404, 11, '#e8c46a', 'center', false, 700);
+    }
+
+    UI.button(ctx, {
+      x: W / 2 - 90, y: 440, w: 180, h: 36, label: 'VOLTAR', size: 13,
+      onClick: function () { UI.confirmClear = false; UI.screen = 'title'; }
+    });
+    txt(ctx, 'ESC volta ao menu', W / 2, 496, 10, 'rgba(232,226,208,.3)', 'center', false, 400);
   }
 
   /* ---------------- como jogar / créditos ---------------- */
@@ -656,6 +1139,20 @@
       if (G.input.justDown.pause || G.input.justDown.interact) { UI.screen = 'play'; }
     } else if (UI.screen === 'bag') {
       if (G.input.justDown.pause || G.input.justDown.inventory) { UI.screen = 'play'; }
+    } else if (UI.screen === 'book') {
+      if (UI.bookIndex) {
+        if (IN.justDown.pause || IN.justDown.interact) UI.bookIndex = false;
+      } else if (IN.justDown.left) {
+        UI.bookGo(-1);
+      } else if (IN.justDown.right) {
+        UI.bookGo(1);
+      } else if (IN.justDown.pause) {
+        UI.screen = 'title';
+      }
+      if (UI.bookFlip > 0) UI.bookFlip = Math.max(0, UI.bookFlip - dt * 4);
+    } else if (UI.screen === 'settings') {
+      if (IN.justDown.pause) { UI.confirmClear = false; UI.screen = 'title'; }
+      if (UI.settingsMsgT > 0) UI.settingsMsgT = Math.max(0, UI.settingsMsgT - dt);
     }
   };
 
@@ -665,7 +1162,8 @@
       case 'title': drawTitle(ctx, t); break;
       case 'select': drawSelect(ctx, t); break;
       case 'help': drawHelp(ctx, t); break;
-      case 'story': drawStory(ctx, t); break;
+      case 'book': drawBook(ctx, t); break;
+      case 'settings': drawSettings(ctx, t); break;
       case 'credits': drawCredits(ctx, t); break;
       case 'play':
         if (run) {

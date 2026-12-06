@@ -977,7 +977,7 @@
     A.glow(ctx, mx, my, 190, pal.glow, 0.22);
     ctx.fillStyle = A.rgba('#e8e2d0', 0.92);
     ctx.beginPath(); ctx.arc(mx, my, 52, 0, TAU); ctx.fill();
-    ctx.fillStyle = A.rgba(pal.sky1, 0.55);
+    ctx.fillStyle = A.rgba(pal.sky1, 0.9);
     ctx.beginPath(); ctx.arc(mx - 16, my - 12, 50, 0, TAU); ctx.fill();
 
     A.skyline(ctx, camX, pal.sky2, stage.props, 430, 0.12, 0.55);

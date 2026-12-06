@@ -157,7 +157,8 @@
   /* ---------------- áudio (WebAudio sintetizado) ---------------- */
   var AU = G.audio = {
     ctx: null, master: null, sfxBus: null, musBus: null, ready: false,
-    musicOn: true, sfxOn: true, theme: null, _step: 0, _next: 0, _timer: null, _noise: null,
+    musicOn: true, sfxOn: true, musicVol: 0.8, sfxVol: 0.85,
+    theme: null, _step: 0, _next: 0, _timer: null, _noise: null,
 
     init: function () {
       if (this.ctx) return;
@@ -168,8 +169,9 @@
       this.master.gain.value = 0.55;
       this.master.connect(this.ctx.destination);
 
-      this.sfxBus = this.ctx.createGain(); this.sfxBus.gain.value = 0.85; this.sfxBus.connect(this.master);
-      this.musBus = this.ctx.createGain(); this.musBus.gain.value = 0.32; this.musBus.connect(this.master);
+      this.sfxBus = this.ctx.createGain(); this.sfxBus.connect(this.master);
+      this.musBus = this.ctx.createGain(); this.musBus.connect(this.master);
+      this.applyVolumes();
       this.ready = true;
 
       var len = this.ctx.sampleRate * 1.0;
@@ -222,7 +224,28 @@
       src.start(t0); src.stop(t0 + (o.dur || 0.3) + 0.02);
     },
 
+    /* vibração (Android/WebView; iOS não expõe navigator.vibrate) */
+    HAPTIC: { hit: 12, crit: 18, hurt: 30, explode: 40, boss: 55, death: 70, levelup: [12, 40, 12] },
+
+    applyVolumes: function () {
+      if (this.musBus) this.musBus.gain.value = this.musicOn ? 0.32 * this.musicVol : 0;
+      if (this.sfxBus) this.sfxBus.gain.value = this.sfxOn ? 0.85 * this.sfxVol : 0;
+    },
+
+    setMusicVol: function (v) {
+      this.musicVol = G.clamp(v, 0, 1);
+      this.applyVolumes();
+      G.settings.set('musicVol', this.musicVol);
+    },
+
+    setSfxVol: function (v) {
+      this.sfxVol = G.clamp(v, 0, 1);
+      this.applyVolumes();
+      G.settings.set('sfxVol', this.sfxVol);
+    },
+
     sfx: function (name) {
+      if (G.haptics) { var hap = this.HAPTIC[name]; if (hap) G.haptics.pulse(hap); }
       if (!this.ready || !this.sfxOn) return;
       switch (name) {
         case 'swing':
@@ -379,20 +402,30 @@
 
     setMusic: function (on) {
       this.musicOn = !!on;
-      if (this.musBus) this.musBus.gain.value = on ? 0.32 : 0;
+      this.applyVolumes();
       G.settings.set('music', !!on);
     },
     setSfx: function (on) {
       this.sfxOn = !!on;
-      if (this.sfxBus) this.sfxBus.gain.value = on ? 0.85 : 0;
+      this.applyVolumes();
       G.settings.set('sfx', !!on);
+    }
+  };
+
+  /* ---------------- vibração ---------------- */
+  G.haptics = {
+    on: true,
+    supported: !!(typeof navigator !== 'undefined' && navigator.vibrate),
+    pulse: function (pattern) {
+      if (!this.on || !this.supported) return;
+      try { navigator.vibrate(pattern); } catch (e) {}
     }
   };
 
   /* ---------------- preferências ---------------- */
   G.settings = {
     KEY: 'lamina-arcana-settings-v1',
-    data: { music: true, sfx: true, shake: true },
+    data: { music: true, sfx: true, musicVol: 0.8, sfxVol: 0.85, shake: true, vibrate: true },
     load: function () {
       try {
         var raw = localStorage.getItem(this.KEY);

@@ -1358,7 +1358,7 @@
     G.time = run.time;
     var stage = run.stage, t = run.time;
     ctx.save();
-    var sh = run.shake || 0;
+    var sh = (G.settings.data.shake === false) ? 0 : (run.shake || 0);
     if (sh > 0.3) ctx.translate(G.rnd(-sh, sh) * 0.45, G.rnd(-sh, sh) * 0.45);
     A.background(ctx, stage, run.camX);
     ctx.save();

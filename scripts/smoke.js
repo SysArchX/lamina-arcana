@@ -173,10 +173,14 @@ function etapa(nome, fn) {
 /* 1. menus */
 etapa('tela título', () => { G.ui.screen = 'title'; passo(40); });
 etapa('seleção de classe', () => { G.ui.screen = 'select'; passo(20); });
-etapa('história', () => {
-  G.ui.screen = 'story';
-  for (let p = 0; p < G.STORY.length; p++) { G.ui.storyPage = p; passo(3); }
+etapa('livro do selo', () => {
+  G.ui.screen = 'book';
+  for (let p = 0; p < G.BOOK.chapters.length; p++) {
+    G.ui.bookPage = p; G.ui.bookFlip = 1; passo(4);
+  }
+  G.ui.bookIndex = true; passo(4); G.ui.bookIndex = false;
 });
+etapa('configurações', () => { G.ui.screen = 'settings'; passo(5); });
 etapa('como jogar', () => { G.ui.screen = 'help'; passo(5); });
 etapa('créditos', () => { G.ui.screen = 'credits'; passo(5); });
 

@@ -8,8 +8,9 @@ RPG de ação 2D side-scroller no estilo *Magic Rampage*: hordas por sala, chefe
 fim de cada fase, portal, armas, níveis, ouro, baús e loja.
 Arte e áudio 100% procedurais.
 
-**Última atualização:** 06/12/2026 — bug de carregamento corrigido e publicado;
-APK/IPA recompilados; plano de multiplayer e port nativo definidos.
+**Última atualização:** 06/12/2026 — menu inicial refeito, tela de configurações,
+livro do selo com 13 capítulos (26 páginas), correção do carregamento e novos
+APK/IPA.
 
 ## 0. Estado atual (06/12/2026)
 
@@ -17,7 +18,7 @@ APK/IPA recompilados; plano de multiplayer e port nativo definidos.
 - Site: <https://sysarchx.github.io/lamina-arcana/> (Pages via Actions)
 - Link curto: <https://is.gd/laminaarcana>
 - Release `v1.0.0` com APK, IPA sem assinatura, `.deb` amd64/arm64 e `.exe`
-- Smoke test headless: `node scripts/smoke.js` (4.705 frames, 0 erros)
+- Smoke test headless: `node scripts/smoke.js` (4.766 frames, 0 erros)
 
 ### Corrigido nesta rodada — travava na tela "carregando..."
 - **Causa:** a tela-título desenha o cenário de `G.STAGES[0]` antes de existir
@@ -32,21 +33,46 @@ APK/IPA recompilados; plano de multiplayer e port nativo definidos.
 - **Impacto:** o mesmo erro existia no APK/IPA, então os dois foram recompilados
   a partir do commit `3cf56b9`.
 
-### Adicionado nesta rodada
-- **Tela HISTÓRIA** no menu inicial, com quatro capítulos (O Selo, A Queda,
-  A Jornada e os Cinco Guardiões), navegável; texto em `G.STORY` (`js/data.js`).
+### Adicionado nesta rodada — menu, configurações e o livro
+- **Menu inicial** com `INICIAR`, `CONTINUAR` (mostra classe e nível do save),
+  `O LIVRO DO SELO`, `CONFIGURAÇÕES`, `COMO JOGAR` e `CRÉDITOS`.
+- **O LIVRO DO SELO** (`G.BOOK`, `js/data.js`): 13 capítulos em 26 páginas, em
+  dobra dupla com capa de couro, folhas empilhadas e iluminura desenhada na
+  página direita. Capítulos: prólogo, juramento dos cinco, eclipse, último
+  portador, Kaldrin (guerreiro), Seraphine (maga), Vesper (ladino), Gorgar,
+  Viúva, Malakar, Cavaleiro Vazio, Devorador e epílogo.
+- Navegação do livro: botões `◀`/`▶`, clique nas páginas, setas do teclado,
+  `SUMÁRIO` clicável com os 13 capítulos e `ESC` para fechar. O texto se
+  ajusta sozinho (encolhe a fonte) para não vazar da folha.
+- **Configurações** reais: volume de música e de efeitos (barra arrastável),
+  ligar/desligar música e efeitos, tremor de tela, vibração do aparelho e
+  apagar progresso com confirmação. Tudo salvo no `localStorage`.
+- `G.haptics` (`js/core.js`) usa `navigator.vibrate` em golpes, dano, morte e
+  level up. **iOS não expõe `navigator.vibrate`** — no iPhone o botão aparece
+  desabilitado até existir o plugin nativo `@capacitor/haptics`.
 - **Câmera com zoom 1.35** no gameplay: o herói ocupava 11% da altura da tela
   e agora ocupa ~15,5%, sem mudar a lógica nem a física.
+- Lua do cenário virou crescente de verdade (a sombra estava translúcida e
+  parecia um disco cinza atrás do título).
 - Prints reais em Chromium headless (`.tmp/shot.js`) para conferir o visual;
   carregamento sem erros de console.
-- APK, IPA, `.deb` amd64 e `.exe` da release `v1.0.0` regerados no commit `1fc7a08`.
+- `scripts/smoke.js` agora percorre as 13 folhas do livro, o sumário e a tela de
+  configurações (4.766 frames, 0 erros).
+- APK, IPA, `.deb` amd64 e `.exe` da release `v1.0.0` regerados.
 
-### Por que o APK tem ~4 MB e o Magic Rampage ~200 MB
-Não é sinal de jogo menor: o APK não carrega **nenhum** arquivo de imagem, som ou
-vídeo. `classes.dex` (~7 MB descomprimido) é o runtime do Capacitor, e o jogo
-são ~107 KB de JavaScript; o resto são ícones do launcher. Todo sprite, cenário
-e áudio é gerado por código em tempo real. Um jogo com arte pintada carrega
-centenas de PNGs grandes + músicas em OGG/MP3 — é daí que vêm os 200 MB.
+### Por que o APK tem ~4 MB e o Magic Rampage ~200 MB (medido, não chutado)
+O APK foi aberto e auditado com `unzip -l`: **0,29 MB de imagens** (todas do
+AndroidX, nenhuma do jogo), **zero arquivos de áudio** e **zero sprites**. O que
+ocupa espaço é `classes.dex` (~7 MB descomprimido, runtime do Capacitor) e os
+~107 KB de JavaScript. Todo sprite, cenário e som é gerado por código em tempo
+real; o APK é comprimido porque código e texto comprimem muito bem. Um jogo com
+arte pintada carrega centenas de PNGs e músicas em OGG/MP3 — é daí que vêm os
+200 MB. Tamanho não mede conteúdo: este jogo tem 5 fases, 11 inimigos, 5 chefes,
+14 armas, 3 classes, 26 páginas de história — e nada disso é um arquivo.
+
+**Decisão consciente:** se o objetivo for arte pintada estilo Magic Rampage, o
+caminho é adicionar sprites/áudio de verdade (aí o APK cresce para dezenas de
+MB) ou portar para Godot com assets — não inflar o pacote sem motivo.
 
 ### Pendente
 1. Playtest do APK/IPA novos no aparelho.
@@ -65,7 +91,7 @@ centenas de PNGs grandes + músicas em OGG/MP3 — é daí que vêm os 200 MB.
 | Verificação | Resultado |
 |---|---|
 | `node --check` em 9 arquivos JS | **OK** |
-| `node scripts/smoke.js` (jogo headless) | **4.705 frames, 0 erros** |
+| `node scripts/smoke.js` (jogo headless) | **4.766 frames, 0 erros** |
 | Menus (título, seleção, ajuda, créditos) | OK |
 | 3 classes jogando (movimento, golpe, magia, dash) | OK |
 | 5 fases carregando e desenhando | OK |

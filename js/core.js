@@ -241,6 +241,7 @@
     musicOn: true, sfxOn: true, musicVol: 0.8, sfxVol: 0.85,
     sceneName: null, _step: 0, _next: 0, _timer: null, _noise: null, _combat: false,
     _samples: {}, _samplesLoading: false,
+    _music: {}, _musicLoading: false, _musicSrc: null,
 
     init: function () {
       if (this.ctx) return;
@@ -273,6 +274,24 @@
       for (var i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
       this._noise = buf;
       this._loadSamples();
+      this._loadMusic();
+    },
+
+    /* decodifica dados (SFX ou música) embutidos (data URLs) */
+    _decodeData: function (data, store) {
+      var self = this;
+      Object.keys(data).forEach(function (key) {
+        try {
+          var b64 = String(data[key]).split(',')[1] || '';
+          if (!b64) return;
+          var bin = atob(b64);
+          var arr = new Uint8Array(bin.length);
+          for (var i = 0; i < arr.length; i++) arr[i] = bin.charCodeAt(i);
+          var done = function (buf) { if (buf) store[key] = buf; };
+          var p = self.ctx.decodeAudioData(arr.buffer, done, function () {});
+          if (p && p.then) p.then(done).catch(function () {});
+        } catch (e) {}
+      });
     },
 
     /* decodifica os efeitos CC0 embutidos (data URLs) uma única vez */
@@ -281,20 +300,17 @@
       var data = G.SFX_DATA;
       if (!data) return;
       this._samplesLoading = true;
-      var self = this;
-      Object.keys(data).forEach(function (key) {
-        try {
-          var b64 = String(data[key]).split(',')[1] || '';
-          var bin = atob(b64);
-          var arr = new Uint8Array(bin.length);
-          for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
-          var done = function (buf) { if (buf) self._samples[key] = buf; };
-          var p = self.ctx.decodeAudioData(arr.buffer, done, function () {});
-          if (p && p.then) p.then(done).catch(function () {});
-        } catch (e) {}
-      });
+      this._decodeData(data, this._samples);
     },
 
+    /* decodifica as músicas reais embutidas (data URLs) uma única vez */
+    _loadMusic: function () {
+      if (this._musicLoading || !this.ctx || !this.ctx.decodeAudioData) return;
+      var data = G.MUSIC_DATA;
+      if (!data) return;
+      this._musicLoading = true;
+      this._decodeData(data, this._music);
+    },
     playSample: function (name, rate, vol) {
       var buf = this._samples[name];
       if (!buf || !this.ctx) return false;
@@ -495,9 +511,34 @@
       boss:    { bpm: 138, root: 36, scale: [0, 1, 3, 5, 7, 8, 11], pad: 0.9, bass: 1, arp: 1.15, drums: 1.25, swing: 0 }
     },
 
+    playMusicSample: function (name) {
+      if (!this.ctx || !this._music || !this._music[name]) return false;
+      if (this._musicSrc) { try { this._musicSrc.stop(); } catch (e) {} this._musicSrc = null; }
+      var src = this.ctx.createBufferSource();
+      src.buffer = this._music[name];
+      src.loop = true;
+      var g = this.ctx.createGain();
+      g.gain.value = this.musicOn ? (this.musicVol === undefined ? 0.8 : this.musicVol) : 0;
+      src.connect(g); g.connect(this.musBus);
+      src.start(0);
+      this._musicSrc = src;
+      return true;
+    },
+
+    stopMusicSample: function () {
+      if (this._musicSrc) { try { this._musicSrc.stop(); } catch (e) {} this._musicSrc = null; }
+    },
+
     music: function (name) {
       this.init();
       if (!this.ready) return;
+      if (this._music && this._music[name]) {
+        this.stopMusicSample();
+        if (this._timer) { clearInterval(this._timer); this._timer = null; }
+        this.sceneName = null;
+        this._combat = false;
+        if (this.playMusicSample(name)) return;
+      }
       var scene = name === 'boss' ? 'boss' : (name === 'menu' ? 'menu' : 'explore');
       this.scene(scene);
     },
@@ -527,6 +568,7 @@
     stopMusic: function () {
       this.sceneName = null;
       this._combat = false;
+      this.stopMusicSample();
       if (this._timer) { clearInterval(this._timer); this._timer = null; }
     },
 

@@ -13,6 +13,34 @@
     return c;
   }
 
+  /* Imagens de personagem (pixel art) embutidas em G.SPRITE_IMGS */
+  var IMG_CACHE = {};
+  function loadImg(key) {
+    if (!G.SPRITE_IMGS || !G.SPRITE_IMGS[key]) return null;
+    if (!IMG_CACHE[key]) {
+      if (typeof Image === 'undefined') return null;
+      var img = new Image();
+      img.src = G.SPRITE_IMGS[key];
+      IMG_CACHE[key] = img;
+    }
+    return IMG_CACHE[key];
+  }
+  function imgReady(key) {
+    var img = loadImg(key);
+    return !!(img && img.complete && img.naturalWidth > 0);
+  }
+  function drawImgFit(ctx, img, W, H) {
+    var w = img.naturalWidth || img.width || 256;
+    var h = img.naturalHeight || img.height || 256;
+    var s = Math.min(W / w, H / h);
+    if (!(s > 0)) return;
+    ctx.drawImage(img, (W - w * s) / 2, (H - h * s) / 2, w * s, h * s);
+  }
+  // pré-carrega todas as imagens embutidas assim que disponíveis
+  if (G.SPRITE_IMGS) {
+    for (var _k in G.SPRITE_IMGS) { loadImg(_k); }
+  }
+
   /* ---------------- jogador ---------------- */
   var PLAYER_CW = 190, PLAYER_CH = 180;
   var PLAYER_ANIMS = {
@@ -46,6 +74,12 @@
       var arr = [];
       for (var i = 0; i < def.times.length; i++) {
         var c = canvas(PLAYER_CW, PLAYER_CH);
+        if (imgReady(p.cls)) {
+          var gi = c.getContext('2d');
+          drawImgFit(gi, loadImg(p.cls), PLAYER_CW, PLAYER_CH);
+          arr.push(c);
+          continue;
+        }
         var g = c.getContext('2d');
         g.save();
         g.translate(PLAYER_CW / 2, PLAYER_CH - 6);
@@ -91,6 +125,12 @@
       var arr = [];
       for (var i = 0; i < poses[name].length; i++) {
         var c = canvas(ENEMY_CW, ENEMY_CH);
+        if (imgReady(def.art || type)) {
+          var gi = c.getContext('2d');
+          drawImgFit(gi, loadImg(def.art || type), ENEMY_CW, ENEMY_CH);
+          arr.push(c);
+          continue;
+        }
         var g = c.getContext('2d');
         g.save();
         g.translate(ENEMY_CW / 2, ENEMY_CH - 6);
@@ -124,6 +164,12 @@
       var t = i * 0.14;
       G.time = t;
       var c = canvas(BOSS_CW, BOSS_CH);
+      if (imgReady(def.art || id)) {
+        var gi = c.getContext('2d');
+        drawImgFit(gi, loadImg(def.art || id), BOSS_CW, BOSS_CH);
+        sheet.frames.idle.push(c);
+        continue;
+      }
       var g = c.getContext('2d');
       g.save();
       g.translate(BOSS_CW / 2, BOSS_CH - 10);

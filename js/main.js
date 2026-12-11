@@ -44,6 +44,13 @@
   function firstGesture() {
     G.audio.resume();
     if (!G.game.run) G.audio.music('menu');
+    /* trava em paisagem quando o navegador/capacitor permitir */
+    try {
+      if (window.screen && screen.orientation && screen.orientation.lock) {
+        var lock = screen.orientation.lock('landscape');
+        if (lock && lock.catch) lock.catch(function () {});
+      }
+    } catch (e) {}
     window.removeEventListener('pointerdown', firstGesture);
     window.removeEventListener('keydown', firstGesture);
   }

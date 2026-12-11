@@ -169,7 +169,7 @@
       }
 
       /* ---------- botões de ação ---------- */
-      var btns = document.querySelectorAll('#actions .tb');
+      var btns = document.querySelectorAll('#actions .tb, #touch .hud');
       for (var i = 0; i < btns.length; i++) {
         (function (btn) {
           var key = btn.getAttribute('data-key');
@@ -240,6 +240,7 @@
     ctx: null, master: null, sfxBus: null, musBus: null, delay: null, ready: false,
     musicOn: true, sfxOn: true, musicVol: 0.8, sfxVol: 0.85,
     sceneName: null, _step: 0, _next: 0, _timer: null, _noise: null, _combat: false,
+    _samples: {}, _samplesLoading: false,
 
     init: function () {
       if (this.ctx) return;
@@ -271,6 +272,40 @@
       var d = buf.getChannelData(0);
       for (var i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
       this._noise = buf;
+      this._loadSamples();
+    },
+
+    /* decodifica os efeitos CC0 embutidos (data URLs) uma única vez */
+    _loadSamples: function () {
+      if (this._samplesLoading || !this.ctx || !this.ctx.decodeAudioData) return;
+      var data = G.SFX_DATA;
+      if (!data) return;
+      this._samplesLoading = true;
+      var self = this;
+      Object.keys(data).forEach(function (key) {
+        try {
+          var b64 = String(data[key]).split(',')[1] || '';
+          var bin = atob(b64);
+          var arr = new Uint8Array(bin.length);
+          for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+          var done = function (buf) { if (buf) self._samples[key] = buf; };
+          var p = self.ctx.decodeAudioData(arr.buffer, done, function () {});
+          if (p && p.then) p.then(done).catch(function () {});
+        } catch (e) {}
+      });
+    },
+
+    playSample: function (name, rate, vol) {
+      var buf = this._samples[name];
+      if (!buf || !this.ctx) return false;
+      var src = this.ctx.createBufferSource();
+      src.buffer = buf;
+      if (rate && src.playbackRate) src.playbackRate.value = rate;
+      var g = this.ctx.createGain();
+      g.gain.value = vol === undefined ? 0.9 : vol;
+      src.connect(g); g.connect(this.sfxBus);
+      try { src.start(0); } catch (e) { return false; }
+      return true;
     },
 
     resume: function () {
@@ -343,6 +378,17 @@
     sfx: function (name) {
       if (G.haptics) { var hap = this.HAPTIC[name]; if (hap) G.haptics.pulse(hap); }
       if (!this.ready || !this.sfxOn) return;
+
+      /* amostras reais quando disponíveis (variação leve para não repetir) */
+      var key = name;
+      if (name === 'hit' && Math.random() < 0.45) key = 'enemy_hit';
+      var rate = 1;
+      if (name === 'hit' || name === 'crit' || name === 'coin' || name === 'click' || name === 'crate') {
+        rate = 0.94 + Math.random() * 0.12;
+      }
+      var vol = name === 'click' ? 0.5 : (name === 'throw' ? 0.65 : 0.9);
+      if (this.playSample(key, rate, vol)) return;
+
       switch (name) {
         case 'throw': /* lâmina cortando o vento */
           this.noise({ f: 520, f2: 3200, dur: 0.16, vol: 0.12, filter: 'bandpass', q: 1.6 });

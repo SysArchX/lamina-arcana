@@ -147,7 +147,7 @@ global.AudioContext = FakeAudioContext;
 window.AudioContext = FakeAudioContext;
 
 /* ---------- carrega os scripts na ordem do index.html ---------- */
-const arquivos = ['js/core.js', 'js/i18n.js', 'js/net.js', 'js/data.js', 'js/book.js', 'js/art.js', 'js/sprites.js', 'js/game.js', 'js/ui.js', 'js/main.js'];
+const arquivos = ['js/core.js', 'js/i18n.js', 'js/bg.js', 'js/sfxdata.js', 'js/net.js', 'js/data.js', 'js/book.js', 'js/art.js', 'js/sprites.js', 'js/game.js', 'js/ui.js', 'js/main.js'];
 for (const f of arquivos) {
   const code = fs.readFileSync(path.join(root, f), 'utf8');
   try {

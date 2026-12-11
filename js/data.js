@@ -278,11 +278,85 @@
   }
 
   var PAL = {
-    crypt:   { sky1: '#1a1b2e', sky2: '#0b0b16', fog: '#5a4a7a', ground: '#2a2530', ground2: '#1a1720', glow: '#8f7bff', accent: '#6f6378', block: '#332c3e', block2: '#211b29' },
-    ice:     { sky1: '#12222e', sky2: '#070f16', fog: '#4a7a9a', ground: '#1e2a33', ground2: '#121b22', glow: '#7fd0ff', accent: '#4f6b7c', block: '#284251', block2: '#182a34' },
-    forest:  { sky1: '#14251c', sky2: '#070d0a', fog: '#4a8a5a', ground: '#202c22', ground2: '#131c15', glow: '#6ef2b0', accent: '#3d5c42', block: '#2a3f2d', block2: '#19261b' },
-    bone:    { sky1: '#221a20', sky2: '#0b0709', fog: '#8a6a5a', ground: '#2a2024', ground2: '#1a1216', glow: '#ff8a5a', accent: '#6a4a4a', block: '#3a2b2f', block2: '#241a1d' },
-    abyss:   { sky1: '#2a1020', sky2: '#0d0509', fog: '#a03a5a', ground: '#2c1a24', ground2: '#1a0e15', glow: '#ff3d6e', accent: '#7a3048', block: '#40202e', block2: '#28131c' }
+    crypt:   { key: 'crypt', sky1: '#1a1b2e', sky2: '#0b0b16', fog: '#5a4a7a', ground: '#2a2530', ground2: '#1a1720', glow: '#8f7bff', accent: '#6f6378', block: '#332c3e', block2: '#211b29' },
+    ice:     { key: 'ice', sky1: '#12222e', sky2: '#070f16', fog: '#4a7a9a', ground: '#1e2a33', ground2: '#121b22', glow: '#7fd0ff', accent: '#4f6b7c', block: '#284251', block2: '#182a34' },
+    forest:  { key: 'forest', sky1: '#14251c', sky2: '#070d0a', fog: '#4a8a5a', ground: '#202c22', ground2: '#131c15', glow: '#6ef2b0', accent: '#3d5c42', block: '#2a3f2d', block2: '#19261b' },
+    bone:    { key: 'bone', sky1: '#221a20', sky2: '#0b0709', fog: '#8a6a5a', ground: '#2a2024', ground2: '#1a1216', glow: '#ff8a5a', accent: '#6a4a4a', block: '#3a2b2f', block2: '#241a1d' },
+    abyss:   { key: 'abyss', sky1: '#2a1020', sky2: '#0d0509', fog: '#a03a5a', ground: '#2c1a24', ground2: '#1a0e15', glow: '#ff3d6e', accent: '#7a3048', block: '#40202e', block2: '#28131c' }
+  };
+
+  /* ---------------- história ---------------- */
+  G.STORIES = {
+    1: {
+      title: 'O SELO RACHADO',
+      pt: ['Há três noites o Selo do Abismo rachou sob o cemitério de Vael. Os mortos que dormiam sob as lápides ergueram-se, e a névoa passou a sussurrar um nome proibido.',
+           'Você é o último portador da Lâmina Arcana. Atravesse o cemitério esquecido, recupere a primeira chave e chegue à cripta antes que o rasgo se alargue.'],
+      en: ['Three nights ago the Abyss Seal cracked beneath the graveyard of Vael. The dead rose from their slabs, and the mist began whispering a forbidden name.',
+           'You are the last bearer of the Arcane Blade. Cross the forgotten cemetery, recover the first key and reach the crypt before the rift widens.']
+    },
+    2: {
+      title: 'O JURAMENTO DE GELO',
+      pt: ['Os salões de gelo guardam o juramento dos antigos guardiões: nenhum vivo atravessa o portal. O frio não é natural — é a vontade de alguém que ainda respira no fundo do salão.',
+           'Cada pilar congelado é um guardião petrificado. Liberte a passagem sem quebrar o juramento que mantém o Abismo preso.'],
+      en: ['The ice halls keep the oath of the old wardens: no living soul crosses the gate. The cold is not natural — it is the will of someone still breathing deep within the hall.',
+           'Every frozen pillar is a petrified warden. Open the way without breaking the oath that keeps the Abyss bound.']
+    },
+    3: {
+      title: 'A FLORESTA QUE GRITA',
+      pt: ['A Floresta Corrompida não morreu: ela foi tomada. Raízes crescem onde havia estradas e cada árvore carrega rostos de viajantes que tentaram chegar ao santuário.',
+           'No coração da mata, um santuário ainda pulsa. Ele guarda a segunda chave — e a primeira prova de que o Abismo já esteve aqui antes.'],
+      en: ['The Corrupted Forest did not die: it was taken. Roots grow where roads once lay, and every tree bears the faces of travelers who tried to reach the shrine.',
+           'At the heart of the woods a shrine still pulses. It holds the second key — and the first proof that the Abyss has been here before.']
+    },
+    4: {
+      title: 'OS OSSOS LEMBRAM',
+      pt: ['As Catacumbas de Osso são um arquivo. Cada crânio empilhado pertence a alguém que tentou selar o Abismo e falhou. A poeira aqui tem memória.',
+           'O caminho até a cripta do Coveiro passa por baixo dos mortos. Não acorde a legião que dorme nas paredes.'],
+      en: ['The Catacombs of Bone are an archive. Every stacked skull belonged to someone who tried to seal the Abyss and failed. The dust here has memory.',
+           'The road to the Gravedigger\u2019s crypt runs beneath the dead. Do not wake the legion sleeping in the walls.']
+    },
+    5: {
+      title: 'O COVEIRO',
+      pt: ['Gorgar, o Coveiro, foi o primeiro a tocar o Selo. Ele não o protege: ele o alimenta. A cripta é o ventre onde o Abismo aprendeu a ter fome.',
+           'Derrube o Coveiro e tome dele a marca que abre as pontes de osso.'],
+      en: ['Gorgar the Gravedigger was the first to touch the Seal. He does not protect it: he feeds it. The crypt is the womb where the Abyss learned hunger.',
+           'Bring down the Gravedigger and take from him the mark that opens the bridges of bone.']
+    },
+    6: {
+      title: 'PONTES SOBRE O VAZIO',
+      pt: ['Sem o Coveiro, as pontes de osso se abrem — mas não para você. Cada passo ecoa em um abismo que responde com a sua própria voz.',
+           'A travessia leva ao jardim submerso. Não olhe para baixo: lá embaixo, algo está aprendendo a imitar seus passos.'],
+      en: ['With the Gravedigger gone, the bone bridges open — but not for you. Each step echoes into an abyss that answers with your own voice.',
+           'The crossing leads to the sunken garden. Do not look down: something below is learning to imitate your steps.']
+    },
+    7: {
+      title: 'JARDINS SUBMERSOS',
+      pt: ['Os Jardins Submersos foram a última obra dos reis de Vael. Sob a água negra, estátuas de reis afogados apontam para uma armadura esquecida.',
+           'A armadura é a chave. Vista-a e o Abismo passará a vê-lo como um dos seus.'],
+      en: ['The Sunken Gardens were the last work of the kings of Vael. Beneath the black water, statues of drowned kings point toward a forgotten armor.',
+           'The armor is the key. Wear it and the Abyss will see you as one of its own.']
+    },
+    8: {
+      title: 'ESPELHOS DA ALMA',
+      pt: ['A Sala dos Espelhos não reflete o corpo, mas a culpa. Em cada espelho você vê uma versão sua que desistiu no caminho.',
+           'Quebre o espelho central e a passagem para o corredor das almas se abrirá. Mas o que sai dele usa o seu rosto.'],
+      en: ['The Hall of Mirrors reflects not the body, but guilt. In every mirror you see a version of yourself who gave up along the way.',
+           'Break the central mirror and the way to the corridor of souls will open. But what steps out wears your face.']
+    },
+    9: {
+      title: 'O CORREDOR DAS ALMAS',
+      pt: ['O Corredor das Almas é feito das vozes de todos os portadores da Lâmina. Eles gritam para que você volte. Um deles, porém, sussurra o caminho certo.',
+           'No fim do corredor, o Trono do Abismo espera. O Selo não pode ser fechado de fora: ele precisa ser selado por dentro.'],
+      en: ['The Corridor of Souls is made of the voices of every Blade bearer. They scream for you to turn back. One of them, however, whispers the right way.',
+           'At the end of the corridor, the Throne of the Abyss waits. The Seal cannot be closed from outside: it must be sealed from within.']
+    },
+    10: {
+      title: 'O DEVORADOR',
+      pt: ['O Devorador nasceu da primeira rachadura. Ele comeu os reis, os guardiões e os nomes deles. Agora quer comer o seu.',
+           'Não há portal de volta. A Lâmina Arcana só tem um último arremesso — e você é a única coisa entre o Abismo e o mundo.'],
+      en: ['The Devourer was born from the first crack. It ate the kings, the wardens and their names. Now it wants yours.',
+           'There is no portal back. The Arcane Blade has only one last throw — and you are the only thing between the Abyss and the world.']
+    }
   };
 
   /* 10 fases. Fases 5 e 10 têm chefe; as outras terminam em portal com estrelas.

@@ -204,10 +204,30 @@
 
   S.background = function (stage) {
     var key = 'bg' + stage.id;
-    if (S._bgCache[key]) return S._bgCache[key];
+    var painted = A.bgImage(stage);
+    var hit = S._bgCache[key];
+    if (hit && (hit.painted || !painted)) return hit;
+
     var W = G.cfg.W, H = G.cfg.H, pal = stage.palette;
     var sky = canvas(W, H);
     var g = sky.getContext('2d');
+
+    if (painted) {
+      /* cenário pintado: cobre a tela */
+      var dw = W + 40, dh = dw * painted.height / painted.width;
+      if (dh < H) { dh = H; dw = dh * painted.width / painted.height; }
+      g.drawImage(painted, (W - dw) * 0.5, (H - dh) * 0.5, dw, dh);
+      /* escurece a base para o chão do jogo se destacar */
+      var dk = g.createLinearGradient(0, H * 0.52, 0, H);
+      dk.addColorStop(0, 'rgba(4,3,8,0)');
+      dk.addColorStop(1, 'rgba(4,3,8,.72)');
+      g.fillStyle = dk; g.fillRect(0, H * 0.52, W, H * 0.48);
+      var empty = canvas(2, 2);
+      var out0 = { sky: sky, horizon: empty, painted: true };
+      S._bgCache[key] = out0;
+      return out0;
+    }
+
     var grd = g.createLinearGradient(0, 0, 0, H);
     grd.addColorStop(0, pal.sky1);
     grd.addColorStop(0.62, pal.sky2);
@@ -243,7 +263,7 @@
     A.skyline(h, 0, pal.sky2, stage.props, 230, 0.12, 0.55);
     A.skyline(h, 0, '#000000', stage.props, 240, 0.26, 0.35);
 
-    var out = { sky: sky, horizon: hz };
+    var out = { sky: sky, horizon: hz, painted: false };
     S._bgCache[key] = out;
     return out;
   };

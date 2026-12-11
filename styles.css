@@ -121,10 +121,43 @@ body.in-game #touch{display:block}
   right:max(12px,env(safe-area-inset-right));
   bottom:max(12px,env(safe-area-inset-bottom));
   width:250px;
-  height:196px;
+  height:112px;
   pointer-events:none;
   z-index:12;
 }
+
+/* botões de HUD (inventário e pausa) */
+.tb.hud{
+  position:absolute;
+  pointer-events:auto;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:2px;
+  z-index:14;
+  color:rgba(232,226,208,.92);
+}
+#btn-bag{
+  left:max(10px,env(safe-area-inset-left));
+  top:max(10px,env(safe-area-inset-top));
+  width:58px;height:58px;
+  border-radius:16px;
+  flex-direction:column;
+  border-color:rgba(232,196,106,.45);
+  background:rgba(12,10,22,.66);
+}
+#btn-bag span{font-size:6.5px;letter-spacing:.08em;opacity:.75;font-weight:700}
+#btn-bag.on{background:rgba(232,196,106,.3);border-color:var(--gold)}
+#btn-pause{
+  left:50%;
+  top:max(10px,env(safe-area-inset-top));
+  transform:translateX(-50%);
+  width:50px;height:38px;
+  border-radius:12px;
+  border-color:rgba(232,196,106,.35);
+  background:rgba(12,10,22,.6);
+}
+#btn-pause.on{background:rgba(232,196,106,.3);border-color:var(--gold)}
 #actions .tb{
   position:absolute;
   display:flex;align-items:center;justify-content:center;
@@ -142,44 +175,15 @@ body.in-game #touch{display:block}
 #actions .attack.on{background:rgba(255,122,61,.32);border-color:#ff9a5a}
 
 #actions .jump{
-  right:100px;bottom:0;
-  width:76px;height:76px;border-radius:50%;
+  right:96px;bottom:0;
+  width:82px;height:82px;border-radius:50%;
   font-size:12px;
   border-color:rgba(127,208,255,.45);
 }
 #actions .jump.on{background:rgba(127,208,255,.26);border-color:#7fd0ff}
 
-#actions .skill{
-  right:108px;bottom:88px;
-  width:66px;height:66px;border-radius:50%;
-  font-size:8px;
-  overflow:hidden;
-  border-color:rgba(143,123,255,.6);
-  background:rgba(30,22,52,.6);
-}
-#actions .skill span{position:relative;z-index:2}
-#actions .skill::after{
-  content:"";
-  position:absolute;inset:0;border-radius:50%;
-  background:conic-gradient(rgba(4,3,10,.72) var(--cd,0%), rgba(0,0,0,0) 0);
-  pointer-events:none;
-}
-#actions .skill.ready{border-color:rgba(127,224,138,.9);box-shadow:0 0 12px rgba(127,224,138,.35)}
-
-#actions .potion{
-  right:0;bottom:0;
-  width:52px;height:52px;border-radius:14px;
-  font-size:8px;
-  border-color:rgba(255,106,138,.45);
-  background:rgba(40,14,22,.6);
-}
-#actions .potion.on{background:rgba(255,106,138,.28);border-color:#ff6a8a}
-
-#actions .pause{
-  right:0;bottom:172px;
-  width:40px;height:40px;border-radius:12px;
-  font-size:12px;
-  background:rgba(14,11,24,.5);
+@media (max-width:820px){
+  #btn-bag{transform:scale(.92);transform-origin:top left}
 }
 
 @media (max-width:820px){
@@ -189,6 +193,33 @@ body.in-game #touch{display:block}
 @media (max-width:520px){
   #move{transform:scale(.82);transform-origin:bottom left}
   #actions{transform:scale(.84);transform-origin:bottom right}
+}
+
+/* ---------- aviso para jogar na horizontal ---------- */
+#rotate{
+  position:fixed;inset:0;z-index:500;
+  display:none;flex-direction:column;align-items:center;justify-content:center;
+  gap:14px;padding:32px;text-align:center;
+  background:
+    radial-gradient(ellipse at 50% 42%, #1a1430 0%, #08070f 62%, #040408 100%);
+  color:var(--gold);
+}
+#rotate .rotate-icon{
+  width:104px;height:104px;border-radius:26px;
+  display:flex;align-items:center;justify-content:center;
+  border:2px solid rgba(232,196,106,.35);
+  background:rgba(20,16,36,.7);
+  color:var(--gold);
+  animation:rotateHint 2.2s ease-in-out infinite;
+}
+#rotate strong{font-size:18px;letter-spacing:.26em;color:var(--gold)}
+#rotate span{max-width:320px;font-size:12px;line-height:1.6;letter-spacing:.04em;color:rgba(232,226,208,.6)}
+@keyframes rotateHint{
+  0%,100%{transform:rotate(0deg)}
+  55%,75%{transform:rotate(-90deg)}
+}
+@media (orientation:portrait) and (max-width:820px) and (pointer:coarse){
+  #rotate{display:flex}
 }
 
 @media (hover:none) and (pointer:coarse){

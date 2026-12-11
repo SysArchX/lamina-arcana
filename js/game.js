@@ -122,10 +122,12 @@
       p.keysHeld = {};
     }
 
+    var startStage = unlocked - 1;
+    if (opts.stageIndex !== undefined) startStage = G.clamp(opts.stageIndex | 0, 0, G.STAGES.length - 1);
     var run = {
       player: p,
-      stageIndex: unlocked - 1,
-      unlocked: unlocked,
+      stageIndex: startStage,
+      unlocked: Math.max(unlocked, startStage + 1),
       stage: null, camX: 0, shake: 0, time: 0,
       enemies: [], breakables: [], chests: [], keys: [], doors: [], secrets: [],
       solids: [], pits: [], ladders: [], portals: [], blockers: [], torches: [], props: [],
@@ -1632,9 +1634,33 @@
   /* ---------------- câmera / loop ---------------- */
   GAME.updateCamera = function (dt) {
     var run = GAME.run, p = run.player;
-    var target = G.clamp(G.cx(p) - VW * 0.46 + p.facing * 50, 0, Math.max(0, run.stage.width - VW));
+    var p2 = run.player2 || run.remotePlayer;
+    var focusX = p ? G.cx(p) : 0;
+    var solo = !p2 || p2.dead || (p && p.dead);
+    if (!solo) {
+      // co-op: a câmera fica no ponto médio, então os dois aparecem sempre.
+      focusX = (G.cx(p) + G.cx(p2)) * 0.5;
+    } else if (p && p.dead && p2) {
+      focusX = G.cx(p2);
+    }
+    var lead = solo && p ? p.facing * 50 : 0;
+    var target = G.clamp(focusX - VW * 0.5 + lead, 0, Math.max(0, run.stage.width - VW));
     run.camX = G.lerp(run.camX, target, Math.min(1, dt * 6));
     run.shake = Math.max(0, run.shake - 55 * dt);
+  };
+
+  /* mantém os dois jogadores no mesmo trecho: quem fica para trás é puxado
+     suavemente pelo companheiro (evita um sair da tela e "sumir"). */
+  GAME.tetherPlayers = function (dt) {
+    var run = GAME.run, a = run.player, b = run.player2;
+    if (!a || !b || a.dead || b.dead) return;
+    var limit = VW * 0.74;
+    var dx = G.cx(b) - G.cx(a);
+    if (Math.abs(dx) <= limit) return;
+    var pull = Math.min(Math.abs(dx) - limit, 170 * dt) * G.sign(dx);
+    var trailing = dx > 0 ? a : b;
+    trailing.x += pull;
+    if (trailing.vx !== undefined && trailing.vx * G.sign(dx) < 0) trailing.vx = 0;
   };
 
   GAME.update = function (dt) {
@@ -1676,6 +1702,7 @@
       return;
     }
 
+    GAME.updateCombo(dt);
     GAME.updatePlayer(dt, run.player, G.input);
     if (run.player2) {
       // aplica input remoto
@@ -1683,6 +1710,7 @@
       // updatePlayer consome justDown; limpar depois
       GAME.updatePlayer(dt, run.player2, run.remoteInput);
       run.remoteInput.justDown = {};
+      GAME.tetherPlayers(dt);
     }
     GAME.updateBossGate();
 
@@ -1719,6 +1747,31 @@
         run._snapT = 1 / 15;
         G.net.send({ type: 'snap', snap: GAME.buildSnapshot() });
       }
+    }
+  };
+
+  /* segredo: ← ← → → ativa a habilidade da classe (como no original) */
+  GAME.updateCombo = function (dt) {
+    var run = GAME.run, p = run && run.player;
+    if (!p || p.dead) return;
+    if (!run._combo) run._combo = [];
+    run._comboT = (run._comboT || 0) - dt;
+    if (run._comboT <= 0) run._combo.length = 0;
+    var add = null;
+    if (G.input.pressed('left')) add = 'L';
+    else if (G.input.pressed('right')) add = 'R';
+    else if (G.input.pressed('up')) add = 'U';
+    else if (G.input.pressed('down')) add = 'D';
+    if (add) {
+      run._combo.push(add);
+      if (run._combo.length > 4) run._combo.shift();
+      run._comboT = 1.6;
+    }
+    if (run._combo.join('') === 'LLRR') {
+      run._combo.length = 0;
+      run._comboT = 0;
+      G.input.justDown.skill = true;
+      GAME.toast('COMBO ARCANO!', 0.9);
     }
   };
 
@@ -2209,5 +2262,8 @@
 
     ctx.restore();
     ctx.restore();
+
+    /* acabamento cinematográfico (não afeta o HUD) */
+    A.vignette(ctx);
   };
 })();

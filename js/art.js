@@ -312,6 +312,40 @@
       ctx.beginPath();
       ctx.moveTo(-4.5, -2); ctx.lineTo(0, -32); ctx.lineTo(4.5, -2);
       ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 1.1;
+      ctx.beginPath(); ctx.moveTo(-1.2, -5); ctx.lineTo(0.4, -28); ctx.stroke();
+    } else if (w.type === 'hammer') {
+      /* martelo de verdade: cabo longo, cabeça maciça e faixas metálicas */
+      ctx.strokeStyle = '#4a3420'; ctx.lineWidth = 6;
+      ctx.beginPath(); ctx.moveTo(0, 20); ctx.lineTo(0, -34); ctx.stroke();
+      ctx.strokeStyle = A.OUT; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.moveTo(0, 20); ctx.lineTo(0, -34); ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,255,255,.18)'; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(-1.6, 16); ctx.lineTo(-1.6, -32); ctx.stroke();
+
+      /* cabeça */
+      ctx.fillStyle = col; ctx.strokeStyle = A.OUT; ctx.lineWidth = 2.4;
+      A.rr(ctx, -22, -54, 44, 24, 5); ctx.fill(); ctx.stroke();
+      /* bisel superior */
+      ctx.fillStyle = 'rgba(255,255,255,.34)';
+      A.rr(ctx, -19, -51, 38, 6, 3); ctx.fill();
+      /* sombra inferior */
+      ctx.fillStyle = 'rgba(0,0,0,.32)';
+      A.rr(ctx, -19, -36, 38, 5, 2); ctx.fill();
+      /* faixas */
+      ctx.fillStyle = '#6b4a2a';
+      ctx.fillRect(-16, -54, 4, 24);
+      ctx.fillRect(12, -54, 4, 24);
+      ctx.fillStyle = 'rgba(0,0,0,.28)';
+      ctx.fillRect(-16, -54, 1.6, 24);
+      ctx.fillRect(12, -54, 1.6, 24);
+      /* núcleo elemental */
+      if (w.rarity !== 'comum') {
+        ctx.fillStyle = col;
+        ctx.beginPath(); ctx.arc(0, -42, 3.4, 0, TAU); ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,.8)';
+        ctx.beginPath(); ctx.arc(-1, -43, 1.4, 0, TAU); ctx.fill();
+      }
     } else {
       /* espada */
       ctx.strokeStyle = '#3a2a1c'; ctx.lineWidth = 5;
@@ -322,8 +356,11 @@
       ctx.beginPath();
       ctx.moveTo(-5, -2); ctx.lineTo(-4, -46); ctx.lineTo(0, -56); ctx.lineTo(4, -46); ctx.lineTo(5, -2);
       ctx.closePath(); ctx.fill(); ctx.stroke();
-      ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 1.4;
-      ctx.beginPath(); ctx.moveTo(-1.2, -8); ctx.lineTo(-1, -44); ctx.stroke();
+      /* fio da lâmina e brilho metálico */
+      ctx.strokeStyle = 'rgba(255,255,255,.62)'; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.moveTo(-2.4, -8); ctx.lineTo(-2, -44); ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,255,255,.22)'; ctx.lineWidth = 3.2;
+      ctx.beginPath(); ctx.moveTo(1.6, -10); ctx.lineTo(1.4, -40); ctx.stroke();
       ctx.fillStyle = '#e8c46a';
       ctx.beginPath(); ctx.arc(0, 15, 3.6, 0, TAU); ctx.fill(); ctx.stroke();
     }
@@ -1045,43 +1082,103 @@
   };
 
   A._grads = {};
+
+  /* cenário pintado carregado (se disponível) */
+  A.bgImage = function (stage) {
+    var key = stage && stage.palette && stage.palette.key;
+    if (!key || !G.BG_IMG) return null;
+    var im = G.BG_IMG[key];
+    return (im && G.BG_READY && G.BG_READY[key]) ? im : null;
+  };
+
   A.background = function (ctx, stage, camX) {
     var W = G.cfg.W, H = G.cfg.H, pal = stage.palette;
-    var key = 'bg' + stage.id;
-    var g = A._grads[key];
-    if (!g) {
-      g = ctx.createLinearGradient(0, 0, 0, H);
-      g.addColorStop(0, pal.sky1);
-      g.addColorStop(0.62, pal.sky2);
-      g.addColorStop(1, pal.sky2);
-      A._grads[key] = g;
-    }
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, W, H);
-
-    /* lua / sol */
-    var mx = W * 0.74 - camX * 0.02;
-    var my = H * 0.2;
-    A.glow(ctx, mx, my, 190, pal.glow, 0.22);
-    ctx.fillStyle = A.rgba('#e8e2d0', 0.92);
-    ctx.beginPath(); ctx.arc(mx, my, 52, 0, TAU); ctx.fill();
-    ctx.fillStyle = A.rgba(pal.sky1, 0.9);
-    ctx.beginPath(); ctx.arc(mx - 16, my - 12, 50, 0, TAU); ctx.fill();
-
-    A.skyline(ctx, camX, pal.sky2, stage.props, 430, 0.12, 0.55);
-    A.skyline(ctx, camX + 60, A.rgba('#000000', 0.5), stage.props, 470, 0.26, 0.35);
-
-    /* névoa */
     var t = G.time || 0;
+    var img = A.bgImage(stage);
+
+    if (img) {
+      /* pinta cobrindo a tela, com parallax bem sutil */
+      var dw = W + 64, dh = dw * img.height / img.width;
+      if (dh < H) { dh = H; dw = dh * img.width / img.height; }
+      var px = -32 - ((camX * 0.02) % 32);
+      ctx.drawImage(img, px, (H - dh) * 0.5, dw, dh);
+
+      /* correção de cor para casar com o elemento da fase */
+      ctx.fillStyle = A.rgba(pal.glow, 0.045);
+      ctx.fillRect(0, 0, W, H);
+
+      /* escurece a base para o chão do jogo se destacar */
+      var dk = A._grads['dk' + stage.id];
+      if (!dk) {
+        dk = ctx.createLinearGradient(0, H * 0.52, 0, H);
+        dk.addColorStop(0, 'rgba(4,3,8,0)');
+        dk.addColorStop(1, 'rgba(4,3,8,.72)');
+        A._grads['dk' + stage.id] = dk;
+      }
+      ctx.fillStyle = dk;
+      ctx.fillRect(0, H * 0.52, W, H * 0.48);
+    } else {
+      var key = 'bg' + stage.id;
+      var g = A._grads[key];
+      if (!g) {
+        g = ctx.createLinearGradient(0, 0, 0, H);
+        g.addColorStop(0, pal.sky1);
+        g.addColorStop(0.62, pal.sky2);
+        g.addColorStop(1, pal.sky2);
+        A._grads[key] = g;
+      }
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, W, H);
+
+      /* lua / sol */
+      var mx = W * 0.74 - camX * 0.02;
+      var my = H * 0.2;
+      A.glow(ctx, mx, my, 190, pal.glow, 0.22);
+      ctx.fillStyle = A.rgba('#e8e2d0', 0.92);
+      ctx.beginPath(); ctx.arc(mx, my, 52, 0, TAU); ctx.fill();
+      ctx.fillStyle = A.rgba(pal.sky1, 0.9);
+      ctx.beginPath(); ctx.arc(mx - 16, my - 12, 50, 0, TAU); ctx.fill();
+
+      A.skyline(ctx, camX, pal.sky2, stage.props, 430, 0.12, 0.55);
+      A.skyline(ctx, camX + 60, A.rgba('#000000', 0.5), stage.props, 470, 0.26, 0.35);
+    }
+
+    /* névoa em camadas */
     for (var i = 0; i < 3; i++) {
       var y = 300 + i * 58 + Math.sin(t * 0.6 + i) * 6;
-      var off = (camX * (0.2 + i * 0.08) + t * (8 + i * 4)) % (G.cfg.W + 300);
+      var off = (camX * (0.2 + i * 0.08) + t * (8 + i * 4)) % (W + 300);
       ctx.fillStyle = A.rgba(pal.fog, 0.07 + i * 0.02);
       ctx.beginPath();
       ctx.ellipse(300 - off, y, 320, 26, 0, 0, TAU);
       ctx.ellipse(820 - off, y + 10, 260, 20, 0, 0, TAU);
       ctx.fill();
     }
+
+    /* poeira/partículas suspensas dão vida ao cenário */
+    for (var m = 0; m < 18; m++) {
+      var mx2 = (hash(m * 5.3) * (W + 80) + t * (5 + (m % 4) * 3) - camX * 0.04) % (W + 80);
+      if (mx2 < 0) mx2 += W + 80;
+      var my2 = hash(m * 9.1) * H * 0.72 + Math.sin(t * 0.5 + m) * 9;
+      ctx.globalAlpha = 0.12 + hash(m * 3.7) * 0.22;
+      ctx.fillStyle = (m % 5 === 0) ? pal.glow : '#e8e2d0';
+      ctx.fillRect(mx2, my2, 1.6, 1.6);
+    }
+    ctx.globalAlpha = 1;
+  };
+
+  /* vinheta cinematográfica (em espaço de tela) */
+  A._vig = null;
+  A.vignette = function (ctx) {
+    var W = G.cfg.W, H = G.cfg.H;
+    if (!A._vig) {
+      var g = ctx.createRadialGradient(W / 2, H * 0.48, H * 0.32, W / 2, H * 0.48, H * 0.92);
+      g.addColorStop(0, 'rgba(4,3,8,0)');
+      g.addColorStop(0.72, 'rgba(4,3,8,.14)');
+      g.addColorStop(1, 'rgba(4,3,8,.58)');
+      A._vig = g;
+    }
+    ctx.fillStyle = A._vig;
+    ctx.fillRect(0, 0, W, H);
   };
 
   A.ground = function (ctx, stage, camX) {
